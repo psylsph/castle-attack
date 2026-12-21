@@ -8,6 +8,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',
+    // This machine's distro has no bundled Playwright Chromium build
+    // ("does not support chromium on ubuntu20.04-x64"); drive system Chrome.
+    channel: 'chrome',
   },
   webServer: {
     command: 'npm run preview',

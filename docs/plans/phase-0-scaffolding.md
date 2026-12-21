@@ -16,24 +16,24 @@ Stand up the project skeleton so every later stage has: a reproducible build, st
 
 ### 2.1 Project creation
 
-- [ ] **T0.1** Initialise with Vite's vanilla-TS template:
+- [x] **T0.1** Initialise with Vite's vanilla-TS template:
   ```bash
   npm create vite@latest . -- --template vanilla-ts
   ```
   (Repo already has files; scaffold into place, keep `siege_by_trebuchet_technical_specification.md`, `ROADMAP.md`, `docs/`, art PNGs.)
-- [ ] **T0.2** Set `tsconfig.json` to strict mode: `strict: true`, `noUncheckedIndexedAccess: true`, `noUnusedLocals: true`, `target: ES2022`, `moduleResolution: bundler`.
-- [ ] **T0.3** Add ESLint (typescript-eslint, recommended-type-checked) + Prettier; wire `npm run lint` and `npm run format`. Add a pre-commit hook via a lightweight script (husky optional; a `git config core.hooksPath` script is fine).
+- [x] **T0.2** Set `tsconfig.json` to strict mode: `strict: true`, `noUncheckedIndexedAccess: true`, `noUnusedLocals: true`, `target: ES2022`, `moduleResolution: bundler`.
+- [x] **T0.3** Add ESLint (typescript-eslint, recommended-type-checked) + Prettier; wire `npm run lint` and `npm run format`. Add a pre-commit hook via a lightweight script (husky optional; a `git config core.hooksPath` script is fine).
 
 ### 2.2 Dependencies
 
-- [ ] **T0.4** Runtime deps, pinned exact versions:
+- [x] **T0.4** Runtime deps, pinned exact versions:
   | Package | Why | Spec ref |
   |---|---|---|
   | `three` + `@types/three` | rendering | §4.1 |
   | `@dimforge/rapier3d-compat` | physics (compat build: WASM inlined, no asset-server fetch issues on static hosting) | §4.2 |
   | `zod` | level JSON validation | §13 |
-- [ ] **T0.5** Dev deps: `vitest`, `@vitest/coverage-v8` (unit), `playwright` + browsers (E2E, used from Stage 4+).
-- [ ] **T0.6** Scripts in `package.json`:
+- [x] **T0.5** Dev deps: `vitest`, `@vitest/coverage-v8` (unit), `playwright` + browsers (E2E, used from Stage 4+).
+- [x] **T0.6** Scripts in `package.json`:
   ```json
   {
     "dev": "vite",
@@ -48,15 +48,15 @@ Stand up the project skeleton so every later stage has: a reproducible build, st
 
 ### 2.3 Base structure
 
-- [ ] **T0.7** Create the directory skeleton from ROADMAP §3 (empty dirs with `.gitkeep` only where needed): `src/core`, `src/physics`, `src/render`, `src/game`, `src/input`, `src/ui`, `src/data`, `src/audio`, `public/assets`, `blender`, `tests/unit`, `tests/e2e`, `docs`.
-- [ ] **T0.8** Replace `index.html` body with a minimal loading placeholder (`<div id="app">`, `<canvas id="game">`) and a dark background; delete Vite demo assets.
-- [ ] **T0.9** `src/main.ts`: import nothing yet except a console log + canvas grab; verify the page renders.
+- [x] **T0.7** Create the directory skeleton from ROADMAP §3 (empty dirs with `.gitkeep` only where needed): `src/core`, `src/physics`, `src/render`, `src/game`, `src/input`, `src/ui`, `src/data`, `src/audio`, `public/assets`, `blender`, `tests/unit`, `tests/e2e`, `docs`.
+- [x] **T0.8** Replace `index.html` body with a minimal loading placeholder (`<div id="app">`, `<canvas id="game">`) and a dark background; delete Vite demo assets.
+- [x] **T0.9** `src/main.ts`: import nothing yet except a console log + canvas grab; verify the page renders.
 
 ### 2.4 Repo hygiene
 
-- [ ] **T0.10** `.gitignore`: `node_modules`, `dist`, `coverage`, `test-results`, `playwright-report`, `*.local`.
-- [ ] **T0.11** Decide fate of art references: move `art-work.png`, `over-view.png`, `Generate Castle Game Artwork_files/` into `docs/art/` and commit (they define visual direction per spec §6).
-- [ ] **T0.12** Commit the spec's pending edits first (git status shows it modified) so the plan baseline is stable.
+- [x] **T0.10** `.gitignore`: `node_modules`, `dist`, `coverage`, `test-results`, `playwright-report`, `*.local`.
+- [x] **T0.11** Decide fate of art references: move `art-work.png`, `over-view.png`, `Generate Castle Game Artwork_files/` into `docs/art/` and commit (they define visual direction per spec §6).
+- [x] **T0.12** Commit the spec's pending edits first (git status shows it modified) so the plan baseline is stable.
 
 ---
 
@@ -68,11 +68,11 @@ Created: `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`,
 
 ## 4. Verification (the gate)
 
-- [ ] `npm run dev` → page loads, canvas present, no console errors.
-- [ ] `npm run build` → exits 0, `dist/` produced.
-- [ ] `npm run lint` → clean.
-- [ ] `npx vitest run` → runs with 0 tests, exits 0.
-- [ ] Commit on branch `stage-0/scaffold`, merge to `main`.
+- [x] `npm run dev` → page loads, canvas present, no console errors.
+- [x] `npm run build` → exits 0, `dist/` produced.
+- [x] `npm run lint` → clean.
+- [x] `npx vitest run` → runs with 0 tests, exits 0.
+- [x] Commit on branch `stage-0/scaffold`, merge to `main`.
 
 ---
 
