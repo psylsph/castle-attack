@@ -1,0 +1,7 @@
+#!/bin/sh
+# stage-0 T0.3: lightweight pre-commit gate (ROADMAP §7).
+# Enabled via: git config core.hooksPath .githooks
+set -e
+
+npm run lint
+npx tsc --noEmit

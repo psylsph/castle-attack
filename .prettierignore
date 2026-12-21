@@ -1,0 +1,8 @@
+dist
+coverage
+test-results
+playwright-report
+package-lock.json
+docs/
+# Frozen reference documents — keep the authors' formatting.
+siege_by_trebuchet_technical_specification.md
