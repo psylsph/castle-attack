@@ -1,0 +1,32 @@
+{
+  "wood": {
+    "density": 500,
+    "hp": 100,
+    "damageMultiplier": 1.0,
+    "notes": "Breaks easily"
+  },
+  "stone": {
+    "density": 2000,
+    "hp": 300,
+    "damageMultiplier": 1.0,
+    "notes": "Heavy and brittle"
+  },
+  "reinforced_stone": {
+    "density": 2400,
+    "hp": 600,
+    "damageMultiplier": 1.0,
+    "notes": "Very durable"
+  },
+  "iron": {
+    "density": 7000,
+    "hp": 1000,
+    "damageMultiplier": 1.0,
+    "notes": "Extremely durable"
+  },
+  "glass": {
+    "density": 2500,
+    "hp": 50,
+    "damageMultiplier": 1.0,
+    "notes": "Shatters easily"
+  }
+}
