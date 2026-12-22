@@ -1,0 +1,2933 @@
+{
+  "id": "level_006",
+  "name": "Windward Keep",
+  "description": "A headwind drags every shot short. Pull harder.",
+  "difficulty": 3,
+  "requiredStars": 5,
+  "maxAmmo": 9,
+  "version": "1.0.0",
+  "environment": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "wind": {
+      "x": -1.2,
+      "y": 0,
+      "z": 0
+    },
+    "background": "snow_day",
+    "terrain": []
+  },
+  "trebuchet": {
+    "position": {
+      "x": -10,
+      "y": 0,
+      "z": 0
+    },
+    "model": "trebuchet_basic",
+    "defaultCounterweightMass": 200,
+    "unlockedFeatures": []
+  },
+  "loseConditions": [
+    {
+      "type": "ammoDepleted"
+    }
+  ],
+  "availableAmmo": [
+    "stone",
+    "fire_pot",
+    "plague_barrel",
+    "spiked_ball",
+    "chain_shot",
+    "explosive_barrel"
+  ],
+  "castle": {
+    "components": [
+      {
+        "id": "stone_0",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 0.5,
+          "z": -2
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_1",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 0.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_2",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 0.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_3",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 0.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_4",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 0.5,
+          "z": 2
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_5",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 1.5,
+          "z": -2
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_6",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 1.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_7",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 1.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_8",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 1.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_9",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 1.5,
+          "z": 2
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_10",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 0.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_11",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 0.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_12",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 0.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_13",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 0.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_14",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 0.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_15",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 0.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_16",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 0.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_17",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 0.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_18",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 0.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_19",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 0.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_20",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 0.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_21",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 0.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_22",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 1.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_23",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 1.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_24",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 1.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_25",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 1.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_26",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 1.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_27",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 1.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_28",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 1.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_29",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 1.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_30",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 1.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_31",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 1.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_32",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 1.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_33",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 1.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_34",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 2.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_35",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 2.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_36",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 2.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_37",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 2.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_38",
+        "model": "wood_block",
+        "position": {
+          "x": 63.5,
+          "y": 2.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_39",
+        "model": "wood_block",
+        "position": {
+          "x": 63.5,
+          "y": 2.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_40",
+        "model": "wood_block",
+        "position": {
+          "x": 64.5,
+          "y": 2.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_41",
+        "model": "wood_block",
+        "position": {
+          "x": 64.5,
+          "y": 2.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_42",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 2.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_43",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 2.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_44",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 2.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_45",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 2.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_46",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 3.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_47",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 3.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_48",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 3.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_49",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 3.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_50",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 3.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_51",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 3.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_52",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 3.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_53",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 3.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_54",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 3.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_55",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 3.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_56",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 3.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_57",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 3.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_58",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 4.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_59",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 4.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_60",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 4.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_61",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 4.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_62",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 4.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_63",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 4.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_64",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 4.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_65",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 4.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_66",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 4.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_67",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 4.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_68",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 4.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_69",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 4.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_70",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 5.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_71",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 5.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_72",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 5.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_73",
+        "model": "wood_block",
+        "position": {
+          "x": 62.5,
+          "y": 5.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_74",
+        "model": "wood_block",
+        "position": {
+          "x": 63.5,
+          "y": 5.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_75",
+        "model": "wood_block",
+        "position": {
+          "x": 63.5,
+          "y": 5.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_76",
+        "model": "wood_block",
+        "position": {
+          "x": 64.5,
+          "y": 5.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_77",
+        "model": "wood_block",
+        "position": {
+          "x": 64.5,
+          "y": 5.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_78",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 5.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_79",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 5.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_80",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 5.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_81",
+        "model": "wood_block",
+        "position": {
+          "x": 65.5,
+          "y": 5.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_82",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 6.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_83",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 6.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_84",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 6.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_85",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 6.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_86",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 6.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_87",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 6.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_88",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 6.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_89",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 6.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_90",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 6.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_91",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 6.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_92",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 6.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_93",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 6.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_94",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 7.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_95",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 7.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_96",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 7.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_97",
+        "model": "stone_block",
+        "position": {
+          "x": 62.5,
+          "y": 7.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_98",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 7.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_99",
+        "model": "stone_block",
+        "position": {
+          "x": 63.5,
+          "y": 7.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_100",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 7.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_101",
+        "model": "stone_block",
+        "position": {
+          "x": 64.5,
+          "y": 7.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_102",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 7.5,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_103",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 7.5,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_104",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 7.5,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_105",
+        "model": "stone_block",
+        "position": {
+          "x": 65.5,
+          "y": 7.5,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_106",
+        "model": "beam",
+        "position": {
+          "x": 64,
+          "y": 8.2,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 4,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_107",
+        "model": "beam",
+        "position": {
+          "x": 64,
+          "y": 8.2,
+          "z": -0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 4,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_108",
+        "model": "beam",
+        "position": {
+          "x": 64,
+          "y": 8.2,
+          "z": 0.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 4,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_109",
+        "model": "beam",
+        "position": {
+          "x": 64,
+          "y": 8.2,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 4,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_110",
+        "model": "merlon",
+        "position": {
+          "x": 62.5,
+          "y": 8.75,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_111",
+        "model": "merlon",
+        "position": {
+          "x": 62.5,
+          "y": 8.75,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_112",
+        "model": "merlon",
+        "position": {
+          "x": 65.5,
+          "y": 8.75,
+          "z": -1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_113",
+        "model": "merlon",
+        "position": {
+          "x": 65.5,
+          "y": 8.75,
+          "z": 1.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "banner",
+        "model": "banner",
+        "position": {
+          "x": 64,
+          "y": 9.6,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 1.6,
+          "y": 2.4,
+          "z": 1.6
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      }
+    ],
+    "connections": []
+  },
+  "winConditions": [
+    {
+      "type": "destroyPercentage",
+      "threshold": 40
+    }
+  ],
+  "parScore": 6000
+}

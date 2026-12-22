@@ -169,7 +169,8 @@ describe('damage maths (T3.16, pure)', () => {
 
 describe('DamageSystem (T3.7–T3.10, headless)', () => {
   it('damages the struck block, splashes the neighbour, tints and emits', async () => {
-    const s = await scenario();
+    // Fixed strength, so game tuning cannot turn the hit into a kill.
+    const s = await scenario({ config: { projectileDamageMult: 0.03 } });
     const lower = must(s.castle.getComponent('lower'), 'lower');
     const upper = must(s.castle.getComponent('upper'), 'upper');
 

@@ -4,7 +4,7 @@
   "description": "Bring down the watchtower.",
   "difficulty": 1,
   "requiredStars": 0,
-  "maxAmmo": 5,
+  "maxAmmo": 6,
   "version": "1.0.0",
   "environment": {
     "gravity": {
@@ -1651,7 +1651,7 @@
   "winConditions": [
     {
       "type": "destroyPercentage",
-      "threshold": 50
+      "threshold": 40
     }
   ],
   "parScore": 6500

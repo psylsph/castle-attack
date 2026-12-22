@@ -18,7 +18,7 @@
  *
  * V_MAX clamps extreme velocities (spec §9.4 balancing limit). The
  * multipliers are the tuning knobs: with the Stage-3 default
- * `projectileDamageMult` of 0.03, a typical ~30 m/s shot deals ~135 damage —
+ * `projectileDamageMult` of 0.05, a typical ~30 m/s shot deals ~225 damage —
  * stone (300 HP) cracks over ~3 hits, glass (50 HP) shatters in one. Hits
  * below `minImpactEnergy` are ignored as glancing/soft contacts. Splash
  * (T3.8): components within `splashRadius` of the impact take `splashFactor`
@@ -78,7 +78,7 @@ export interface DamageSystemDeps {
 }
 
 const DEFAULT_CONFIG: Required<DamageSystemConfig> = {
-  projectileDamageMult: 0.03,
+  projectileDamageMult: 0.05,
   maxImpactVelocity: 60,
   minImpactEnergy: 100,
   splashRadius: 2,

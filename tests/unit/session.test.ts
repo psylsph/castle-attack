@@ -132,7 +132,7 @@ describe('playing a level', () => {
 });
 
 describe('assist', () => {
-  it.each(['level_001', 'level_002'])(
+  it.each(loader.ids)(
     'its suggested power wins %s',
     async (id) => {
       const game = await play(id);

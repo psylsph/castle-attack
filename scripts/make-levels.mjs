@@ -43,16 +43,28 @@ function castle() {
     });
   };
   /** Hollow square tower, one block thick, with a beam roof. */
-  const tower = (cx, cz, size, courses, timberCourses = []) => {
+  const tower = (
+    cx,
+    cz,
+    size,
+    courses,
+    timberCourses = [],
+    { base = 0, reinforcedCourses = [] } = {},
+  ) => {
     const half = (size - 1) / 2;
     for (let y = 0; y < courses; y += 1) {
       for (let gx = 0; gx < size; gx += 1) {
         for (let gz = 0; gz < size; gz += 1) {
           const inside = gx > 0 && gx < size - 1 && gz > 0 && gz < size - 1;
           if (inside) continue;
-          add(timberCourses.includes(y) ? 'wood' : 'stone', {
+          const material = timberCourses.includes(y)
+            ? 'wood'
+            : reinforcedCourses.includes(y)
+              ? 'reinforced_stone'
+              : 'stone';
+          add(material, {
             x: cx + gx - half,
-            y: y + 0.5,
+            y: base + y + 0.5,
             z: cz + gz - half,
           });
         }
@@ -61,7 +73,7 @@ function castle() {
     for (let gz = 0; gz < size; gz += 1) {
       add(
         'wood',
-        { x: cx, y: courses + 0.2, z: cz + gz - half },
+        { x: cx, y: base + courses + 0.2, z: cz + gz - half },
         { scale: { x: size, y: 0.4, z: 1 }, model: 'beam' },
       );
     }
@@ -94,7 +106,28 @@ function castle() {
       { scale: { x: 2.7, y: 2.2, z: 2.7 }, model: 'roof', collider: 'pyramid' },
     );
   };
-  return { components, add, tower, battlements, turret };
+  /** Wall across the line of fire, `half` blocks to each side of it. */
+  const wall = (x, half, courses, material = 'stone') => {
+    for (let y = 0; y < courses; y += 1) {
+      for (let z = -half; z <= half; z += 1) {
+        add(material, { x, y: y + 0.5, z });
+      }
+    }
+  };
+  /** Banner on a flat top, turned to show its face to the camera. */
+  const banner = (x, top, { id = 'banner', isTarget = true } = {}) =>
+    add(
+      'wood',
+      { x, y: top + 1.2, z: 0 },
+      {
+        id,
+        isTarget,
+        model: 'banner',
+        rotation: { x: 0, y: Math.PI / 2, z: 0 },
+        scale: { x: 1.6, y: 2.4, z: 1.6 },
+      },
+    );
+  return { components, add, tower, battlements, turret, wall, banner };
 }
 
 function write(level) {
@@ -143,10 +176,10 @@ const COMMON = {
     description: 'Bring down the watchtower.',
     difficulty: 1,
     requiredStars: 0,
-    maxAmmo: 5,
+    maxAmmo: 6,
     ...COMMON,
     castle: { components: c.components, connections: [] },
-    winConditions: [{ type: 'destroyPercentage', threshold: 50 }],
+    winConditions: [{ type: 'destroyPercentage', threshold: 40 }],
     parScore: 6500,
   });
 }
@@ -191,8 +224,205 @@ const COMMON = {
     castle: { components: c.components, connections: [] },
     winConditions: [
       { type: 'destroyTarget', threshold: 100 },
-      { type: 'destroyPercentage', threshold: 20 },
+      { type: 'destroyPercentage', threshold: 30 },
     ],
     parScore: 5500,
+  });
+}
+
+/** Shared settings with another sky and, if given, wind along the range. */
+const setting = (background, windX = 0) => ({
+  ...COMMON,
+  environment: {
+    ...COMMON.environment,
+    background,
+    wind: { x: windX, y: 0, z: 0 },
+  },
+});
+const destroy = (threshold) => ({ type: 'destroyPercentage', threshold });
+const TARGETS = { type: 'destroyTarget', threshold: 100 };
+
+{
+  // One near, one far: each needs its own power.
+  const c = castle();
+  c.tower(64, 0, 3, 5, [1]);
+  c.banner(64, 5.4, { id: 'near_banner' });
+  for (let x = 66; x <= 76; x += 1) {
+    for (const y of [0.5, 1.5]) c.add('stone', { x, y, z: 0 });
+  }
+  c.tower(78, 0, 3, 7, [2]);
+  c.banner(78, 7.4, { id: 'far_banner' });
+  write({
+    id: 'level_003',
+    name: 'Twin Towers',
+    description: 'Two towers, two banners. Bring both down.',
+    difficulty: 2,
+    requiredStars: 2,
+    maxAmmo: 8,
+    ...setting('countryside_day'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [TARGETS],
+    parScore: 5600,
+  });
+}
+
+{
+  // Timber storeys carry the stone above them.
+  const c = castle();
+  c.tower(67, 0, 4, 6, [0, 3]);
+  c.battlements(67, 0, 4, 6.4);
+  c.tower(75, 0, 3, 4, [0, 1, 2, 3]);
+  c.add(
+    'wood',
+    { x: 75, y: 5.5, z: 0 },
+    { scale: { x: 3.4, y: 2.2, z: 3.4 }, model: 'roof', collider: 'pyramid' },
+  );
+  write({
+    id: 'level_004',
+    name: 'Mixed Fortifications',
+    description: 'Timber breaks far sooner than stone. Find what holds it up.',
+    difficulty: 2,
+    requiredStars: 3,
+    maxAmmo: 7,
+    ...setting('desert_day'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [destroy(50)],
+    parScore: 6000,
+  });
+}
+
+{
+  // A long timber fort: fire spreads along it, a stone makes one hole.
+  const c = castle();
+  c.wall(63, 2, 2);
+  for (const x of [68, 72, 76]) c.tower(x, 0, 3, 5, [0, 1, 2, 3, 4]);
+  for (const x of [68, 76]) {
+    c.add(
+      'wood',
+      { x, y: 6.5, z: 0 },
+      { scale: { x: 3.4, y: 2.2, z: 3.4 }, model: 'roof', collider: 'pyramid' },
+    );
+  }
+  c.banner(72, 5.4, { isTarget: false });
+  write({
+    id: 'level_005',
+    name: 'Fire From Above',
+    description: 'A fort built of timber. Something hot would help.',
+    difficulty: 3,
+    requiredStars: 4,
+    maxAmmo: 8,
+    ...setting('desert_day'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [destroy(45)],
+    parScore: 6000,
+  });
+}
+
+{
+  const c = castle();
+  c.wall(58, 2, 2);
+  c.tower(64, 0, 4, 8, [2, 5]);
+  c.battlements(64, 0, 4, 8.4);
+  c.banner(64, 8.4, { isTarget: false });
+  write({
+    id: 'level_006',
+    name: 'Windward Keep',
+    description: 'A headwind drags every shot short. Pull harder.',
+    difficulty: 3,
+    requiredStars: 5,
+    maxAmmo: 9,
+    ...setting('snow_day', -1.2),
+    castle: { components: c.components, connections: [] },
+    winConditions: [destroy(40)],
+    parScore: 6000,
+  });
+}
+
+{
+  // The wall soaks up shots; the keep behind it stands on timber legs.
+  const c = castle();
+  c.wall(66, 2, 4, 'reinforced_stone');
+  c.tower(73, 0, 3, 7, [0, 1, 2]);
+  c.battlements(73, 0, 3, 7.4);
+  c.banner(73, 7.4);
+  write({
+    id: 'level_007',
+    name: 'The Reinforced Wall',
+    description: 'Do not waste shots on the wall. Drop one over it.',
+    difficulty: 3,
+    requiredStars: 6,
+    maxAmmo: 7,
+    ...setting('snow_day'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [TARGETS, destroy(25)],
+    parScore: 6000,
+  });
+}
+
+{
+  // Three small posts, each behind its own shield.
+  const c = castle();
+  for (const [i, x] of [60, 71, 82].entries()) {
+    c.wall(x - 3, 1, 2);
+    c.tower(x, 0, 2, 3, [1]);
+    c.banner(x, 3.4, { id: `post_${i + 1}` });
+  }
+  write({
+    id: 'level_008',
+    name: 'Precision Shot',
+    description: 'Three lookout posts, three distances. Hit them all.',
+    difficulty: 4,
+    requiredStars: 7,
+    maxAmmo: 9,
+    ...setting('sunset'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [TARGETS],
+    parScore: 5200,
+  });
+}
+
+{
+  const c = castle();
+  c.tower(66, 0, 4, 7, [5], { reinforcedCourses: [0, 1, 2, 3] });
+  c.battlements(66, 0, 4, 7.4);
+  c.banner(66, 7.4, { isTarget: false });
+  write({
+    id: 'level_009',
+    name: 'Plague Works',
+    description: 'Reinforced to the shoulders. Rot the stone, then strike.',
+    difficulty: 4,
+    requiredStars: 8,
+    maxAmmo: 10,
+    ...setting('sunset'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [destroy(45)],
+    parScore: 6000,
+  });
+}
+
+{
+  const c = castle();
+  c.wall(61, 3, 3);
+  c.turret(61, -4.6, 5);
+  c.turret(61, 4.6, 5);
+  c.tower(67, 0, 3, 5, [1]);
+  c.battlements(67, 0, 3, 5.4);
+  c.tower(76, 0, 4, 8, [3, 6], { reinforcedCourses: [0] });
+  c.battlements(76, 0, 4, 8.4);
+  c.banner(76, 8.4);
+  c.tower(83, 0, 3, 4, [1]);
+  c.battlements(83, 0, 3, 4.4);
+  write({
+    id: 'level_010',
+    name: 'The Grand Fortress',
+    description:
+      'Break the keep in the middle; its timber courses are the weak spots.',
+    difficulty: 5,
+    requiredStars: 9,
+    maxAmmo: 12,
+    ...setting('countryside_day'),
+    castle: { components: c.components, connections: [] },
+    winConditions: [TARGETS, destroy(38)],
+    parScore: 5400,
   });
 }

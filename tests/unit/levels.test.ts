@@ -39,6 +39,29 @@ describe('bundled levels', () => {
   });
 });
 
+describe('the campaign', () => {
+  const levels = loader.ids.map((id) => loader.load(id));
+
+  it('has ten levels that never get easier', () => {
+    expect(levels).toHaveLength(10);
+    const difficulty = levels.map((l) => l.difficulty);
+    expect(difficulty).toEqual([...difficulty].sort());
+  });
+
+  it('opens each level after one star on every level before it', () => {
+    levels.forEach((l, i) => expect(l.requiredStars).toBeLessThanOrEqual(i));
+  });
+
+  it('has a thumbnail for every level', () => {
+    const files = Object.keys(
+      import.meta.glob('../../public/assets/ui/thumbnails/*.jpg'),
+    );
+    for (const id of loader.ids) {
+      expect(files.some((f) => f.endsWith(`/${id}.jpg`))).toBe(true);
+    }
+  });
+});
+
 describe('level validation', () => {
   it('names the path of a bad field', () => {
     const raw = variant((l) => {

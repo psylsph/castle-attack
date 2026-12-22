@@ -6,10 +6,12 @@ import {
   newSave,
 } from '../../src/core/SaveStore';
 import { loadAmmunition } from '../../src/data/ammunition';
+import { LevelLoader } from '../../src/game/LevelLoader';
 import {
   canUseAmmo,
   claimDailyBonus,
   completeLevel,
+  grantEarnedAmmo,
   isLevelUnlocked,
   localDay,
   reachedLevel,
@@ -37,11 +39,25 @@ describe('progression', () => {
   it('unlocks ammo and features on reaching their level', () => {
     const at3 = completeLevel(newSave(), 'l3', 1, ids, ammo);
     expect(reachedLevel(at3.save, ids)).toBe(4);
-    expect(at3.newAmmo).toEqual([]);
+    expect(at3.newAmmo).toEqual(['spiked_ball']);
     const at4 = completeLevel(at3.save, 'l4', 1, ids, ammo);
     expect(at4.newAmmo).toEqual(['fire_pot']);
     expect(at4.newFeatures).toEqual(['counterweight']);
     expect(completeLevel(at4.save, 'l4', 1, ids, ammo).newAmmo).toEqual([]);
+  });
+
+  it('unlocks every ammo type within the bundled levels', () => {
+    const { ids: bundled } = LevelLoader.bundled();
+    const last = bundled.at(-2) ?? '';
+    const { save } = completeLevel(newSave(), last, 1, bundled, ammo);
+    expect([...save.unlockedAmmo].sort()).toEqual(Object.keys(ammo).sort());
+  });
+
+  it('gives an old save the ammo it has earned', () => {
+    const old = { ...newSave(), stars: { l2: 1 } };
+    const granted = grantEarnedAmmo(old, ids, ammo);
+    expect(granted.unlockedAmmo).toEqual(['stone', 'spiked_ball']);
+    expect(grantEarnedAmmo(granted, ids, ammo)).toBe(granted);
   });
 
   it('charges for ammo and refuses locked or unaffordable shots', () => {

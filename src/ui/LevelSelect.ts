@@ -1,4 +1,7 @@
-/** Level grid (stage 4, T4.22; spec §15.2). Thumbnails arrive in stage 6. */
+/**
+ * Level grid (stage 4, T4.22; spec §15.2). Thumbnails come from
+ * `scripts/make-thumbnails.mjs`.
+ */
 import { button, count, el, stars } from './dom';
 
 export interface LevelCard {
@@ -29,6 +32,16 @@ export function levelSelectScreen(
           onClick: () => actions.open(card.id),
         },
         [
+          el('img', {
+            className: 'level-thumb',
+            attrs: {
+              src: `${import.meta.env.BASE_URL}assets/ui/thumbnails/${card.id}.jpg`,
+              alt: '',
+              width: '480',
+              height: '270',
+              loading: 'lazy',
+            },
+          }),
           el('span', { className: 'level-number', text: String(card.number) }),
           el('span', {
             className: 'level-name',

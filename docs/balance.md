@@ -74,6 +74,9 @@ stopped or bounced). Only PROJECTILE ↔ castle-component collision pairs count
 tlancing contacts and are ignored. Components within `splashRadius` of the
 impact point take `splashFactor` of the direct damage (T3.8).
 
+Stage 6 raised `projectileDamageMult` to 0.05, so a default shot now deals about
+206 and stone breaks in 2 hits. The stage 3 figures below are kept for reference.
+
 With the stage-3 defaults (`projectileDamageMult = 0.03`, 10 kg projectile) and
 the release speeds above, a default shot (28.73 m/s → 4127 J) deals **~124
 damage per direct hit**. Impact speed is approximated by release speed
@@ -149,7 +152,7 @@ Chrome on the desktop GPU, vsync off):
 | `LOADED_ARM_MIN/MAX_DEG` | `src/game/Trebuchet.ts` | 180 / 220 (pullback → loaded angle) |
 | `SETTLE_TIMEOUT` | `src/game/Trebuchet.ts` | 2.0 s (re-hold cap; see reset note) |
 | Projectile mass / radius | `src/game/Trebuchet.ts` | 10 kg / 0.25 m |
-| `projectileDamageMult` (default) | `src/game/DamageSystem.ts` | 0.03 |
+| `projectileDamageMult` (default) | `src/game/DamageSystem.ts` | 0.05 (0.03 until stage 6) |
 | `maxImpactVelocity` (V_MAX) | `src/game/DamageSystem.ts` | 60 m/s |
 | `minImpactEnergy` | `src/game/DamageSystem.ts` | 100 J |
 | `splashRadius` / `splashFactor` | `src/game/DamageSystem.ts` | 2 m / 0.25 |
@@ -183,21 +186,12 @@ burning, or after 8 s. Stationary debris does not hold it up. Shots take about
   smaller than a block's neighbours.
 - Plague barrel's "50% durability" doubles damage taken. Its 10 s count only while
   a shot is in play, otherwise it would expire while the player aims.
-- Spiked ball: 14 kg, 1.1×, wood 1.5×, reinforced stone 0.5×, cost 3, level 12.
+- Spiked ball: 14 kg, 1.1×, wood 1.5×, reinforced stone 0.5×, cost 3, level 3.
 - Wind is an acceleration (m/s²) on the projectile until it first lands.
 
 **Economy:** every win pays its star reward, including replays. Ammo is paid for on
 firing. Ammo unlocks on *reaching* a level number, i.e. completing the one before.
-With 10 levels, chain shot (15), explosive barrel (20) and spiked ball (12) cannot
-be reached yet; stage 6 should revisit those numbers.
-
-**Level checks** (headless, aimed stone, stage 5 layouts): level 1 won in 3 of 5
-shots, 72% ruined, at the default power; level 2 won in 2 of 6 at any power from
-61° to 75°. Its castle goal is 20%: turrets and battlements added mass the shots
-do not touch.
-
-**Open for stage 6:** a heavier counterweight lowers range, so unlocking the
-counterweight slider at level 5 is not much of a reward as it stands.
+Unlock levels changed in stage 6 (see below).
 
 ## Visuals and performance (stage 5)
 
@@ -224,3 +218,48 @@ The same run as the stage 3 baseline, on the finished art (production build,
 **Assist** (spec §10.4) suggests the power whose predicted arc strikes the front wall
 half-way up, under a standing target. Aiming at the target itself knocks it off but
 leaves the tower. Headless, it wins level 1 in 3 shots and level 2 in 2.
+
+## Levels (stage 6)
+
+Playtest feedback after stage 5: "a little too hard". `node scripts/balance.mjs`
+plays each level with stone only and measures it. Every player aims at the suggested
+power plus an error: *careful* up to 5°, *casual* up to 20° (3–4 m of range). Before
+the changes a casual player won level 1 in 33% of runs. These are simulated players;
+only people can judge whether the curve feels right.
+
+| Level | Shots | Goal | Careful wins | Casual wins | Casual shots, median |
+|---|---:|---|---:|---:|---:|
+| 1 First Strike | 6 | 40% | 100% | 93% | 4 |
+| 2 Over the Wall | 6 | banner + 30% | 100% | 100% | 2 |
+| 3 Twin Towers | 8 | 2 banners | 100% | 93% | 5 |
+| 4 Mixed Fortifications | 7 | 50% | 100% | 93% | 4 |
+| 5 Fire From Above | 8 | 45% | 100% | 100% | 4 |
+| 6 Windward Keep | 9 | 40%, headwind 1.2 m/s² | 100% | 86% | 4 |
+| 7 The Reinforced Wall | 7 | banner + 25% | 100% | 100% | 3 |
+| 8 Precision Shot | 9 | 3 banners | 100% | 93% | 5 |
+| 9 Plague Works | 10 | 45% | 100% | 86% | 6 |
+| 10 The Grand Fortress | 12 | banner + 38% | 100% | 93% | 10 |
+
+14 runs per player and level. No level needs special ammo.
+
+**What made it easier:** stronger shots (stone breaks in 2 hits, not 3), lower goals,
+more shots, a hint before the first shot, and Retry keeping the last aim.
+
+**Ammo unlocks** differ from spec §17, whose levels 15 and 20 do not exist: spiked ball
+3, fire pot 5, chain shot 7, plague barrel 9, explosive barrel 10. Saves from before
+the change are given what they have earned when the game loads.
+
+**Fire pot** was no better than a stone on level 5, so it now burns at 24/s over 2.6 m
+(was 10/s over 1.6 m). Median careful shots there: 5 with stone, 3 with fire. Plague
+on level 9 took casual wins from 83% to 100%, measured with 9 shots allowed.
+
+**Stars needed** for level *n* are at most *n* − 1, so one star each is always enough.
+
+**Assist fix:** it aimed at turrets beside the firing line, which no shot can reach, and
+ignored walls in the way. It now considers only what stands on the line.
+
+**Finale performance** (254 pieces, desktop GPU, vsync off): minimum 751 FPS, worst
+frame 15.5 ms, 101 draw calls. Not measured on a phone.
+
+**Still open:** a heavier counterweight shortens range, so the level 5 slider unlock is a
+weak reward.

@@ -93,7 +93,7 @@ test('every environment loads from the level file', async ({ page }) => {
       await app.openLevel('level_001');
       await new Promise((done) => requestAnimationFrame(done));
     }, id);
-    await expect(page.getByText('5 shots left')).toBeVisible();
+    await expect(page.getByText('6 shots left')).toBeVisible();
   }
   expect(problems).toEqual([]);
 });

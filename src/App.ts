@@ -28,6 +28,7 @@ import {
   claimDailyBonus,
   completeLevel,
   DAILY_BONUS,
+  grantEarnedAmmo,
   isLevelUnlocked,
   localDay,
   reachedLevel,
@@ -36,6 +37,7 @@ import {
   unlockedFeatures,
 } from './game/Progression';
 import { suggestPower } from './game/assist';
+import type { TrebuchetConfig } from './game/Trebuchet';
 import { ruinedFraction, SCORE_WEIGHTS } from './game/WinLossEvaluator';
 import { ControlsUI } from './input/ControlsUI';
 import { InputManager, type InputKeyCode } from './input/InputManager';
@@ -47,7 +49,7 @@ import { Effects } from './render/effects/Effects';
 import { presetFor } from './render/environments/presets';
 import { Scene } from './render/Scene';
 import { SessionView } from './render/SessionView';
-import { el } from './ui/dom';
+import { button, el } from './ui/dom';
 import { HUD, type AmmoOption } from './ui/HUD';
 import { levelSelectScreen } from './ui/LevelSelect';
 import {
@@ -106,6 +108,7 @@ export class App {
   private readonly hud: HUD;
   private readonly controls: ControlsUI;
   private readonly devOverlay: HTMLElement | null;
+  private lastResult: LevelResult | null = null;
 
   /** True while the player is in a level, false when one is just a backdrop. */
   private playing = false;
@@ -134,7 +137,11 @@ export class App {
     });
     this.cameraRig.setViewport(window.innerWidth, window.innerHeight);
 
-    this.save = this.store.load() ?? newSave();
+    this.save = grantEarnedAmmo(
+      this.store.load() ?? newSave(),
+      this.loader.ids,
+      this.ammo,
+    );
     const claimed = claimDailyBonus(this.save, localDay(new Date()));
     if (claimed !== this.save) {
       this.dailyNotice = `Daily bonus: +${DAILY_BONUS} ammo points`;
@@ -161,8 +168,13 @@ export class App {
     this.listenForAudio();
     const query = new URLSearchParams(window.location.search);
     if (import.meta.env.DEV || query.has('debug')) {
-      this.devOverlay = el('div', { className: 'dev-overlay' });
-      document.body.append(this.devOverlay);
+      this.devOverlay = el('span');
+      document.body.append(
+        el('div', { className: 'dev-overlay' }, [
+          this.devOverlay,
+          button('Copy result', () => void this.copyResult()),
+        ]),
+      );
     } else {
       this.devOverlay = null;
     }
@@ -179,9 +191,21 @@ export class App {
 
   async start(): Promise<void> {
     const level = new URLSearchParams(window.location.search).get('level');
-    if (level === SANDBOX_ID) await this.openLevel(SANDBOX_ID);
+    // Jumping straight to a level is a development shortcut.
+    const jump =
+      level === SANDBOX_ID ||
+      (this.devOverlay !== null && this.loader.ids.includes(level ?? ''));
+    if (level !== null && jump) await this.openLevel(level);
     else await this.showMenu();
     this.loop.start();
+  }
+
+  /** Put the last result on the clipboard for the balance notes. */
+  private async copyResult(): Promise<void> {
+    if (this.lastResult === null) return;
+    await navigator.clipboard
+      .writeText(JSON.stringify(this.lastResult))
+      .catch(console.warn);
   }
 
   /** Browsers only allow sound after the player has done something. */
@@ -273,7 +297,7 @@ export class App {
     this.showScreen(
       pauseScreen({
         resume: () => this.resume(),
-        retry: () => void this.openLevel(session.level.id),
+        retry: () => void this.retry(),
         settings: () => this.showSettings(() => this.pause()),
         menu: () => void this.showMenu(),
       }),
@@ -300,7 +324,14 @@ export class App {
     }
   }
 
-  private async openLevel(id: string): Promise<void> {
+  /** Start the level again, keeping the aim: most retries adjust the last shot. */
+  private async retry(): Promise<void> {
+    const { session } = this;
+    if (session === null) return;
+    await this.openLevel(session.level.id, session.trebuchet.getConfig());
+  }
+
+  private async openLevel(id: string, aim?: TrebuchetConfig): Promise<void> {
     try {
       if (!(await this.loadSession(id))) return;
     } catch (error) {
@@ -318,7 +349,9 @@ export class App {
     const { session } = this;
     if (session === null) return;
     this.playing = true;
-    this.hud.setLevelName(session.level.name);
+    if (aim !== undefined) session.trebuchet.setConfig(aim);
+    const { name, description, environment } = session.level;
+    this.hud.setLevel(name, description, environment.wind.x);
     this.hud.setVisible(true);
     this.controls.setFeatures([
       ...session.level.trebuchet.unlockedFeatures,
@@ -386,6 +419,7 @@ export class App {
   }
 
   private onFinished(result: LevelResult): void {
+    this.lastResult = result;
     const { ids } = this.loader;
     const index = ids.indexOf(result.levelId);
     let unlocks: string[] = [];
@@ -426,7 +460,7 @@ export class App {
                 },
         },
         {
-          retry: () => void this.openLevel(result.levelId),
+          retry: () => void this.retry(),
           next: () => {
             if (nextId !== undefined) void this.openLevel(nextId);
           },
@@ -641,6 +675,7 @@ export class App {
       damagePercent: ruined * 100,
       goal,
       shotsLeft: session.ammoLeft,
+      shotsUsed: session.shotsUsed,
       timeLeft: timeLimit === undefined ? null : timeLimit - session.elapsed,
     });
   }
@@ -694,6 +729,8 @@ export class App {
     this.perf.push(sample);
     overlay.textContent =
       `FPS ${sample.fps.toFixed(0)} · bodies ${sample.bodies} ` +
-      `(${awake} awake) · debris ${sample.debris} · draws ${sample.drawCalls}`;
+      `(${awake} awake) · debris ${sample.debris} · draws ${sample.drawCalls} · ` +
+      `${(ruinedFraction(session.status()) * 100).toFixed(1)}% · ` +
+      `shot ${session.shotsUsed} `;
   }
 }

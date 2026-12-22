@@ -89,17 +89,31 @@ export function completeLevel(
     ammoPoints: save.ammoPoints + pointsEarned,
   };
   const reached = reachedLevel(next, levelIds);
-  const newAmmo = AMMO_IDS.filter(
-    (id) => !save.unlockedAmmo.includes(id) && ammo[id].unlockLevel <= reached,
+  const granted = grantEarnedAmmo(next, levelIds, ammo);
+  const newAmmo = granted.unlockedAmmo.filter(
+    (id) => !save.unlockedAmmo.includes(id),
   );
-  next.unlockedAmmo = [...save.unlockedAmmo, ...newAmmo];
   const before = unlockedFeatures(reachedLevel(save, levelIds));
   return {
-    save: next,
+    save: granted,
     pointsEarned,
     newAmmo,
     newFeatures: unlockedFeatures(reached).filter((f) => !before.includes(f)),
   };
+}
+
+/** Add ammo a save has already earned, e.g. after unlock levels changed. */
+export function grantEarnedAmmo(
+  save: SaveData,
+  levelIds: readonly string[],
+  ammo: AmmoTable,
+): SaveData {
+  const reached = reachedLevel(save, levelIds);
+  const missing = AMMO_IDS.filter(
+    (id) => !save.unlockedAmmo.includes(id) && ammo[id].unlockLevel <= reached,
+  );
+  if (missing.length === 0) return save;
+  return { ...save, unlockedAmmo: [...save.unlockedAmmo, ...missing] };
 }
 
 /** Local calendar day as YYYY-MM-DD. */

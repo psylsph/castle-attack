@@ -7,6 +7,7 @@ export interface HudStatus {
   damagePercent: number;
   goal: string;
   shotsLeft: number;
+  shotsUsed: number;
   /** Seconds left, or null for levels without a limit. */
   timeLeft: number | null;
 }
@@ -28,6 +29,8 @@ export class HUD {
   private readonly shots = el('span');
   private readonly score = el('span');
   private readonly time = el('span');
+  private readonly wind = el('span');
+  private readonly hint = el('p', { className: 'hud-hint' });
   private readonly points = el('span', { className: 'ammo-points' });
   private readonly strip = el('div', {
     className: 'ammo-strip',
@@ -44,9 +47,11 @@ export class HUD {
           this.shots,
           this.score,
           this.time,
+          this.wind,
         ]),
         button('Pause', actions.pause, { className: 'pause' }),
       ]),
+      this.hint,
       this.controls,
     ]);
     this.root.hidden = true;
@@ -56,8 +61,12 @@ export class HUD {
     this.root.hidden = !visible;
   }
 
-  setLevelName(name: string): void {
+  /** `windX` is the wind along the range; negative blows at the player. */
+  setLevel(name: string, hint: string, windX: number): void {
+    this.hint.textContent = hint;
     this.name.textContent = name;
+    this.wind.textContent =
+      windX === 0 ? '' : windX < 0 ? '← Headwind' : 'Tailwind →';
   }
 
   update(status: HudStatus): void {
@@ -65,6 +74,8 @@ export class HUD {
       this.damage,
       `${Math.floor(status.damagePercent)}% ruined (${status.goal})`,
     );
+    // Advice for the opening shot; after that it only covers the view.
+    this.hint.hidden = status.shotsUsed > 0;
     setText(this.shots, `${count(status.shotsLeft, 'shot')} left`);
     setText(this.score, `Score ${status.score.toLocaleString()}`);
     setText(

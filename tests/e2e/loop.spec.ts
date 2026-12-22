@@ -63,7 +63,7 @@ test('win level 1, keep the stars after a reload, go to level 2', async ({
     page.getByRole('button', { name: /Over the Wall/ }),
   ).toBeDisabled();
   await page.getByRole('button', { name: /First Strike/ }).click();
-  await playOut(page, 5);
+  await playOut(page, 6);
 
   await expect(page.getByRole('heading', { name: 'Victory' })).toBeVisible();
   await expect(page.getByText(/Ammo points/)).toBeVisible();
@@ -72,7 +72,7 @@ test('win level 1, keep the stars after a reload, go to level 2', async ({
   await expect(page.getByText('6 shots left')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText(/^[123] of 6 stars/)).toBeVisible();
+  await expect(page.getByText(/^[123] of 30 stars/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -194,5 +194,5 @@ test('a broken level shows what is wrong instead of crashing', async ({
   await expect(page.getByText(/maxAmmo: /)).toBeVisible();
   await page.getByRole('button', { name: 'Back to levels' }).click();
   await page.getByRole('button', { name: /First Strike/ }).click();
-  await expect(page.getByText('5 shots left')).toBeVisible();
+  await expect(page.getByText('6 shots left')).toBeVisible();
 });
