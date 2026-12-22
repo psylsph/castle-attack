@@ -82,6 +82,12 @@ export interface BuiltComponent {
   collider: Collider;
   /** Null when built headless (scene === null), e.g. for physics-only tests. */
   mesh: THREE.Mesh | null;
+  /**
+   * Set by {@link Castle.destroyComponent}: the body is detached and the mesh
+   * unhooked. The component stays in the registry so destruction stats keep
+   * reporting it, but every member touching physics or render skips it.
+   */
+  destroyed: boolean;
 }
 
 /** A created joint paired with the connection that produced it (breakForce). */
@@ -132,6 +138,24 @@ export class Castle {
     return this.byHandle.get(handle);
   }
 
+  /**
+   * Detach a destroyed component (T3.11): remove its physics body — colliders
+   * and joints go with it, so supported sections fall naturally (spec §8.3) —
+   * drop it from collision routing, and unhook its mesh, returning it so the
+   * caller can dispose of it. The component stays in the registry flagged
+   * `destroyed`, so `destroyedCount` / `targetState` keep reporting it.
+   */
+  destroyComponent(id: string): THREE.Mesh | null {
+    const c = this.components.get(id);
+    if (c === undefined || c.destroyed) return null;
+    this.physics.removeRigidBody(c.body);
+    this.byHandle.delete(c.body.handle);
+    c.destroyed = true;
+    const mesh = c.mesh;
+    c.mesh = null;
+    return mesh;
+  }
+
   /** Components at zero health (T3.6). Derived from live metadata.hp. */
   get destroyedCount(): number {
     let n = 0;
@@ -139,10 +163,13 @@ export class Castle {
     return n;
   }
 
-  /** Sum of every component body's mass (T3.6). */
+  /** Sum of every live component body's mass (T3.6); detached ones excluded. */
   get totalMass(): number {
     let mass = 0;
-    for (const c of this.components.values()) mass += c.body.mass();
+    for (const c of this.components.values()) {
+      if (c.destroyed) continue;
+      mass += c.body.mass();
+    }
     return mass;
   }
 
@@ -170,8 +197,10 @@ export class Castle {
 
   dispose(): void {
     // Removing a body removes its joints with it (Rapier), so connections
-    // between components are cleaned up automatically.
+    // between components are cleaned up automatically. Destroyed components
+    // already had their body + mesh detached by destroyComponent.
     for (const c of this.components.values()) {
+      if (c.destroyed) continue;
       this.physics.removeRigidBody(c.body);
       if (c.mesh !== null) {
         c.mesh.geometry.dispose();
@@ -284,7 +313,7 @@ export class CastleBuilder {
       root.add(mesh);
     }
 
-    return { metadata, body, collider, mesh };
+    return { metadata, body, collider, mesh, destroyed: false };
   }
 
   /**
