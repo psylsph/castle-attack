@@ -71,6 +71,8 @@ export class CameraRig {
   private viewportHeight: number;
   private trackedPoint: THREE.Vector3 | null = null;
   private trackBlend = 0;
+  private returningToDefault = false;
+  private returnBlend = 0;
 
   constructor(options: CameraRigOptions) {
     this.camera = new THREE.PerspectiveCamera(
@@ -150,10 +152,36 @@ export class CameraRig {
     this.trackedPoint = null;
   }
 
+  /**
+   * Ease the whole pose back to the default (stage 2, T2.10): each frame the
+   * target / distance / yaw / pitch lerp toward the default pose until close
+   * enough, then stop. Unlike {@link resetToDefault} (an instant snap) this is
+   * smooth — used to return the camera home after a tracked shot.
+   */
+  easeToDefault(blend: number): void {
+    this.trackedPoint = null;
+    this.returningToDefault = true;
+    this.returnBlend = THREE.MathUtils.clamp(blend, 0, 1);
+  }
+
   /** Apply per-frame updates: tracking lerp, clamps, camera placement. */
   update(): void {
     if (this.trackedPoint !== null) {
       this.pose.target.lerp(this.trackedPoint, this.trackBlend);
+      this.returningToDefault = false;
+    } else if (this.returningToDefault) {
+      const d = this.defaultPose;
+      this.pose.target.lerp(d.target, this.returnBlend);
+      this.pose.distance += (d.distance - this.pose.distance) * this.returnBlend;
+      this.pose.yaw += (d.yaw - this.pose.yaw) * this.returnBlend;
+      this.pose.pitch += (d.pitch - this.pose.pitch) * this.returnBlend;
+      const settled =
+        this.pose.target.distanceTo(d.target) < 0.05 &&
+        Math.abs(this.pose.distance - d.distance) < 0.05;
+      if (settled) {
+        this.pose = clonePose(d);
+        this.returningToDefault = false;
+      }
     }
     this.clampTarget();
     this.applyToCamera();
