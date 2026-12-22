@@ -26,7 +26,7 @@ Replace all grey-box with final assets, add the four environments, the effects l
   | Preset | Key traits |
   |---|---|
   | countryside_day | green hills, trees, blue sky, warm sun |
-  | desert | sandstone tones, warm light, dry props |
+  | desert | pale sand, blue sky, date palms, mud-brick houses, separate mesas (reworked after playtest: the castle blended in) |
   | snow | cool light, white terrain, pines |
   | sunset | orange sky, long shadows, silhouette mood |
 - [x] **T5.5** Environment applied per level via `environment.background`; transitions on level load (fade).
@@ -55,7 +55,7 @@ Replace all grey-box with final assets, add the four environments, the effects l
 
 - [x] **T5.10** Sound list per spec §18.2: trebuchet load, wood creak, release, projectile flight (whoosh loop), stone impact, wood break, stone collapse (rumble), explosion, fire, victory, defeat, UI clicks. Sources: freesound/CC0 or generated placeholders — licence log in `docs/asset-spec.md`. *Result: synthesised at runtime, so no audio files or licences.*
 - [x] **T5.11** Spatialisation: `PositionalAudio` for impacts/explosions at world position; UI sounds 2D. Volume mixer + mute persisted via SaveStore (T4.20 settings).
-- [x] **T5.12** Audio unlock on first user gesture (mobile Safari requirement); preload policy: UI + trebuchet sounds immediate, rest lazy. *Result: untested on a real iPhone.*
+- [x] **T5.12** Audio unlock on first user gesture (mobile Safari requirement); preload policy: UI + trebuchet sounds immediate, rest lazy. *Result: sound confirmed good by the owner (2026-12-22).*
 
 ### 2.6 UI polish
 

@@ -25,7 +25,13 @@ export interface EnvironmentPreset {
   ground: { base: number; patch: number; path: number };
   /** Height of the hills behind the field (m). */
   hills: number;
-  mountains: { models: string[]; tint: number; height: number };
+  /** `count` defaults to an unbroken range. */
+  mountains: {
+    models: string[];
+    tint: number;
+    height: number;
+    count?: number;
+  };
   clouds: { count: number; tint: number };
   props: PropSpec[];
 }
@@ -68,41 +74,43 @@ export const PRESETS = {
       { model: 'cottage', count: 4, near: -32, far: -62, scale: [1.1, 1.4] },
     ],
   },
+  // Pale sand, so stone and timber castles stand out against it.
   desert_day: {
-    sky: { top: 0x3f92cf, horizon: 0xf6dfb4 },
-    fog: [150, 800],
-    sun: { color: 0xffe2b0, intensity: 3.3, elevation: 55, azimuth: 55 },
-    hemisphere: { sky: 0xfbe9c8, ground: 0xb98a4e, intensity: 1.05 },
-    ground: { base: 0xdcb06c, patch: 0xc99854, path: 0xe9c88c },
-    hills: 14,
-    mountains: { models: ['mesa'], tint: 0xe09a62, height: 75 },
-    clouds: { count: 3, tint: 0xfff6e6 },
+    sky: { top: 0x2b83d6, horizon: 0xd9e8ea },
+    fog: [190, 950],
+    sun: { color: 0xfff0d0, intensity: 3.1, elevation: 50, azimuth: 45 },
+    hemisphere: { sky: 0xd8e8f6, ground: 0xdcb880, intensity: 1.3 },
+    ground: { base: 0xf6d69c, patch: 0xe8bf80, path: 0xcfa468 },
+    hills: 24,
+    mountains: { models: ['mesa'], tint: 0xeeb48e, height: 60, count: 6 },
+    clouds: { count: 5, tint: 0xffffff },
     props: [
-      { model: 'cactus', count: 34, near: -14, far: -120, scale: [0.8, 1.7] },
+      {
+        model: 'palm',
+        count: 60,
+        near: -15,
+        far: -110,
+        scale: [0.9, 1.6],
+        clustered: true,
+      },
+      { model: 'adobe', count: 6, near: -26, far: -62, scale: [1, 1.35] },
       {
         model: 'rock_0',
-        count: 34,
+        count: 16,
         near: 22,
-        far: -90,
-        scale: [0.4, 2.2],
-        tint: 0xe0a878,
+        far: -80,
+        scale: [0.4, 1.5],
+        tint: 0xe6cba6,
       },
       {
         model: 'rock_1',
-        count: 26,
+        count: 12,
         near: 22,
-        far: -90,
-        scale: [0.4, 2.6],
-        tint: 0xd89a68,
+        far: -80,
+        scale: [0.4, 1.7],
+        tint: 0xdcbf98,
       },
-      {
-        model: 'bush',
-        count: 24,
-        near: 20,
-        far: -50,
-        scale: [0.4, 0.9],
-        tint: 0xd8b070,
-      },
+      { model: 'bush', count: 40, near: 20, far: -60, scale: [0.4, 1] },
     ],
   },
   snow_day: {

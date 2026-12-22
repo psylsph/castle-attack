@@ -14,6 +14,8 @@ const GROUND = { width: 1300, back: -560, front: 340 };
 const SKY_RADIUS = 800;
 /** Nothing may stand between the trebuchet and the castle. */
 const LANE_HALF_WIDTH = 9;
+/** Turned to show the camera their front. */
+const HOUSES = ['cottage', 'adobe'];
 const CLOUD_SPEED = 0.8; // m/s
 const CLOUD_SPAN = 900;
 
@@ -189,7 +191,7 @@ export class EnvironmentView {
           new THREE.Vector3(x, terrainHeight(x, z, hills) - 0.05, z),
           new THREE.Quaternion().setFromAxisAngle(
             new THREE.Vector3(0, 1, 0),
-            prop.model === 'cottage' ? (turn - Math.PI) * 0.2 : turn,
+            HOUSES.includes(prop.model) ? (turn - Math.PI) * 0.2 : turn,
           ),
           new THREE.Vector3(size, size, size),
         ),
@@ -203,12 +205,13 @@ export class EnvironmentView {
     { mountains }: EnvironmentPreset,
   ): void {
     const { random } = this;
-    const count = 9;
+    const count = mountains.count ?? 9;
+    const spacing = 1035 / count;
     const places = Array.from({ length: count }, (_, i) => {
       const width = 190 + random() * 130;
       return new THREE.Matrix4().compose(
         new THREE.Vector3(
-          45 + (i - (count - 1) / 2) * 115 + random() * 40,
+          45 + (i - (count - 1) / 2) * spacing + random() * 40,
           0,
           -430 - random() * 90,
         ),

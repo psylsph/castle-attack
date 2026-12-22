@@ -1,4 +1,9 @@
 {
+  "adobe": {
+    "file": "models/scenery.glb",
+    "materials": ["plaster", "timber"],
+    "tris": 452
+  },
   "ammo_chain_shot": {
     "file": "models/ammo.glb",
     "materials": ["iron"],
@@ -43,11 +48,6 @@
     "file": "models/scenery.glb",
     "materials": ["foliage"],
     "tris": 60
-  },
-  "cactus": {
-    "file": "models/scenery.glb",
-    "materials": ["foliage"],
-    "tris": 224
   },
   "chunk_stone_0": {
     "file": "models/castle.glb",
@@ -107,7 +107,7 @@
   "mesa": {
     "file": "models/scenery.glb",
     "materials": ["rock"],
-    "tris": 72
+    "tris": 116
   },
   "mountain_0": {
     "file": "models/scenery.glb",
@@ -123,6 +123,11 @@
     "file": "models/scenery.glb",
     "materials": ["bark", "foliage"],
     "tris": 388
+  },
+  "palm": {
+    "file": "models/scenery.glb",
+    "materials": ["bark", "foliage"],
+    "tris": 368
   },
   "pine": {
     "file": "models/scenery.glb",
