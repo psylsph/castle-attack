@@ -138,6 +138,37 @@ test('pause stops the level; settings stick', async ({ page }) => {
   await expect(page.getByLabel('Show the aiming arc')).not.toBeChecked();
 });
 
+test('plus and minus buttons fine-tune the aim', async ({ page }) => {
+  await seedSave(page, {});
+  await page.goto('/');
+  await openLevel(page, /First Strike/);
+  const power = page.getByRole('slider', { name: 'Power' });
+  const more = page.getByRole('button', { name: 'More power' });
+  await more.click();
+  await expect(power).toHaveValue('46');
+  await page.getByRole('button', { name: 'Less power' }).click();
+  await expect(power).toHaveValue('45');
+  await page.getByRole('button', { name: 'Less release' }).click();
+  await expect(page.getByRole('slider', { name: 'Release' })).toHaveValue('-1');
+
+  await more.dispatchEvent('click'); // as a keyboard or screen reader does
+  await expect(power).toHaveValue('46');
+
+  await more.hover();
+  await page.mouse.down();
+  await expect.poll(() => power.inputValue().then(Number)).toBeGreaterThan(50);
+  await page.mouse.up();
+  const released = await power.inputValue();
+  await page.waitForTimeout(300);
+  await expect(power).toHaveValue(released);
+
+  await power.fill('180');
+  await more.click();
+  await expect(power).toHaveValue('180');
+  await page.getByRole('button', { name: 'Fire', exact: true }).click();
+  await expect(more).toBeDisabled();
+});
+
 /** The running app, reached through its debug handle. */
 interface DebugApp {
   openLevel(id: string): Promise<void>;

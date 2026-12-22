@@ -131,6 +131,30 @@ describe('playing a level', () => {
   });
 });
 
+describe('counterweight', () => {
+  it('hits harder the heavier it is, at the same spot', async () => {
+    const firstHit = async (counterweightMass: number): Promise<number> => {
+      const { session, shoot } = await play('level_001');
+      session.trebuchet.setConfig({ counterweightMass });
+      aimAt(session, 67.5, 5);
+      let damage = 0;
+      session.eventBus.on('component:damaged', ({ hp, maxHp }) => {
+        if (damage === 0) damage = maxHp - hp;
+      });
+      session.eventBus.on('component:destroyed', ({ metadata }) => {
+        if (damage === 0) damage = metadata.maxHp;
+      });
+      shoot();
+      session.dispose();
+      return damage;
+    };
+    const light = await firstHit(100);
+    const heavy = await firstHit(500);
+    expect(light).toBeGreaterThan(0);
+    expect(heavy).toBeGreaterThan(light);
+  }, 30_000);
+});
+
 describe('assist', () => {
   it.each(loader.ids)(
     'its suggested power wins %s',

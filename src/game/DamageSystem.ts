@@ -122,6 +122,20 @@ function distanceTo(component: BuiltComponent, point: Vector3): number {
   return Math.hypot(t.x - point.x, t.y - point.y, t.z - point.z);
 }
 
+/** Counterweight (kg) at which a shot deals its normal damage. */
+const STANDARD_COUNTERWEIGHT = 200;
+/** Extra kilograms that add another 100% damage. */
+const COUNTERWEIGHT_DOUBLING = 1200;
+
+/**
+ * Damage factor for a counterweight: 100 kg 0.92, 200 kg 1, 500 kg 1.25. The
+ * launch physics makes a heavier weight throw *shorter* (docs/balance.md), so
+ * this is what the player gets in exchange for the range.
+ */
+export function counterweightDamage(massKg: number): number {
+  return 1 + (massKg - STANDARD_COUNTERWEIGHT) / COUNTERWEIGHT_DOUBLING;
+}
+
 export class DamageSystem {
   private readonly physics: PhysicsWorld;
   private readonly castle: Castle;

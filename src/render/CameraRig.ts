@@ -69,6 +69,8 @@ export class CameraRig {
   private readonly minDistance: number;
   private readonly maxDistance: number;
   private viewportHeight: number;
+  private insetTop = 0;
+  private insetBottom = 0;
   private trackedPoint: THREE.Vector3 | null = null;
   private trackBlend = 0;
   private trackDistance: number | null = null;
@@ -95,8 +97,26 @@ export class CameraRig {
   setViewport(width: number, height: number): void {
     if (height <= 0) return;
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
     this.viewportHeight = height;
+    this.applyInsets();
+  }
+
+  /**
+   * Pixels covered by interface at the top and bottom. The view is centred in
+   * what is left, so the controls do not hide the castle.
+   */
+  setInsets(top: number, bottom: number): void {
+    this.insetTop = top;
+    this.insetBottom = bottom;
+    this.applyInsets();
+  }
+
+  private applyInsets(): void {
+    const height = this.viewportHeight;
+    const width = height * this.camera.aspect;
+    const shift = (this.insetBottom - this.insetTop) / 2;
+    // Also updates the projection matrix.
+    this.camera.setViewOffset(width, height, 0, shift, width, height);
   }
 
   /**
@@ -191,7 +211,8 @@ export class CameraRig {
     } else if (this.returningToDefault) {
       const d = this.defaultPose;
       this.pose.target.lerp(d.target, this.returnBlend);
-      this.pose.distance += (d.distance - this.pose.distance) * this.returnBlend;
+      this.pose.distance +=
+        (d.distance - this.pose.distance) * this.returnBlend;
       this.pose.yaw += (d.yaw - this.pose.yaw) * this.returnBlend;
       this.pose.pitch += (d.pitch - this.pose.pitch) * this.returnBlend;
       const settled =

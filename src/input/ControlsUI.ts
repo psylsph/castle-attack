@@ -21,11 +21,21 @@ interface SliderSpec {
   max: number;
   step: number;
   unit: string;
+  /** Show − and + buttons for exact changes. */
+  stepper?: boolean;
   feature?: TrebuchetFeature;
 }
 
 const SLIDERS: readonly SliderSpec[] = [
-  { key: 'pullbackDeg', label: 'Power', min: 0, max: 180, step: 1, unit: '°' },
+  {
+    key: 'pullbackDeg',
+    label: 'Power',
+    min: 0,
+    max: 180,
+    step: 1,
+    unit: '°',
+    stepper: true,
+  },
   {
     key: 'releaseAngleDeg',
     label: 'Release',
@@ -33,6 +43,7 @@ const SLIDERS: readonly SliderSpec[] = [
     max: 30,
     step: 1,
     unit: '°',
+    stepper: true,
   },
   {
     key: 'counterweightMass',
@@ -54,12 +65,17 @@ const SLIDERS: readonly SliderSpec[] = [
   },
 ];
 
+/** A held − or + button starts repeating after a pause (ms). */
+const HOLD_DELAY_MS = 400;
+const HOLD_INTERVAL_MS = 60;
+
 export class ControlsUI {
   private readonly sliders: {
     spec: SliderSpec;
     group: HTMLElement;
     input: HTMLInputElement;
     output: HTMLOutputElement;
+    steppers: HTMLButtonElement[];
   }[];
   private readonly fireButton: HTMLButtonElement;
   private readonly suggestion = el('span', {
@@ -79,19 +95,42 @@ export class ControlsUI {
           'aria-label': spec.label,
         },
       });
-      input.addEventListener('input', () => {
+      const changed = (): void => {
         output.textContent = format(input.valueAsNumber, spec);
         options.onAimChange({ [spec.key]: input.valueAsNumber });
-      });
-      const group = el('div', { className: 'aim-slider' }, [
+      };
+      input.addEventListener('input', changed);
+      const stepBy = (direction: 1 | -1): void => {
+        const before = input.value;
+        input.valueAsNumber += direction * spec.step; // the input clamps it
+        if (input.value !== before) changed();
+      };
+      const steppers =
+        spec.stepper === true
+          ? [
+              stepButton('−', `Less ${spec.label.toLowerCase()}`, () =>
+                stepBy(-1),
+              ),
+              stepButton('+', `More ${spec.label.toLowerCase()}`, () =>
+                stepBy(1),
+              ),
+            ]
+          : [];
+      const className =
+        steppers.length > 0 ? 'aim-slider stepped' : 'aim-slider';
+      const group = el('div', { className }, [
         el('div', { className: 'aim-label' }, [
           el('span', { text: spec.label }),
           spec.key === 'pullbackDeg' ? this.suggestion : null,
           output,
         ]),
-        input,
+        el('div', { className: 'aim-row' }, [
+          steppers[0] ?? null,
+          input,
+          steppers[1] ?? null,
+        ]),
       ]);
-      return { spec, group, input, output };
+      return { spec, group, input, output, steppers };
     });
     this.fireButton = button('Fire', options.onFire, { className: 'fire' });
     parent.append(
@@ -124,9 +163,46 @@ export class ControlsUI {
   }
 
   setAimEnabled(enabled: boolean): void {
-    for (const { input } of this.sliders) input.disabled = !enabled;
+    for (const { input, steppers } of this.sliders) {
+      for (const control of [input, ...steppers]) control.disabled = !enabled;
+    }
     this.fireButton.disabled = !enabled;
   }
+}
+
+/** Steps once per press, then repeatedly while held. */
+function stepButton(
+  text: string,
+  label: string,
+  step: () => void,
+): HTMLButtonElement {
+  let timer = 0;
+  const stop = (): void => window.clearTimeout(timer);
+  const node = button(text, () => undefined, {
+    className: 'step',
+    attrs: { 'aria-label': label },
+  });
+  const repeat = (): void => {
+    // Firing disables the button, which can swallow the release event.
+    if (node.disabled) return;
+    step();
+    timer = window.setTimeout(repeat, HOLD_INTERVAL_MS);
+  };
+  node.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    stop();
+    step();
+    timer = window.setTimeout(repeat, HOLD_DELAY_MS);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
+    node.addEventListener(type, stop);
+  }
+  node.addEventListener('contextmenu', (event) => event.preventDefault());
+  // Keyboards and screen readers click without a pointer press.
+  node.addEventListener('click', (event) => {
+    if (event.detail === 0) step();
+  });
+  return node;
 }
 
 function format(value: number, spec: SliderSpec): string {

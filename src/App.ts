@@ -78,7 +78,8 @@ const ASSIST_DELAY_MS = 120;
 const SANDBOX_ID = 'tower';
 
 const FEATURE_NAMES: Record<TrebuchetFeature, string> = {
-  counterweight: 'adjustable counterweight',
+  counterweight:
+    'adjustable counterweight (heavier hits harder but falls shorter)',
   sling: 'adjustable sling',
 };
 
@@ -362,6 +363,9 @@ export class App {
     session.eventBus.on('level:finished', (result) => this.onFinished(result));
     this.onPhase('aiming');
     this.updateHud();
+    // Again, now that the size of the controls is known.
+    this.frameLevel();
+    this.cameraRig.resetToDefault();
     this.showScreen(null);
   }
 
@@ -622,6 +626,8 @@ export class App {
   private frameLevel(): void {
     const { session } = this;
     if (session === null) return;
+    const { top, bottom } = this.hud.insets();
+    this.cameraRig.setInsets(top, bottom);
     const xs = session.level.castle.components.map((c) => c.position.x);
     const left = session.level.trebuchet.position.x - 8;
     const right = Math.max(...xs) + 8;

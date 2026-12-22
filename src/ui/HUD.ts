@@ -24,6 +24,7 @@ export class HUD {
   readonly root: HTMLElement;
   /** Bottom area; the aim controls mount below the ammo strip. */
   readonly controls: HTMLElement;
+  private readonly bar: HTMLElement;
   private readonly name = el('strong');
   private readonly damage = el('span');
   private readonly shots = el('span');
@@ -39,18 +40,19 @@ export class HUD {
 
   constructor(actions: { pause: () => void }) {
     this.controls = el('div', { className: 'hud-bottom' }, [this.strip]);
-    this.root = el('div', { className: 'hud' }, [
-      el('header', { className: 'hud-top' }, [
-        el('div', { className: 'hud-status' }, [
-          this.name,
-          this.damage,
-          this.shots,
-          this.score,
-          this.time,
-          this.wind,
-        ]),
-        button('Pause', actions.pause, { className: 'pause' }),
+    this.bar = el('header', { className: 'hud-top' }, [
+      el('div', { className: 'hud-status' }, [
+        this.name,
+        this.damage,
+        this.shots,
+        this.score,
+        this.time,
+        this.wind,
       ]),
+      button('Pause', actions.pause, { className: 'pause' }),
+    ]);
+    this.root = el('div', { className: 'hud' }, [
+      this.bar,
       this.hint,
       this.controls,
     ]);
@@ -59,6 +61,15 @@ export class HUD {
 
   setVisible(visible: boolean): void {
     this.root.hidden = !visible;
+  }
+
+  /** Pixels covered at the top and bottom of the window. */
+  insets(): { top: number; bottom: number } {
+    if (this.root.hidden) return { top: 0, bottom: 0 };
+    return {
+      top: this.bar.getBoundingClientRect().bottom,
+      bottom: window.innerHeight - this.controls.getBoundingClientRect().top,
+    };
   }
 
   /** `windX` is the wind along the range; negative blows at the player. */

@@ -1,7 +1,7 @@
 /**
  * Plays levels headlessly, as players of different skill, to measure difficulty.
  *
- * Usage: node scripts/balance.mjs [--runs 10] [--ammo stone] [level_001 ...]
+ * Usage: node scripts/balance.mjs [--runs 10] [--ammo stone] [--counterweight 200] [level_001 ...]
  *
  * Every player aims with the suggested power, plus an error drawn afresh for each
  * shot. "careful" is off by up to 5°, "casual" by up to 20° (3–4 m of range),
@@ -22,6 +22,7 @@ const { values, positionals } = parseArgs({
   options: {
     runs: { type: 'string', default: '10' },
     ammo: { type: 'string', default: 'stone' },
+    counterweight: { type: 'string', default: '200' },
   },
 });
 
@@ -55,7 +56,7 @@ async function worker() {
   const loader = LevelLoader.bundled();
   const options = { ammo: A.loadAmmunition(), materials: M.loadMaterials() };
 
-  const play = async ({ id, player, seed, ammo }) => {
+  const play = async ({ id, player, seed, ammo, counterweightMass }) => {
     const random = seeded(seed + 1);
     const session = await LevelSession.create(loader.load(id), {
       ...options,
@@ -65,6 +66,7 @@ async function worker() {
     session.eventBus.on('level:finished', (r) => (result = r));
     for (let i = 0; i < 60; i += 1) session.step(1 / 60);
     const settled = session.status().ruinedMass;
+    session.trebuchet.setConfig({ counterweightMass });
     if (ammo !== 'stone') session.selectAmmo(ammo);
     const spread = PLAYERS[player];
     while (result === null) {
@@ -115,7 +117,13 @@ async function main() {
                   // Without aiming error every run is the same but for debris.
                   Array.from(
                     { length: player === 'stubborn' ? 2 : runs },
-                    (_, seed) => ({ id, player, seed, ammo: values.ammo }),
+                    (_, seed) => ({
+                      id,
+                      player,
+                      seed,
+                      ammo: values.ammo,
+                      counterweightMass: Number(values.counterweight),
+                    }),
                   ),
                 ),
               );

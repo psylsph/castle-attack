@@ -16,6 +16,7 @@ import { loadMaterials } from '../../src/data/materials';
 import { CastleBuilder, type Castle } from '../../src/game/CastleBuilder';
 import {
   computeDamage,
+  counterweightDamage,
   computeImpactEnergy,
   DamageSystem,
   type DamageSystemConfig,
@@ -164,6 +165,14 @@ describe('damage maths (T3.16, pure)', () => {
     expect(computeDamage(4500, 1, 0.03)).toBeCloseTo(135, 6);
     expect(computeDamage(100, 2, 3)).toBe(600);
     expect(computeDamage(0, 5, 5)).toBe(0);
+  });
+});
+
+describe('counterweight damage', () => {
+  it('is normal at 200 kg and grows with the weight', () => {
+    expect(counterweightDamage(200)).toBe(1);
+    expect(counterweightDamage(500)).toBeCloseTo(1.25);
+    expect(counterweightDamage(100)).toBeCloseTo(0.917, 3);
   });
 });
 

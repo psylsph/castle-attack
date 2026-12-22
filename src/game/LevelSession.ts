@@ -12,7 +12,11 @@ import type { MaterialTable } from '../data/materials';
 import { INTERACTION_GROUPS } from '../physics/collisionGroups';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { CastleBuilder, type Castle } from './CastleBuilder';
-import { DamageSystem, type LiveProjectile } from './DamageSystem';
+import {
+  counterweightDamage,
+  DamageSystem,
+  type LiveProjectile,
+} from './DamageSystem';
 import { DestructionSystem } from './DestructionSystem';
 import { GameState } from './GameState';
 import type { Level } from './LevelLoader';
@@ -306,11 +310,14 @@ export class LevelSession {
     const def = this.def;
     const bodies = [this.trebuchet.projectileBody];
     if (this.chain !== null) bodies.push(this.chain.body);
+    const { counterweightMass } = this.trebuchet.getConfig();
+    const damageMult =
+      def.damageMultiplier * counterweightDamage(counterweightMass);
     return bodies.map((body) => ({
       bodyHandle: body.handle,
       velocity: body.linvel(),
       mass: bodyMass(def),
-      damageMult: def.damageMultiplier,
+      damageMult,
       materialMults: def.materialMultipliers,
     }));
   }

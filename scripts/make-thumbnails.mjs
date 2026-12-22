@@ -33,6 +33,7 @@ try {
       await app.openLevel(level);
       app.session.state.setPaused(true);
       app.view.preview.setVisible(false);
+      app.cameraRig.setInsets(0, 0);
       const parts = app.session.level.castle.components;
       const xs = parts.map((c) => c.position.x);
       const left = Math.min(...xs) - 2;

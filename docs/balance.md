@@ -261,5 +261,10 @@ ignored walls in the way. It now considers only what stands on the line.
 **Finale performance** (254 pieces, desktop GPU, vsync off): minimum 751 FPS, worst
 frame 15.5 ms, 101 draw calls. Not measured on a phone.
 
-**Still open:** a heavier counterweight shortens range, so the level 5 slider unlock is a
-weak reward.
+**Counterweight** (unlocked at level 5) now also sets damage: ×0.92 at 100 kg, ×1 at the
+standard 200 kg, ×1.25 at 500 kg, in exchange for up to 8 m of range. ×1.75 and ×1.375
+were tried: careful players then won levels 7 and 9 with one shot every time. At ×1.25
+that is still true of level 9, whose goal could rise if playtests find it too easy.
+Measure with `--counterweight 500`.
+
+**Fine aim:** Power and Release have − and + buttons: one degree a tap, repeating while held.

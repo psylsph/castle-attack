@@ -315,6 +315,7 @@
   background: rgba(35, 22, 12, 0.72);
   color: var(--cream);
   text-align: center;
+  text-wrap: balance;
 }
 .hud-bottom {
   display: flex;
@@ -374,6 +375,25 @@
   justify-content: space-between;
   font-size: 14px;
 }
+.aim-slider.stepped {
+  width: 215px;
+}
+.aim-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#ui .step {
+  flex: none;
+  width: 42px;
+  padding: 0;
+  font:
+    700 24px/1 system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .suggestion {
   color: #ffd98a;
 }
@@ -381,7 +401,9 @@
   font-variant-numeric: tabular-nums;
 }
 .aim input[type='range'] {
+  flex: 1;
   width: 100%;
+  min-width: 0;
   height: 44px;
   margin: 0;
   accent-color: var(--gold);
@@ -401,7 +423,18 @@
 /* Landscape phones: keep the castle visible above the controls. */
 @media (max-height: 480px) {
   .aim {
+    gap: 4px 10px;
     padding: 2px 12px;
+  }
+  .aim-slider {
+    width: 140px;
+  }
+  .aim-label {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .aim-slider.stepped {
+    width: 176px;
   }
   .aim input[type='range'] {
     height: 40px;
@@ -436,6 +469,10 @@
   }
   .aim-slider {
     flex: 1 1 40%;
+    width: auto;
+  }
+  .aim-slider.stepped {
+    flex-basis: 100%;
     width: auto;
   }
   #ui .fire {
