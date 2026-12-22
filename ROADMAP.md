@@ -8,6 +8,40 @@
 
 ---
 
+## Current Status (2026-12-22)
+
+**Stages 0–5 are built, Stage 6 is nearly finished, Stage 7 has not started.** All ten levels are playable. Latest work: branch `stage-6/levels`, commit `e34c63a`.
+
+| Stage | State | Still open |
+| ----- | ----- | ---------- |
+| 0–4 | Complete | — |
+| 5 — Polish | Complete, bar one check | Every screen usable by touch on a real phone. Sound was approved by the owner. |
+| 6 — Levels | Levels built and balanced with simulated players | Human playthrough of 1–10 (T6.15) and the level 9 items below |
+| 7 — Testing and release | Not started | All 19 items |
+
+**Branches:** `main` holds Stages 0–2 only. Stages 3–6 are committed on their own branches, each built on the last, and are neither merged nor pushed.
+
+**Last checks:** 137 unit tests pass at `e34c63a`. The 11 browser tests last passed just before the final level 9 edits.
+
+**To finish Stage 6:**
+
+- [ ] Level 9: measure its difficulty again (`node scripts/balance.mjs level_009`). Before the last edits, simulated careful players won 90% and casual players 80%.
+- [ ] Level 9: retake its thumbnail (`scripts/make-thumbnails.mjs`); it still shows the removed reinforced row.
+- [ ] Rerun the browser tests.
+- [ ] `docs/balance.md`: add the castle hills and the new level 4 and 9 figures.
+- [ ] Owner: lowest FPS on level 10 on the iPhone. An earlier check showed 60, before the river and extra trees.
+- [ ] Owner: play levels 1–10 in order and note any that are too hard, too easy or dull.
+
+**Changes from the spec, agreed with the owner:**
+
+- The desert setting is replaced by a green river valley. Every setting has higher hills and a river between the trebuchet and the castle; levels 4 and 9 stand on hills.
+- Special ammo unlocks at levels 3, 5, 7, 9 and 10, because the spec's levels 15 and 20 do not exist in the MVP.
+- Heavier counterweights hit harder, in exchange for range.
+
+The checklist in section 6 stays unticked until Stage 7 verifies it.
+
+---
+
 ## 1. Project Summary
 
 Browser-based 3D physics puzzle game: players operate trebuchets to destroy modular, destructible castles across 10 progressively harder levels. Three.js rendering, Rapier.js physics, Blender-produced GLB assets, TypeScript + Vite, JSON-driven levels, local progression. Desktop + mobile from day one.
