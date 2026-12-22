@@ -9,6 +9,10 @@
 import { z } from 'zod';
 import { materialNameSchema, type MaterialName } from '../data/materials';
 
+// Re-exported so game-type consumers (EventBus, CastleBuilder, …) can pull
+// MaterialName from this module alongside the castle entity types.
+export type { MaterialName };
+
 export const vector3Schema = z.object({
   x: z.number(),
   y: z.number(),
