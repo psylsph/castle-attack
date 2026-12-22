@@ -21,7 +21,11 @@ import { INTERACTION_GROUPS } from './physics/collisionGroups';
 import { PhysicsWorld } from './physics/PhysicsWorld';
 import { CameraRig, type CameraBounds } from './render/CameraRig';
 import { Scene } from './render/Scene';
-import { DEFAULT_TREBUCHET_CONFIG, Trebuchet } from './game/Trebuchet';
+import {
+  DEFAULT_TREBUCHET_CONFIG,
+  Trebuchet,
+  type TrebuchetState,
+} from './game/Trebuchet';
 import { TrajectoryPreview } from './game/TrajectoryPreview';
 
 declare global {
@@ -183,7 +187,9 @@ async function main(): Promise<void> {
     physics.step(PHYSICS_STEP);
   });
 
-  let lastState = trebuchet.state;
+  // null forces the transition logic to run once on the first frame, applying
+  // the correct initial UI/preview state (the trebuchet starts 'loaded').
+  let lastState: TrebuchetState | null = null;
   let fpsAccum = 0;
   let fpsFrames = 0;
   let fps = 0;
