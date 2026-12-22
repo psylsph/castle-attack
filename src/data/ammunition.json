@@ -1,0 +1,67 @@
+{
+  "stone": {
+    "name": "Stone",
+    "mass": 10,
+    "damageMultiplier": 1.0,
+    "cost": 0,
+    "unlockLevel": 1,
+    "shape": "ball",
+    "radius": 0.25,
+    "color": "#9a938a"
+  },
+  "fire_pot": {
+    "name": "Fire Pot",
+    "mass": 8,
+    "damageMultiplier": 0.8,
+    "cost": 2,
+    "unlockLevel": 5,
+    "shape": "ball",
+    "radius": 0.28,
+    "color": "#d9702b",
+    "effect": { "id": "burn", "damagePerSecond": 10, "duration": 5, "radius": 1.6 }
+  },
+  "plague_barrel": {
+    "name": "Plague Barrel",
+    "mass": 12,
+    "damageMultiplier": 0.6,
+    "cost": 3,
+    "unlockLevel": 10,
+    "shape": "barrel",
+    "radius": 0.3,
+    "color": "#6f8f3a",
+    "effect": { "id": "weaken", "durability": 0.5, "duration": 10, "radius": 4 }
+  },
+  "spiked_ball": {
+    "name": "Spiked Ball",
+    "mass": 14,
+    "damageMultiplier": 1.1,
+    "materialMultipliers": { "wood": 1.5, "reinforced_stone": 0.5 },
+    "cost": 3,
+    "unlockLevel": 12,
+    "shape": "ball",
+    "radius": 0.3,
+    "color": "#4a4d55"
+  },
+  "chain_shot": {
+    "name": "Chain Shot",
+    "mass": 15,
+    "damageMultiplier": 1.2,
+    "cost": 4,
+    "unlockLevel": 15,
+    "shape": "ball",
+    "radius": 0.22,
+    "color": "#3a3d42",
+    "chained": true
+  },
+  "explosive_barrel": {
+    "name": "Explosive Barrel",
+    "mass": 10,
+    "damageMultiplier": 2.0,
+    "cost": 5,
+    "unlockLevel": 20,
+    "shape": "barrel",
+    "radius": 0.3,
+    "color": "#b8322a",
+    "effect": { "id": "explode", "damage": 500, "radius": 3 }
+  }
+}

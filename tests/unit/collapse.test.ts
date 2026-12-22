@@ -65,7 +65,17 @@ describe('tower collapse (stage 3 gate, headless)', () => {
         castle,
         eventBus,
         materials,
-        getProjectileVelocity: () => trebuchet.getProjectileVelocity(),
+        getProjectiles: () =>
+          trebuchet.state === 'released'
+            ? [
+                {
+                  bodyHandle: trebuchet.projectileBody.handle,
+                  velocity: trebuchet.getProjectileVelocity(),
+                  mass: 10,
+                  damageMult: 1,
+                },
+              ]
+            : [],
       });
       const destruction = new DestructionSystem({
         physics,

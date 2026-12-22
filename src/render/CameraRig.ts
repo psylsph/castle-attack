@@ -50,7 +50,7 @@ const DEFAULT_BOUNDS: CameraBounds = {
 const DEFAULT_MIN_DISTANCE = 7;
 const DEFAULT_MAX_DISTANCE = 90;
 const NEAR_PLANE = 0.1;
-const FAR_PLANE = 600;
+const FAR_PLANE = 900;
 
 /**
  * Side-on gameplay camera with pan / zoom / reset policy
@@ -64,13 +64,14 @@ export class CameraRig {
   readonly camera: THREE.PerspectiveCamera;
 
   private pose: CameraPose;
-  private readonly defaultPose: CameraPose;
+  private defaultPose: CameraPose;
   private readonly bounds: CameraBounds;
   private readonly minDistance: number;
   private readonly maxDistance: number;
   private viewportHeight: number;
   private trackedPoint: THREE.Vector3 | null = null;
   private trackBlend = 0;
+  private trackDistance: number | null = null;
   private returningToDefault = false;
   private returnBlend = 0;
 
@@ -133,6 +134,16 @@ export class CameraRig {
     );
   }
 
+  /** Change the pose that reset and ease-back return to (per level). */
+  setDefaultPose(pose: CameraPose): void {
+    this.defaultPose = clonePose(pose);
+    this.defaultPose.distance = THREE.MathUtils.clamp(
+      pose.distance,
+      this.minDistance,
+      this.maxDistance,
+    );
+  }
+
   /** Restore the default gameplay pose and stop tracking (T1.13). */
   resetToDefault(): void {
     this.pose = clonePose(this.defaultPose);
@@ -141,9 +152,11 @@ export class CameraRig {
 
   /**
    * Track a world point (T1.15 stub for Stage 2 projectile tracking):
-   * while tracking, the target lerps toward the point each frame.
+   * while tracking, the target lerps toward the point each frame, and the
+   * zoom toward `distance` when given.
    */
-  trackPoint(point: THREE.Vector3, blend: number): void {
+  trackPoint(point: THREE.Vector3, blend: number, distance?: number): void {
+    this.trackDistance = distance ?? null;
     this.trackedPoint = point.clone();
     this.trackBlend = THREE.MathUtils.clamp(blend, 0, 1);
   }
@@ -168,6 +181,12 @@ export class CameraRig {
   update(): void {
     if (this.trackedPoint !== null) {
       this.pose.target.lerp(this.trackedPoint, this.trackBlend);
+      if (this.trackDistance !== null) {
+        this.pose.distance +=
+          (Math.min(this.trackDistance, this.defaultPose.distance) -
+            this.pose.distance) *
+          this.trackBlend;
+      }
       this.returningToDefault = false;
     } else if (this.returningToDefault) {
       const d = this.defaultPose;

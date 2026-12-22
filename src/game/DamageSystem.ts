@@ -42,14 +42,18 @@ import {
   type BuiltComponent,
   type Castle,
 } from './CastleBuilder';
-import { healthStateFor, type HealthState, type Vector3 } from './types';
+import { isTrebuchetEntity } from './Trebuchet';
+import {
+  healthStateFor,
+  type HealthState,
+  type MaterialName,
+  type Vector3,
+} from './types';
 
 /** Tunable damage parameters (T3.8); Stage-3 defaults documented above. */
 export interface DamageSystemConfig {
   /** projectileDamageMultiplier from the spec formula. */
   projectileDamageMult?: number;
-  /** Projectile mass (kg) for the energy formula — match the live shot. */
-  projectileMass?: number;
   /** V_MAX (m/s): impact speed clamped here so extreme falls can't one-shot. */
   maxImpactVelocity?: number;
   /** Hits below this impact energy (J) are ignored (glancing/soft contacts). */
@@ -60,6 +64,17 @@ export interface DamageSystemConfig {
   splashFactor?: number;
 }
 
+/** One flying body, sampled before the solver changes its velocity. */
+export interface LiveProjectile {
+  bodyHandle: number;
+  velocity: Vector3;
+  mass: number;
+  /** Ammo damage multiplier (spec §11). */
+  damageMult: number;
+  /** Extra per-material multipliers, e.g. spiked ball against wood. */
+  materialMults?: Partial<Record<MaterialName, number | undefined>> | undefined;
+}
+
 /** Injected dependencies — no trebuchet/scene coupling, so tests stay headless. */
 export interface DamageSystemDeps {
   physics: PhysicsWorld;
@@ -67,10 +82,10 @@ export interface DamageSystemDeps {
   eventBus: EventBus;
   materials: MaterialTable;
   /**
-   * In-flight projectile velocity, or `null` when nothing is airborne.
-   * Sampled once per step in `preStep()`, before the solver changes it.
+   * Released projectile bodies; empty when nothing is in flight. Sampled once
+   * per step in `preStep()`, before the solver changes the velocities.
    */
-  getProjectileVelocity: () => Vector3 | null;
+  getProjectiles: () => readonly LiveProjectile[];
 }
 
 /** Grey-box tint darkening per health state (T3.9; stage 5 swaps for cracks). */
@@ -83,7 +98,6 @@ const STATE_TINT_FACTOR: Record<HealthState, number> = {
 
 const DEFAULT_CONFIG: Required<DamageSystemConfig> = {
   projectileDamageMult: 0.03,
-  projectileMass: 10,
   maxImpactVelocity: 60,
   minImpactEnergy: 100,
   splashRadius: 2,
@@ -122,27 +136,36 @@ function isProjectile(collider: Collider): boolean {
   );
 }
 
+function distanceTo(component: BuiltComponent, point: Vector3): number {
+  const t = component.body.translation();
+  return Math.hypot(t.x - point.x, t.y - point.y, t.z - point.z);
+}
+
 export class DamageSystem {
   private readonly physics: PhysicsWorld;
   private readonly castle: Castle;
   private readonly eventBus: EventBus;
   private readonly materials: MaterialTable;
-  private readonly getProjectileVelocity: () => Vector3 | null;
+  private readonly getProjectiles: () => readonly LiveProjectile[];
   private readonly cfg: Required<DamageSystemConfig>;
 
-  /** Impact velocity captured in `preStep()`, consumed in `postStep()`. */
-  private impactVelocity: Vector3 | null = null;
+  /** Projectiles captured in `preStep()`, by body handle. */
+  private readonly live = new Map<number, LiveProjectile>();
+  /** Components taking extra damage for a while (plague barrel). */
+  private readonly weakened = new Map<
+    string,
+    { factor: number; remaining: number }
+  >();
 
   constructor(deps: DamageSystemDeps, config: DamageSystemConfig = {}) {
     this.physics = deps.physics;
     this.castle = deps.castle;
     this.eventBus = deps.eventBus;
     this.materials = deps.materials;
-    this.getProjectileVelocity = deps.getProjectileVelocity;
+    this.getProjectiles = deps.getProjectiles;
     this.cfg = {
       projectileDamageMult:
         config.projectileDamageMult ?? DEFAULT_CONFIG.projectileDamageMult,
-      projectileMass: config.projectileMass ?? DEFAULT_CONFIG.projectileMass,
       maxImpactVelocity:
         config.maxImpactVelocity ?? DEFAULT_CONFIG.maxImpactVelocity,
       minImpactEnergy:
@@ -154,7 +177,8 @@ export class DamageSystem {
 
   /** Sample the in-flight projectile velocity. Call BEFORE `physics.step`. */
   preStep(): void {
-    this.impactVelocity = this.getProjectileVelocity();
+    this.live.clear();
+    for (const p of this.getProjectiles()) this.live.set(p.bodyHandle, p);
   }
 
   /** Drain + process this step's collision events. Call AFTER `physics.step`. */
@@ -171,14 +195,65 @@ export class DamageSystem {
     const c2 = colliders.get(h2);
     if (c1 === null || c2 === null) return;
 
-    const comp1 = this.castleComponentOf(c1);
-    const comp2 = this.castleComponentOf(c2);
-    let struck: BuiltComponent | undefined;
-    if (isProjectile(c1)) struck = comp2;
-    else if (isProjectile(c2)) struck = comp1;
-    if (struck === undefined) return;
+    const [shot, other] = isProjectile(c1) ? [c1, c2] : [c2, c1];
+    if (!isProjectile(shot)) return;
+    const shotBody = shot.parent();
+    const otherBody = other.parent();
+    if (shotBody === null || otherBody === null) return;
+    const projectile = this.live.get(shotBody.handle);
+    if (projectile === undefined) return; // not in flight when sampled
+    const entity = this.physics.getRegistry().get(otherBody.handle);
+    if (entity !== undefined && isTrebuchetEntity(entity.entityId)) return;
 
-    this.applyHit(struck);
+    const struck = this.castleComponentOf(other);
+    const t = shotBody.translation();
+    // Hit first, so effects act on the castle as the impact left it.
+    if (struck !== undefined) this.applyHit(struck, projectile);
+    this.eventBus.emit('projectile:impact', {
+      position: { x: t.x, y: t.y, z: t.z },
+      componentId: struck?.metadata.id ?? null,
+    });
+  }
+
+  /** Count down weakening. Call once per step while the level is live. */
+  tick(dt: number): void {
+    for (const [id, w] of this.weakened) {
+      w.remaining -= dt;
+      if (w.remaining <= 0) this.weakened.delete(id);
+    }
+  }
+
+  /** Make a component take `factor`× damage for `duration` seconds. */
+  weaken(id: string, factor: number, duration: number): void {
+    this.weakened.set(id, { factor, remaining: duration });
+  }
+
+  /** Ids of standing components whose centre is within `radius` of a point. */
+  componentsWithin(point: Vector3, radius: number): string[] {
+    const ids: string[] = [];
+    for (const [id, c] of this.castle.components) {
+      if (c.metadata.hp <= 0) continue;
+      if (distanceTo(c, point) <= radius) ids.push(id);
+    }
+    return ids;
+  }
+
+  /** Damage one component directly (burning). */
+  damageComponent(id: string, damage: number): void {
+    const c = this.castle.getComponent(id);
+    if (c !== undefined) this.applyDamage(c, damage);
+  }
+
+  /** Damage everything around a point, falling off linearly to the edge. */
+  damageRadius(point: Vector3, radius: number, damage: number): void {
+    // Take every distance first: each destruction pushes its neighbours.
+    const hits: [BuiltComponent, number][] = [];
+    for (const c of this.castle.components.values()) {
+      if (c.metadata.hp <= 0) continue;
+      const distance = distanceTo(c, point);
+      if (distance < radius) hits.push([c, damage * (1 - distance / radius)]);
+    }
+    for (const [c, amount] of hits) this.applyDamage(c, amount);
   }
 
   private castleComponentOf(collider: Collider): BuiltComponent | undefined {
@@ -187,28 +262,29 @@ export class DamageSystem {
     return this.castle.getByHandle(body.handle);
   }
 
-  private applyHit(struck: BuiltComponent): void {
-    const vel = this.impactVelocity;
-    if (vel === null) return; // nothing airborne was captured this step
+  private applyHit(struck: BuiltComponent, projectile: LiveProjectile): void {
+    if (struck.metadata.hp <= 0) return;
+    const vel = projectile.velocity;
     const energy = computeImpactEnergy(
-      this.cfg.projectileMass,
+      projectile.mass,
       Math.hypot(vel.x, vel.y, vel.z),
       this.cfg.maxImpactVelocity,
     );
     if (energy < this.cfg.minImpactEnergy) return; // soft/glancing contact
 
-    const materialMult =
-      this.materials[struck.metadata.material].damageMultiplier;
-    const damage = computeDamage(
+    const material = struck.metadata.material;
+    const base = computeDamage(
       energy,
-      materialMult,
-      this.cfg.projectileDamageMult,
+      this.materials[material].damageMultiplier,
+      this.cfg.projectileDamageMult * projectile.damageMult,
     );
 
     const t = struck.body.translation();
     const impact: Vector3 = { x: t.x, y: t.y, z: t.z };
-    this.applyDamage(struck, damage);
-    this.applySplash(impact, damage * this.cfg.splashFactor, struck);
+    const bonus = (m: MaterialName): number =>
+      projectile.materialMults?.[m] ?? 1;
+    this.applyDamage(struck, base * bonus(material));
+    this.applySplash(impact, base * this.cfg.splashFactor, struck, bonus);
   }
 
   /** Reduced-factor damage to components inside the splash radius (T3.8). */
@@ -216,15 +292,13 @@ export class DamageSystem {
     impact: Vector3,
     damage: number,
     exclude: BuiltComponent,
+    bonus: (material: MaterialName) => number,
   ): void {
-    const r2 = this.cfg.splashRadius * this.cfg.splashRadius;
     for (const c of this.castle.components.values()) {
       if (c === exclude || c.metadata.hp <= 0) continue;
-      const t = c.body.translation();
-      const dx = t.x - impact.x;
-      const dy = t.y - impact.y;
-      const dz = t.z - impact.z;
-      if (dx * dx + dy * dy + dz * dz <= r2) this.applyDamage(c, damage);
+      if (distanceTo(c, impact) <= this.cfg.splashRadius) {
+        this.applyDamage(c, damage * bonus(c.metadata.material));
+      }
     }
   }
 
@@ -232,7 +306,8 @@ export class DamageSystem {
   private applyDamage(component: BuiltComponent, damage: number): void {
     const md = component.metadata;
     if (md.hp <= 0) return; // already destroyed — don't re-emit
-    const newHp = Math.max(0, md.hp - damage);
+    const factor = this.weakened.get(md.id)?.factor ?? 1;
+    const newHp = Math.max(0, md.hp - damage * factor);
     if (newHp === md.hp) return; // zero damage — nothing to report
     md.hp = newHp;
 

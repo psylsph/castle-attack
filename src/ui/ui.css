@@ -1,0 +1,375 @@
+/* Game UI. Every control is at least 44 px tall for touch. */
+:root {
+  --ink: #f3ead7;
+  --muted: #b9ae98;
+  --panel: rgba(33, 27, 22, 0.88);
+  --edge: rgba(243, 234, 215, 0.18);
+  --amber: #f0a030;
+  --red: #c8402f;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ui [hidden] {
+  display: none !important;
+}
+#ui button,
+#ui input,
+#ui label,
+#ui .screen {
+  pointer-events: auto;
+}
+
+#ui button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: rgba(243, 234, 215, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#ui button:hover:not(:disabled) {
+  background: rgba(243, 234, 215, 0.18);
+}
+#ui button:focus-visible,
+#ui input:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+#ui button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#ui button.primary {
+  border-color: transparent;
+  background: var(--amber);
+  color: #2a1c08;
+  font-weight: 700;
+}
+#ui button.primary:hover:not(:disabled) {
+  background: #ffb64d;
+}
+
+/* Full-screen overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow: auto;
+  background: rgba(20, 16, 12, 0.45);
+  pointer-events: auto;
+}
+.screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, 100%);
+  padding: 22px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.screen.wide {
+  width: min(720px, 100%);
+}
+.screen h1,
+.screen h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.screen h1 {
+  font-size: 38px;
+}
+.screen h2 {
+  font-size: 26px;
+}
+.screen p {
+  margin: 0;
+}
+.tally {
+  color: var(--muted);
+}
+.notice {
+  color: var(--amber);
+}
+.error {
+  max-height: 40vh;
+  margin: 0;
+  overflow: auto;
+  color: #ffb3a7;
+  font-size: 13px;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+}
+.setting input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--amber);
+}
+
+.stars span {
+  color: rgba(243, 234, 215, 0.25);
+}
+.stars .on {
+  color: var(--amber);
+}
+.stars-animated {
+  font-size: 44px;
+  line-height: 1;
+}
+.stars-animated .on {
+  display: inline-block;
+  animation: star-in 0.4s backwards;
+}
+.stars-animated .on:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.stars-animated .on:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars-animated .on {
+    animation: none;
+  }
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+#ui .level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px;
+  text-align: left;
+}
+.level-number {
+  font:
+    700 28px/1 Georgia,
+    serif;
+}
+.level-name {
+  font-weight: 600;
+}
+.level-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* In-level display */
+.hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hud-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.hud-status span:empty {
+  display: none;
+}
+#ui .pause {
+  background: var(--panel);
+}
+.hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ammo-strip {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+#ui .ammo {
+  flex: none;
+  padding: 6px 12px;
+  border-left: 6px solid var(--ammo);
+}
+#ui .ammo[aria-pressed='true'] {
+  background: var(--ink);
+  color: #2a1c08;
+  opacity: 1;
+}
+.ammo-points {
+  flex: none;
+  padding: 0 8px;
+  color: var(--muted);
+}
+
+/* Aim controls */
+.aim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.aim-slider {
+  display: flex;
+  flex-direction: column;
+  width: 150px;
+}
+.aim-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.aim-label output {
+  font-variant-numeric: tabular-nums;
+}
+.aim input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: pointer;
+  touch-action: none;
+}
+.aim input[type='range']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#ui .fire {
+  min-width: 112px;
+  min-height: 52px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+}
+#ui .fire:hover:not(:disabled) {
+  background: #dd4d3a;
+}
+
+/* Landscape phones: keep the castle visible above the controls. */
+@media (max-height: 480px) {
+  .aim {
+    padding: 2px 12px;
+  }
+  .aim input[type='range'] {
+    height: 40px;
+  }
+  .screen {
+    gap: 6px;
+    padding: 14px 18px;
+  }
+  .result {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: min(620px, 100%);
+  }
+  .result > :not(button) {
+    grid-column: 1 / -1;
+  }
+}
+/* Portrait phones: two sliders per row, full-width fire button. */
+@media (max-width: 480px) {
+  .aim {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .aim-slider {
+    flex: 1 1 40%;
+    width: auto;
+  }
+  #ui .fire {
+    flex: 1 1 100%;
+  }
+}
+
+.dev-overlay {
+  position: fixed;
+  top: 68px;
+  left: 8px;
+  z-index: 10;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(20, 22, 26, 0.6);
+  color: #cdd3dc;
+  font: 12px/1.4 monospace;
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  .dev-overlay {
+    top: 130px;
+  }
+}

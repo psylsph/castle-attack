@@ -236,12 +236,12 @@ export class Castle {
 /** Builds castles from validated level data. */
 export class CastleBuilder {
   private readonly physics: PhysicsWorld;
-  private readonly scene: THREE.Scene | null;
+  private readonly scene: THREE.Object3D | null;
   private readonly materials: MaterialTable;
 
   constructor(
     physics: PhysicsWorld,
-    scene: THREE.Scene | null,
+    scene: THREE.Object3D | null,
     materials: MaterialTable = loadMaterials(),
   ) {
     this.physics = physics;

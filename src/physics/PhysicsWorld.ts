@@ -45,6 +45,11 @@ export class PhysicsWorld {
    */
   static async create(config: PhysicsWorldConfig = {}): Promise<PhysicsWorld> {
     await RAPIER.init();
+    return PhysicsWorld.createReady(config);
+  }
+
+  /** Create a world synchronously, once some earlier `create()` has resolved. */
+  static createReady(config: PhysicsWorldConfig = {}): PhysicsWorld {
     const world = new RAPIER.World(config.gravity ?? DEFAULT_GRAVITY);
     if (config.numSolverIterations !== undefined) {
       world.numSolverIterations = config.numSolverIterations;

@@ -78,6 +78,11 @@ interface DebrisChunk {
 const DEBRIS_ENTITY_BASE = 1000;
 const DEBRIS_SIZE = 0.3; // chunk edge length (m)
 const DEBRIS_MASS = 2; // kg per chunk
+/**
+ * Fastest a blast may leave a neighbour (m/s). Several components breaking at
+ * once each add a push; unlimited, that throws blocks clear of the level.
+ */
+const MAX_BLAST_RESULT_SPEED = 12;
 /** Spawn jitter (m) and launch-velocity spread / upward range (m/s). */
 const SPAWN_JITTER = 0.4;
 const LAUNCH_SPREAD = 8;
@@ -151,9 +156,18 @@ export class DestructionSystem {
     return this.chunks.length;
   }
 
+  /** Fastest chunk's speed (m/s); 0 with no debris (settle detection). */
+  maxDebrisSpeed(): number {
+    let max = 0;
+    for (const { body } of this.chunks) {
+      const v = body.linvel();
+      max = Math.max(max, Math.hypot(v.x, v.y, v.z));
+    }
+    return max;
+  }
+
   /**
-   * Age, fade, cull and sync debris chunks. Call once per rendered frame with
-   * the frame's real delta in seconds.
+   * Age, fade, cull and sync debris chunks. Call once per physics step.
    */
   update(dt: number): void {
     this.clock += dt;
@@ -222,6 +236,12 @@ export class DestructionSystem {
       if (impulse === 0 || distance < 1e-6) continue; // no direction to push
       const k = impulse / distance;
       c.body.applyImpulse({ x: dx * k, y: dy * k, z: dz * k }, true);
+      const v = c.body.linvel();
+      const speed = Math.hypot(v.x, v.y, v.z);
+      if (speed > MAX_BLAST_RESULT_SPEED) {
+        const s = MAX_BLAST_RESULT_SPEED / speed;
+        c.body.setLinvel({ x: v.x * s, y: v.y * s, z: v.z * s }, true);
+      }
     }
   }
 

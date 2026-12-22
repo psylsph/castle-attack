@@ -41,14 +41,16 @@ export function integrateBallistic(
   dt: number,
   maxPoints: number,
   groundY: number,
+  /** Horizontal wind acceleration (m/s²). */
+  wind: { x: number; z: number } = { x: 0, z: 0 },
 ): Vec3[] {
   const pts: Vec3[] = [];
   let x = start.x;
   let y = start.y;
   let z = start.z;
-  const vx = vel.x;
+  let vx = vel.x;
   let vy = vel.y;
-  const vz = vel.z;
+  let vz = vel.z;
 
   for (let i = 0; i < maxPoints; i++) {
     pts.push({ x, y, z });
@@ -56,6 +58,8 @@ export function integrateBallistic(
     const py = y;
     const pz = z;
     vy += gravityY * dt; // semi-implicit: velocity first, then position
+    vx += wind.x * dt;
+    vz += wind.z * dt;
     x += vx * dt;
     y += vy * dt;
     z += vz * dt;
@@ -74,6 +78,7 @@ export interface TrajectoryPreviewOptions {
   maxPoints?: number;
   groundY?: number;
   gravityY?: number;
+  wind?: { x: number; z: number };
   color?: number;
   pointSize?: number;
 }
@@ -90,11 +95,13 @@ export class TrajectoryPreview {
   private readonly maxPoints: number;
   private readonly groundY: number;
   private readonly gravityY: number;
+  private readonly wind: { x: number; z: number };
 
-  constructor(scene: THREE.Scene, options: TrajectoryPreviewOptions = {}) {
+  constructor(scene: THREE.Object3D, options: TrajectoryPreviewOptions = {}) {
     this.maxPoints = options.maxPoints ?? 160;
     this.groundY = options.groundY ?? 0;
     this.gravityY = options.gravityY ?? -9.81;
+    this.wind = options.wind ?? { x: 0, z: 0 };
 
     this.geometry.setAttribute(
       'position',
@@ -125,6 +132,7 @@ export class TrajectoryPreview {
       1 / 30,
       this.maxPoints,
       this.groundY,
+      this.wind,
     );
     const attr = this.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;

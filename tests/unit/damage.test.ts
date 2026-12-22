@@ -133,10 +133,14 @@ async function scenario(
       castle,
       eventBus,
       materials,
-      getProjectileVelocity: () => {
-        const v = proj.linvel();
-        return { x: v.x, y: v.y, z: v.z };
-      },
+      getProjectiles: () => [
+        {
+          bodyHandle: proj.handle,
+          velocity: proj.linvel(),
+          mass: 10,
+          damageMult: 1,
+        },
+      ],
     },
     opts.config,
   );

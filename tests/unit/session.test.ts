@@ -1,0 +1,180 @@
+/**
+ * Stage 4 — whole levels played headlessly (T4.5–T4.10): fire → settle →
+ * evaluate → result, both outcomes, and each ammo type through real physics.
+ */
+import { describe, expect, it } from 'vitest';
+import { PHYSICS_STEP } from '../../src/core/GameLoop';
+import { loadAmmunition, type AmmoId } from '../../src/data/ammunition';
+import { loadMaterials } from '../../src/data/materials';
+import { LevelLoader, type Level } from '../../src/game/LevelLoader';
+import { integrateBallistic } from '../../src/game/TrajectoryPreview';
+import { LevelSession, type LevelResult } from '../../src/game/LevelSession';
+
+const loader = LevelLoader.bundled();
+const materials = loadMaterials();
+const ammo = loadAmmunition();
+
+/** Small repeatable generator for debris launches. */
+function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (Math.imul(a, 1664525) + 1013904223) >>> 0;
+    return a / 4294967296;
+  };
+}
+
+interface Game {
+  session: LevelSession;
+  result: () => LevelResult | null;
+  /** Fire and run until the next decision; returns simulated seconds. */
+  shoot: () => number;
+}
+
+async function play(
+  id: string,
+  change: (level: Level) => void = () => undefined,
+): Promise<Game> {
+  const level = structuredClone(loader.load(id));
+  change(level);
+  const session = await LevelSession.create(level, {
+    materials,
+    ammo,
+    parent: null,
+    random: seeded(7),
+  });
+  let result: LevelResult | null = null;
+  session.eventBus.on('level:finished', (r) => {
+    result = r;
+  });
+  for (let i = 0; i < 60; i += 1) session.step(PHYSICS_STEP);
+  return {
+    session,
+    result: () => result,
+    shoot: () => {
+      expect(session.fire()).toBe(true);
+      let steps = 0;
+      while (
+        session.state.phase !== 'aiming' &&
+        session.state.phase !== 'result'
+      ) {
+        session.step(PHYSICS_STEP);
+        steps += 1;
+        if (steps > 40 / PHYSICS_STEP) throw new Error('shot never resolved');
+      }
+      return steps * PHYSICS_STEP;
+    },
+  };
+}
+
+/** Set the power whose previewed arc passes nearest a point, as a player would. */
+function aimAt(session: LevelSession, x: number, y: number): void {
+  let best = { pullbackDeg: 45, miss: Infinity };
+  for (let pullbackDeg = 0; pullbackDeg <= 180; pullbackDeg += 3) {
+    session.trebuchet.setConfig({ pullbackDeg });
+    const { position, velocity } = session.trebuchet.getPredictedRelease();
+    const arc = integrateBallistic(position, velocity, -9.81, 1 / 60, 600, 0);
+    const miss = Math.min(...arc.map((p) => Math.hypot(p.x - x, p.y - y)));
+    if (miss < best.miss) best = { pullbackDeg, miss };
+  }
+  session.trebuchet.setConfig({ pullbackDeg: best.pullbackDeg });
+}
+
+describe('playing a level', () => {
+  it.each([
+    { id: 'level_001', x: 67.5, y: 5 },
+    { id: 'level_002', x: 75, y: 5 },
+  ])(
+    '$id can be won with aimed stone shots',
+    async ({ id, x, y }) => {
+      const game = await play(id);
+      expect(game.session.status().ruinedMass).toBe(0);
+      aimAt(game.session, x, y);
+      const waits: number[] = [];
+      while (game.result() === null) waits.push(game.shoot());
+      const result = game.result();
+      console.log(
+        id,
+        JSON.stringify(result),
+        waits.map((w) => w.toFixed(1)),
+      );
+      expect(result?.won).toBe(true);
+      expect(result?.stars).toBeGreaterThanOrEqual(1);
+      expect(game.session.fire()).toBe(false); // finished
+      game.session.dispose();
+    },
+    30_000,
+  );
+
+  it('is lost when the ammo runs out', async () => {
+    const game = await play('level_001', (level) => {
+      level.maxAmmo = 1;
+      level.winConditions = [{ type: 'destroyPercentage', threshold: 100 }];
+    });
+    game.shoot();
+    expect(game.result()).toMatchObject({ won: false, stars: 0, shotsUsed: 1 });
+    game.session.dispose();
+  });
+
+  it('is lost when time runs out while aiming, but not while paused', async () => {
+    const game = await play('level_001', (level) => {
+      level.timeLimit = 3;
+      level.loseConditions = [{ type: 'timeExpired' }];
+    });
+    game.session.state.setPaused(true);
+    for (let i = 0; i < 300; i += 1) game.session.step(PHYSICS_STEP);
+    expect(game.result()).toBeNull();
+    expect(game.session.fire()).toBe(false);
+    game.session.state.setPaused(false);
+    for (let i = 0; i < 180; i += 1) game.session.step(PHYSICS_STEP);
+    expect(game.result()?.won).toBe(false);
+    game.session.dispose();
+  });
+});
+
+describe('ammunition in play', () => {
+  it.each(Object.keys(ammo) as AmmoId[])(
+    '%s flies, hits and resolves',
+    async (id) => {
+      const game = await play('level_001', (level) => {
+        level.winConditions = [{ type: 'destroyPercentage', threshold: 100 }];
+      });
+      const { session } = game;
+      const bodies = session.physics.bodyCount;
+      session.selectAmmo(id);
+      let hit = false;
+      session.eventBus.on('projectile:impact', ({ componentId }) => {
+        hit ||= componentId !== null;
+      });
+      const wait = game.shoot();
+      let lost = 0;
+      let destroyed = 0;
+      for (const c of session.castle.components.values()) {
+        lost += c.metadata.maxHp - c.metadata.hp;
+        if (!c.destroyed) {
+          const p = c.body.translation();
+          expect(Number.isFinite(p.x + p.y + p.z)).toBe(true);
+          expect(Math.abs(p.x)).toBeLessThan(150); // no joint explosion
+        } else destroyed += 1;
+      }
+      console.log(
+        id,
+        'hp lost',
+        lost.toFixed(0),
+        'destroyed',
+        destroyed,
+        'wait',
+        wait.toFixed(1),
+      );
+      expect(hit).toBe(true);
+      expect(lost).toBeGreaterThan(0);
+      // The chain-shot partner is cleaned up with the shot.
+      expect(session.physics.bodyCount).toBe(
+        bodies -
+          session.castle.destroyedCount +
+          session.destruction.debrisCount,
+      );
+      session.dispose();
+    },
+    30_000,
+  );
+});

@@ -10,73 +10,53 @@ contact.
 
 ## Release-speed measurements
 
-| Config | Pullback° | CW mass kg | Sling units | Release speed m/s | Apex m | Range m |
-|---|---|---|---|---|---|---|
-| default | 45 | 200 | 100 | 28.73 | 29.25 | 88.79 |
-| pullback low | 0 | 200 | 100 | 25.67 | 25.75 | 71.50 |
-| pullback high | 180 | 200 | 100 | 33.01 | 34.14 | 115.88 |
-| light cw | 45 | 100 | 100 | 29.31 | 30.29 | 92.17 |
-| heavy cw | 45 | 500 | 100 | 26.90 | 27.26 | 78.16 |
-| short sling | 45 | 200 | 50 | 26.68 | 26.25 | 77.11 |
-| long sling | 45 | 200 | 150 | 30.78 | 32.45 | 101.30 |
-| release +30° | 45 | 200 | 100 | 15.09 | 17.64 | 7.47 |
-| release −30° | 45 | 200 | 100 | 22.59 | 13.11 | 45.40 |
+Re-measured in stage 4, after release moved to the exact crossing angle (below).
+
+| Config | Pullback° | CW mass kg | Sling units | Release speed m/s | Apex m | Range m | Preview range m |
+|---|---|---|---|---|---|---|---|
+| default | 45 | 200 | 100 | 27.66 | 29.43 | 82.09 | 81.68 |
+| pullback low | 0 | 200 | 100 | 24.89 | 25.72 | 67.22 | 66.70 |
+| pullback 90 | 90 | 200 | 100 | 29.79 | 32.54 | 94.76 | 94.24 |
+| pullback high | 180 | 200 | 100 | 30.65 | 33.86 | 100.16 | 99.55 |
+| light cw | 45 | 100 | 100 | 28.24 | 30.26 | 85.58 | 85.02 |
+| heavy cw | 45 | 500 | 100 | 26.25 | 27.49 | 74.24 | 73.84 |
+| short sling | 45 | 200 | 50 | 25.69 | 26.39 | 71.38 | 70.90 |
+| long sling | 45 | 200 | 150 | 29.64 | 32.67 | 93.54 | 93.25 |
+| release +15° | 45 | 200 | 100 | 20.49 | 24.53 | 35.43 | 35.24 |
+| release −15° | 45 | 200 | 100 | 27.30 | 20.54 | 78.06 | 77.46 |
+| release +30° | 45 | 200 | 100 | 14.65 | 17.00 | 5.81 | 5.72 |
+| release −30° | 45 | 200 | 100 | 20.89 | 13.25 | 42.57 | 42.24 |
 
 ## Findings
 
-1. **Release speed is ~independent of counterweight mass** (100→29.31, 200→28.73,
-   500→26.90 m/s). The launch is gravity-driven, so a heavier counterweight has
+1. **Release speed is ~independent of counterweight mass** (100→28.24, 200→27.66,
+   500→26.25 m/s). The launch is gravity-driven, so a heavier counterweight has
    more driving force *and* proportionally more inertia (Galileo). The slight
    drop at 500 kg is arm inertia + joint losses becoming relatively larger.
    **Gameplay implication:** counterweight mass is *not* a power dial — pullback
    and sling length are. (Stage 4 may repurpose mass for "shot feel" instead.)
-2. **Speed rises with pullback** (more counterweight drop): 0°→25.67, 45°→28.73,
-   180°→33.01 m/s. Monotonic; pullback is the primary power control.
-3. **Longer sling → faster release** (v = ω·R with larger R): 50→26.68,
-   100→28.73, 150→30.78 m/s.
+2. **Speed rises with pullback** (more counterweight drop): 0°→24.89, 45°→27.66,
+   180°→30.65 m/s. Range peaks near 150° and dips slightly by 180°.
+3. **Longer sling → faster release** (v = ω·R with larger R): 50→25.69,
+   100→27.66, 150→29.64 m/s.
 4. **Release angle trades speed against loft.** Releasing early (+30° → φ≈165°)
-   means the counterweight has barely fallen → slow (15.09 m/s) + steep → very
-   short (7.47 m). Releasing late (−30° → φ≈105°) is faster (22.59) but flat
-   (45.40 m). The default (0° → φ≈135°) gives the **maximum speed and optimal
-   ~45° loft → longest range (88.79 m)**. Release angle is a fine-trim control,
+   means the counterweight has barely fallen → slow (14.65 m/s) + steep → very
+   short (5.81 m). Releasing late (−30° → φ≈105°) is faster (20.89) but flat
+   (42.57 m). The default (0° → φ≈135°) gives the **maximum speed and optimal
+   ~45° loft → longest range (82.09 m)**. Release angle is a fine-trim control,
    not a range control.
 
-## Trajectory-preview calibration (T2.7–T2.9)
+## Release timing and trajectory preview (T2.7–T2.9, revised in stage 4)
 
-The preview (decision D5, spec §10.3) is an approximation of the simulated shot.
-Release speed is estimated as
-
-```
-drop  = armShort · (sin φ_release − sin φ_loaded)     // counterweight hook drop
-ω    ≈ sqrt(2 · g · drop) / armShort                  // mass-independent (Galileo)
-v     = R_sling · ω · PREVIEW_CALIBRATION             // R_sling = 6 + slingLength
-```
-
-with `PREVIEW_CALIBRATION = 1.39` (folds in the spherical-joint counterweight
-swing + joint losses; `Trebuchet.ts`). Launch direction is the clockwise tangent
-at release (elevation = φ_release − 90°).
-
-**Fit quality** (predicted vs measured release speed):
-
-| Config | Predicted m/s | Measured m/s | Error |
-|---|---|---|---|
-| default | 28.63 | 28.73 | **0.3%** ✓ |
-| pullback low | 25.63 | 25.67 | 0.2% ✓ |
-| pullback high | 35.44 | 33.01 | 7.4% |
-| light cw | 28.63 | 29.31 | 2.3% ✓ |
-| heavy cw | 28.63 | 26.90 | 6.4% |
-| short sling | 26.57 | 26.68 | 0.4% ✓ |
-| long sling | 30.69 | 30.78 | 0.3% ✓ |
-| release +30° | 20.09 | 15.09 | 33% ✗ |
-| release −30° | 32.51 | 22.59 | 44% ✗ |
-
-- **Within ~10% at default and across the standard operating range** (T2.9
-  acceptance: "~10% of range at default settings" — met, 0.3% on speed).
-- **Known limitation:** extreme release trims (|releaseAngle| > ~15°) overestimate
-  speed by up to ~44%. The arm's angular velocity at extreme release points does
-  not follow `sqrt(drop)` because the spherical-jointed counterweight is a coupled
-  pendulum (its swing phase feeds back on the arm). Acceptable for a prototype
-  preview; a refinement (lookup table over release angle) is a Stage 5+ option.
+- **Release point.** The arm turns about 7° per physics step. Releasing on the
+  first step past the release angle made range jump by up to 13 m between
+  neighbouring power settings, so some distances could not be hit. The shot now
+  leaves at the exact release angle, with the arm speed interpolated within the
+  step.
+- **Preview.** The release is found by swinging a throwaway copy of the machine
+  (about 1 ms, cached per setting) and the arc is integrated from there. This
+  replaces a speed formula that was up to 44% wrong at ±30° release. Predicted
+  range is within 0.7 m at every setting in the table above.
 
 ## Damage model (stage 3, T3.7–T3.10)
 
@@ -146,7 +126,10 @@ for debris seeds 1 and 2:
 | **6 m/s / 3.5 m** | **46, 46** | collapses by shot 3–4 (chosen) |
 | 8 m/s / 3.5 m | 48, 37 | no gain |
 
-Performance baseline, 4 default shots (`node scripts/gate3.mjs`, 1280×720, headless
+A neighbour's speed after a blast is capped at 12 m/s. Without the cap, several
+components breaking together threw blocks 80 m.
+
+Performance baseline, 4 default shots (`node scripts/gate3.mjs`, which opens `/?level=tower`; 1280×720, headless
 Chrome on the desktop GPU, vsync off):
 
 | Measure | Desktop | Phone |
@@ -162,10 +145,9 @@ Chrome on the desktop GPU, vsync off):
 
 | Constant | File | Value |
 |---|---|---|
-| `PREVIEW_CALIBRATION` | `src/game/Trebuchet.ts` | 1.39 |
 | `RELEASE_ARM_BASE_DEG` | `src/game/Trebuchet.ts` | 135 (→ ~45° loft at releaseAngle 0) |
 | `LOADED_ARM_MIN/MAX_DEG` | `src/game/Trebuchet.ts` | 180 / 220 (pullback → loaded angle) |
-| `SETTLE_TIMEOUT` | `src/game/Trebuchet.ts` | 5.0 s (re-hold cap; see reset note) |
+| `SETTLE_TIMEOUT` | `src/game/Trebuchet.ts` | 2.0 s (re-hold cap; see reset note) |
 | Projectile mass / radius | `src/game/Trebuchet.ts` | 10 kg / 0.25 m |
 | `projectileDamageMult` (default) | `src/game/DamageSystem.ts` | 0.03 |
 | `maxImpactVelocity` (V_MAX) | `src/game/DamageSystem.ts` | 60 m/s |
@@ -177,5 +159,41 @@ Chrome on the desktop GPU, vsync off):
 | `STATE_TINT_FACTOR` (healthy/damaged/critical/destroyed) | `src/game/DamageSystem.ts` | 1.0 / 0.72 / 0.5 / 0.35 |
 
 **Reset note:** a steep early release leaves the arm + pendulum counterweight
-oscillating past any velocity epsilon, so re-hold uses a 5 s settle timeout after
+oscillating past any velocity epsilon, so re-hold uses a 2 s settle timeout after
 the projectile comes to rest (guarantees the trebuchet reloads for the next shot).
+
+## Gameplay (stage 4)
+
+**Ruined** means destroyed, or moved more than 1.5 m from where it stood. Shots
+break few blocks outright and gravity does the rest, so win conditions and score
+use ruined mass, not destroyed count.
+
+**Score** (max 10,000) = 6000 · ruined fraction + 2000 · ammo left + 1500 ·
+accuracy + 500 · time left. Time runs over 180 s, or the level's limit. A shot is
+on target only if the castle is the first thing it strikes. Stars: any win 1,
+≥ 75% of par 2, ≥ par 3 (default par 7000).
+
+**Settling** (T4.6): a shot is judged once the trebuchet has reloaded and all
+blocks and debris have been slower than 0.4 m/s for 0.5 s, with no fire still
+burning, or after 8 s. Stationary debris does not hold it up. Shots take about
+7–12 s from firing to the next decision.
+
+**Ammo choices the spec left open:**
+
+- Explosion radius is 3 m. The spec's "100 units" is 1 m at the sling's scale,
+  smaller than a block's neighbours.
+- Plague barrel's "50% durability" doubles damage taken. Its 10 s count only while
+  a shot is in play, otherwise it would expire while the player aims.
+- Spiked ball: 14 kg, 1.1×, wood 1.5×, reinforced stone 0.5×, cost 3, level 12.
+- Wind is an acceleration (m/s²) on the projectile until it first lands.
+
+**Economy:** every win pays its star reward, including replays. Ammo is paid for on
+firing. Ammo unlocks on *reaching* a level number, i.e. completing the one before.
+With 10 levels, chain shot (15), explosive barrel (20) and spiked ball (12) cannot
+be reached yet; stage 6 should revisit those numbers.
+
+**Level checks** (headless, aimed stone): level 1 won in 3 of 5 shots, 66% ruined,
+at the default power; level 2 won in 2 of 6, 44% ruined, and needs power near 60°.
+
+**Open for stage 6:** a heavier counterweight lowers range, so unlocking the
+counterweight slider at level 5 is not much of a reward as it stands.

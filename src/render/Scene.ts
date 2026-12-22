@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 /** Bright blue sky (spec §6.2). Final sky is Stage 5; colour + fog for now. */
 const SKY_COLOR = 0x87ceeb;
-const FOG_NEAR = 70;
-const FOG_FAR = 240;
+const FOG_NEAR = 150;
+const FOG_FAR = 520;
 const SHADOW_CENTRE_X = 45;
 
 export interface SceneOptions {
@@ -52,6 +52,12 @@ export class Scene {
   /** Register a listener fired after every resize (camera aspect, etc.). */
   onResize(listener: ResizeListener): void {
     this.resizeListeners.push(listener);
+  }
+
+  /** Sky and fog share a colour so the ground fades into the horizon. */
+  setSky(color: number): void {
+    this.scene.background = new THREE.Color(color);
+    this.scene.fog = new THREE.Fog(color, FOG_NEAR, FOG_FAR);
   }
 
   render(camera: THREE.Camera): void {

@@ -9,7 +9,7 @@
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const URL = process.env.SIEGE_URL ?? 'http://localhost:5173/';
+const URL = process.env.SIEGE_URL ?? 'http://localhost:5173/?level=tower';
 const SHOTS = 4;
 const shotDir = process.argv[2];
 
@@ -40,7 +40,7 @@ try {
 
   const survey = () =>
     page.evaluate(() => {
-      const d = window.siegeDebug;
+      const d = window.siegeDebug.session;
       window.__start ??= new Map(
         [...d.castle.components].map(([id, c]) => [id, c.body.translation()]),
       );
@@ -68,9 +68,9 @@ try {
   const screenshot = async (name) => {
     if (shotDir === undefined) return;
     await page.evaluate(() => {
-      const { cameraRig, trebuchet } = window.siegeDebug;
+      const { cameraRig, session } = window.siegeDebug;
       // Borrow a Vector3 from the page; the module's THREE is not global.
-      cameraRig.trackPoint(trebuchet.getProjectilePosition().set(88, 6, 0), 1);
+      cameraRig.trackPoint(session.trebuchet.getProjectilePosition().set(81, 6, 0), 1, 30);
     });
     await page.waitForTimeout(200);
     await page.screenshot({ path: join(shotDir, `gate3-${name}.png`) });
@@ -82,9 +82,9 @@ try {
 
   const perf = [];
   for (let i = 1; i <= SHOTS; i += 1) {
-    await page.evaluate(() => window.siegeDebug.trebuchet.fire());
+    await page.evaluate(() => window.siegeDebug.session.fire());
     await page.waitForFunction(
-      () => window.siegeDebug.trebuchet.state === 'loaded',
+      () => window.siegeDebug.session.state.phase === 'aiming',
       null,
       { timeout: 25000 },
     );

@@ -9,6 +9,8 @@
  * `on()` returns an unsubscribe function; `clear()` drops everything (level
  * teardown / test isolation).
  */
+import type { GamePhase } from '../game/GameState';
+import type { LevelResult } from '../game/LevelSession';
 import type {
   ComponentMetadata,
   HealthState,
@@ -29,6 +31,14 @@ export interface EventPayloads {
     metadata: ComponentMetadata;
     position: Vector3;
   };
+  /** A projectile touched something other than its own trebuchet. */
+  'projectile:impact': {
+    position: Vector3;
+    /** Struck castle component, or null for the ground, terrain or debris. */
+    componentId: string | null;
+  };
+  'game:phase': { from: GamePhase; to: GamePhase };
+  'level:finished': LevelResult;
 }
 
 export type EventName = keyof EventPayloads;

@@ -1,3 +1,4 @@
+import type { Level } from '../../game/LevelLoader';
 import type { CastleComponent } from '../../game/types';
 
 /**
@@ -15,14 +16,9 @@ import type { CastleComponent } from '../../game/types';
  * initial penetration, so the tower still settles and sleeps at rest.
  */
 
-/** Downrange offset of the tower axis from the trebuchet (which fires +X).
- *  Placed inside the trebuchet's *accurate* firing envelope: at release angle 0
- *  (the trajectory-preview-calibrated regime, docs/balance.md) landings span
- *  ~71–116 m across pullbacks and the default shot (pullback 45) lands ~88 m.
- *  Steep-angle lobs can reach closer ground, but the preview mispredicts them
- *  (it overestimates release speed past ~15°), so they are not a reliable aim;
- *  the tower therefore sits downrange, where the repeatable flat shots land. */
-export const TOWER_ORIGIN_X = 88;
+/** Downrange offset of the tower axis from the trebuchet (which fires +X):
+ *  the default shot (pullback 45, release 0) strikes the lower wall here. */
+export const TOWER_ORIGIN_X = 81;
 
 /** Outer footprint edge in blocks; the interior is hollow. */
 const FOOTPRINT = 4;
@@ -100,4 +96,33 @@ export function buildTowerFixture(): CastleComponent[] {
   }
 
   return components;
+}
+
+/** The gate tower as a level: the `?level=tower` performance sandbox. */
+export function buildTowerLevel(): Level {
+  return {
+    id: 'tower',
+    name: 'Performance tower',
+    description: '150-block collapse test.',
+    version: '1.0.0',
+    difficulty: 1,
+    requiredStars: 0,
+    maxAmmo: 99,
+    environment: {
+      gravity: { x: 0, y: -9.81, z: 0 },
+      wind: { x: 0, y: 0, z: 0 },
+      background: 'countryside_day',
+      terrain: [],
+    },
+    trebuchet: {
+      position: { x: 0, y: 0, z: 0 },
+      model: 'trebuchet_basic',
+      defaultCounterweightMass: 200,
+      unlockedFeatures: ['counterweight', 'sling'],
+    },
+    castle: { components: buildTowerFixture(), connections: [] },
+    winConditions: [{ type: 'destroyPercentage', threshold: 100 }],
+    loseConditions: [{ type: 'ammoDepleted' }],
+    availableAmmo: ['stone'],
+  };
 }

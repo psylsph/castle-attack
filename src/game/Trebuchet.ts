@@ -36,7 +36,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { ImpulseJoint, RigidBody } from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { INTERACTION_GROUPS } from '../physics/collisionGroups';
-import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { PHYSICS_STEP } from '../core/GameLoop';
+import { PhysicsWorld } from '../physics/PhysicsWorld';
 
 // ---- grey-box dimensions (T2.1; final art must match — docs/asset-spec.md) ----
 export const TREB = {
@@ -61,14 +62,17 @@ export const TREB = {
 /** Sling length is authored in "units" (spec §10.1); 1 unit = 1 cm. */
 const UNITS_TO_M = 0.01;
 const DEG = Math.PI / 180;
-/** Preview↔simulation speed calibration (docs/balance.md, T2.6). */
-const PREVIEW_CALIBRATION = 1.39;
+/** Longest swing the preview will simulate (10 s). */
+const MAX_SWING_STEPS = 600;
 
 // Pullback (0–180°) → loaded long-arm angle (deg from +X, CCW).
 const LOADED_ARM_MIN_DEG = 180;
 const LOADED_ARM_MAX_DEG = 220;
 // Release: projectile freed when the (clockwise) arm angle crosses this.
 const RELEASE_ARM_BASE_DEG = 135;
+
+/** Barrel half-height as a multiple of its radius. */
+const BARREL_HALF_HEIGHT = 1.3;
 
 /** Entity ids for the trebuchet's bodies (BodyRegistry routing, stage 3+). */
 const EID = { frame: 1, arm: 2, cw: 3, proj: 4 } as const;
@@ -98,8 +102,25 @@ export const DEFAULT_TREBUCHET_CONFIG: TrebuchetConfig = {
   slingLengthUnits: 100,
 };
 
-/** World-space pivot point. */
-const PIVOT = new THREE.Vector3(0, TREB.pivotHeight, 0);
+/** Launch body for one kind of ammo; mass never changes the launch itself. */
+export interface ProjectileShape {
+  mass: number;
+  radius: number;
+  shape: 'ball' | 'barrel';
+  color: string;
+}
+
+const STONE: ProjectileShape = {
+  mass: TREB.projMass,
+  radius: TREB.projRadius,
+  shape: 'ball',
+  color: '#9a938a',
+};
+
+/** Frame, arm and counterweight: contacts with these are not impacts. */
+export function isTrebuchetEntity(entityId: number): boolean {
+  return entityId >= EID.frame && entityId <= EID.cw;
+}
 
 export class Trebuchet {
   readonly physics: PhysicsWorld;
@@ -112,10 +133,18 @@ export class Trebuchet {
   private cwBody: RigidBody;
   private projBody: RigidBody;
   private cwCollider!: RAPIER.Collider;
+  private projCollider!: RAPIER.Collider;
+  private projectile: ProjectileShape = STONE;
+  private readonly origin: THREE.Vector3;
+  private readonly pivot: THREE.Vector3;
 
   // continuous arm angle tracking (radians, unwrapped across the 180° wrap)
   private contPhi = 0;
   private phiRelease = 0;
+  private previousSpin = 0;
+  private predicted:
+    | { key: string; position: THREE.Vector3; velocity: THREE.Vector3 }
+    | undefined;
   private resetTimer = 0;
   private settleTimer = 0;
   private releasedTimer = 0; // wall-clock since release; backstop vs. hangs
@@ -124,14 +153,17 @@ export class Trebuchet {
   private root = new THREE.Group();
   private armMesh?: THREE.Object3D;
   private cwMesh?: THREE.Object3D;
-  private projMesh?: THREE.Object3D;
+  private projMesh?: THREE.Mesh;
   private slingLine?: THREE.Line;
 
   constructor(
     physics: PhysicsWorld,
-    scene: THREE.Scene | null,
+    scene: THREE.Object3D | null,
     config: Partial<TrebuchetConfig> = {},
+    position: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 },
   ) {
+    this.origin = new THREE.Vector3(position.x, position.y, position.z);
+    this.pivot = this.origin.clone().setY(position.y + TREB.pivotHeight);
     this.physics = physics;
     this.config = { ...DEFAULT_TREBUCHET_CONFIG, ...config };
 
@@ -156,7 +188,11 @@ export class Trebuchet {
     // swing in the x-y plane at z=0, *between* the supports (z=±1.2), so
     // they never strike them (spec §9.2: prefer simplified colliders).
     const body = this.physics.createRigidBody(
-      RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0, 0),
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        this.origin.x,
+        this.origin.y,
+        this.origin.z,
+      ),
       { entityId: EID.frame },
     );
     const statics = INTERACTION_GROUPS.STATIC;
@@ -232,25 +268,36 @@ export class Trebuchet {
         .setAngularDamping(TREB.projAngularDamping),
       { entityId: EID.proj },
     );
-    this.physics.createCollider(
-      RAPIER.ColliderDesc.ball(TREB.projRadius)
-        .setMass(TREB.projMass)
-        .setFriction(0.6)
-        .setRestitution(0.1)
-        .setCollisionGroups(INTERACTION_GROUPS.PROJECTILE),
-      proj,
-    );
+    this.projCollider = this.buildProjectileCollider(proj);
 
     return { arm, cw, proj };
   }
 
+  private buildProjectileCollider(body: RigidBody): RAPIER.Collider {
+    const { shape, radius, mass } = this.projectile;
+    const desc =
+      shape === 'barrel'
+        ? RAPIER.ColliderDesc.cylinder(radius * BARREL_HALF_HEIGHT, radius)
+        : RAPIER.ColliderDesc.ball(radius);
+    return this.physics.createCollider(
+      desc
+        .setMass(mass)
+        .setFriction(0.6)
+        .setRestitution(0.1)
+        .setCollisionGroups(INTERACTION_GROUPS.PROJECTILE)
+        // Ground and debris contacts matter too (explosive barrel).
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body,
+    );
+  }
+
   private buildArmJoint(): ImpulseJoint {
     // Revolute about Z at the pivot. anchor1 = pivot in frame-local space
-    // (frame is at the origin, identity) ; anchor2 = pivot in arm-local
+    // (frame sits at the machine origin, unrotated) ; anchor2 = pivot in arm-local
     // space. The arm origin is its geometric centre; the pivot is 2 m
     // toward the short end → local (−2, 0, 0).
     const data = RAPIER.JointData.revolute(
-      { x: PIVOT.x, y: PIVOT.y, z: PIVOT.z },
+      { x: 0, y: TREB.pivotHeight, z: 0 },
       { x: -TREB.armShort, y: 0, z: 0 },
       { x: 0, y: 0, z: 1 },
     );
@@ -312,15 +359,17 @@ export class Trebuchet {
     // Arm body origin = geometric centre. The pivot is 2 m toward the short
     // end (arm-local −X), i.e. at PIVOT − 2·u in world space, so the origin
     // must sit at PIVOT + 2·u for the pivot anchor to land on PIVOT.
-    const armOrigin = PIVOT.clone().add(u.clone().multiplyScalar(TREB.armShort));
+    const armOrigin = this.pivot.clone().add(u.clone().multiplyScalar(TREB.armShort));
     this.armBody.setTranslation(armOrigin, true);
     this.armBody.setRotation(zQuat(phi), true);
 
     // Counterweight hook hangs at the arm's short end = PIVOT − armShort·u.
-    const shortEnd = PIVOT.clone().sub(u.clone().multiplyScalar(TREB.armShort));
+    const shortEnd = this.pivot.clone().sub(u.clone().multiplyScalar(TREB.armShort));
     this.cwBody.setTranslation(shortEnd, true);
     this.cwBody.setRotation(zQuat(0), true); // hangs straight down
 
+    this.projCollider.setEnabled(true);
+    if (this.projMesh !== undefined) this.projMesh.visible = true;
     this.placeProjectileAtSlingTip(phi);
     this.contPhi = phi; // seed continuous tracking (∈ [π, 2π) branch)
   }
@@ -338,9 +387,10 @@ export class Trebuchet {
     // stale pose — erratic reloads and a hung re-hold (stage 3 gate).
     this.projBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
     const u = this.armDir(phi);
-    const tip = PIVOT.clone().add(u.multiplyScalar(this.slingRadiusM()));
+    const tip = this.pivot.clone().add(u.multiplyScalar(this.slingRadiusM()));
     this.projBody.setNextKinematicTranslation(tip);
     this.projBody.setTranslation(tip, true);
+    this.projBody.setRotation(zQuat(0), true);
   }
 
   // ----------------------------------------------------------- public API
@@ -358,6 +408,33 @@ export class Trebuchet {
     return this.config;
   }
 
+  /** Swap the loaded projectile (ammo choice). Ignored once firing starts. */
+  setProjectile(shape: ProjectileShape): void {
+    if (this.state !== 'loaded') return;
+    this.projectile = shape;
+    this.physics.world.removeCollider(this.projCollider, false);
+    this.projCollider = this.buildProjectileCollider(this.projBody);
+    if (this.projMesh !== undefined) {
+      this.projMesh.geometry.dispose();
+      this.projMesh.geometry = projectileGeometry(shape);
+      (this.projMesh.material as THREE.MeshStandardMaterial).color.set(
+        shape.color,
+      );
+    }
+  }
+
+  /** Remove a used-up projectile (it exploded) and start reloading. */
+  consumeProjectile(): void {
+    if (this.state !== 'released') return;
+    this.projCollider.setEnabled(false);
+    if (this.projMesh !== undefined) this.projMesh.visible = false;
+    this.beginReset();
+  }
+
+  get projectileBody(): RigidBody {
+    return this.projBody;
+  }
+
   /** Begin the firing sequence (spec §10.2 step 5). */
   fire(): void {
     if (this.state !== 'loaded') return;
@@ -368,6 +445,7 @@ export class Trebuchet {
     this.cwBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.armBody.wakeUp();
     this.cwBody.wakeUp();
+    this.previousSpin = 0;
     this.phiRelease = (RELEASE_ARM_BASE_DEG + this.config.releaseAngleDeg) * DEG;
     // contPhi was seeded by placeLoaded() in the same angular branch as
     // phiRelease (both measured from +X up over the top), so the release
@@ -396,24 +474,31 @@ export class Trebuchet {
 
   private updateFiring(): void {
     // Park the (still kinematic) projectile at the moving sling tip.
+    const previousPhi = this.contPhi;
     const phi = this.trackContinuousAngle();
-    this.placeProjectileAtSlingTip(phi);
-
-    // Release once the clockwise swing crosses the release angle.
-    if (phi <= this.phiRelease) this.releaseProjectile();
+    const spin = this.armBody.angvel().z;
+    if (phi > this.phiRelease) {
+      this.placeProjectileAtSlingTip(phi);
+      this.previousSpin = spin;
+      return;
+    }
+    // The clockwise swing crossed the release angle during the last step. The
+    // arm turns ~7° per step, so releasing at the step's end pose would make
+    // range jump by metres as power changes. Release at the crossing itself.
+    const travelled = previousPhi - phi;
+    const t = travelled > 0 ? (previousPhi - this.phiRelease) / travelled : 1;
+    this.releaseProjectile(
+      this.phiRelease,
+      this.previousSpin + (spin - this.previousSpin) * t,
+    );
   }
 
-  private releaseProjectile(): void {
-    const phi = this.armAngleRad();
-    const u = this.armDir(phi);
-    const r = u.multiplyScalar(this.slingRadiusM()); // pivot → projectile
-    const w = this.armBody.angvel();
-    // v = ω × r  (ω is ~pure Z for this planar mechanism)
-    const v = new THREE.Vector3(
-      w.y * r.z - w.z * r.y,
-      w.z * r.x - w.x * r.z,
-      w.x * r.y - w.y * r.x,
-    );
+  /** Free the projectile at arm angle `phi` with the arm spinning at `spin`. */
+  private releaseProjectile(phi: number, spin: number): void {
+    this.placeProjectileAtSlingTip(phi);
+    const r = this.armDir(phi).multiplyScalar(this.slingRadiusM());
+    // v = ω × r, with ω purely about Z for this planar mechanism.
+    const v = new THREE.Vector3(-spin * r.y, spin * r.x, 0);
     this.projBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.projBody.setLinvel(v, true);
     this.projBody.wakeUp();
@@ -421,7 +506,7 @@ export class Trebuchet {
     this.state = 'released';
   }
 
-  private static readonly SETTLE_TIMEOUT = 5.0; // s; hard cap on re-hold wait
+  private static readonly SETTLE_TIMEOUT = 2.0; // s; hard cap on re-hold wait
   // Backstop: total wall-clock since release. settleTimer resets whenever the
   // ball moves, so a shot that never truly stops (e.g. a ball that keeps
   // rolling) would otherwise hold `released` forever. Angular damping makes
@@ -439,7 +524,7 @@ export class Trebuchet {
       this.beginReset();
       return;
     }
-    const onGround = p.y <= TREB.projRadius + 0.1;
+    const onGround = p.y <= this.projectile.radius + 0.1;
     // Count continuous "at rest" time (speed below epsilon) rather than ground
     // time: a projectile that comes to rest on top of the castle — above the
     // ground plane — used to never accumulate settle time, so with the arm
@@ -486,7 +571,7 @@ export class Trebuchet {
 
     const phiTarget = this.loadedArmAngleRad();
     const start = this.resetFrom;
-    const armTarget = PIVOT.clone().add(
+    const armTarget = this.pivot.clone().add(
       this.armDir(phiTarget).multiplyScalar(TREB.armShort),
     );
     const cur = new THREE.Vector3(
@@ -499,7 +584,7 @@ export class Trebuchet {
       slerpZQuat(start.armRot, zQuat(phiTarget), eased),
       true,
     );
-    const shortEnd = PIVOT.clone().sub(
+    const shortEnd = this.pivot.clone().sub(
       this.armDir(phiTarget).multiplyScalar(TREB.armShort),
     );
     const cwCur = new THREE.Vector3(
@@ -567,63 +652,61 @@ export class Trebuchet {
   }
 
   /**
-   * Predicted release pose for the trajectory preview (spec §10.3: the
-   * preview is an approximation — the real shot is simulated). Position is
-   * the sling tip at the release angle; velocity is the clockwise tangent
-   * scaled by an energy estimate calibrated in docs/balance.md (T2.6).
+   * Release pose for the trajectory preview, found by swinging a throwaway copy
+   * of the machine (about a second of simulation for five bodies). A formula
+   * cannot follow the hinged counterweight: the earlier energy estimate was up
+   * to 44% too fast at extreme settings (docs/balance.md). Cached per setting.
    */
   getPredictedRelease(): {
     position: THREE.Vector3;
     velocity: THREE.Vector3;
   } {
-    const phiRelease =
-      (RELEASE_ARM_BASE_DEG + this.config.releaseAngleDeg) * DEG;
-    const u = this.armDir(phiRelease);
-    const position = PIVOT.clone().add(u.multiplyScalar(this.slingRadiusM()));
-    // clockwise tangent at release: direction angle = φ_release − 90°
-    const dir = new THREE.Vector3(
-      Math.cos(phiRelease - Math.PI / 2),
-      Math.sin(phiRelease - Math.PI / 2),
-      0,
-    );
+    const key = JSON.stringify(this.config);
+    if (this.predicted?.key !== key) {
+      this.predicted = { key, ...this.simulateRelease() };
+    }
     return {
-      position,
-      velocity: dir.multiplyScalar(this.estimateReleaseSpeed(phiRelease)),
+      position: this.predicted.position.clone(),
+      velocity: this.predicted.velocity.clone(),
     };
   }
 
-  /**
-   * Rough release-speed estimate: counterweight PE lost between the loaded
-   * and release poses converted to projectile KE. Upper-bound approximation
-   * scaled by PREVIEW_CALIBRATION (docs/balance.md, T2.6).
-   */
-  private estimateReleaseSpeed(releasePhi: number): number {
-    const loadedPhi = this.loadedArmAngleRad();
-    // cw hook height = PIVOT.y − armShort·sin(φ); it falls as the arm
-    // swings clockwise from the loaded pose to the release pose.
-    const drop = TREB.armShort * (Math.sin(releasePhi) - Math.sin(loadedPhi));
-    if (drop <= 0) return 0;
-    // Gravity-driven release speed is ~independent of counterweight mass
-    // (Galileo): ω ≈ sqrt(2·g·drop) / armShort and the projectile leaves at
-    // v = ω · R_sling. PREVIEW_CALIBRATION folds in the spherical-joint
-    // counterweight swing + joint losses (fitted against the simulated shot,
-    // docs/balance.md). Accurate across the standard range; extreme release
-    // trims (|releaseAngle| > ~15°) can overestimate by up to ~40%.
-    const omega = Math.sqrt(2 * 9.81 * drop) / TREB.armShort;
-    return this.slingRadiusM() * omega * PREVIEW_CALIBRATION;
+  private simulateRelease(): {
+    position: THREE.Vector3;
+    velocity: THREE.Vector3;
+  } {
+    const { world } = this.physics;
+    const physics = PhysicsWorld.createReady({
+      gravity: world.gravity,
+      numSolverIterations: world.numSolverIterations,
+    });
+    try {
+      const copy = new Trebuchet(physics, null, this.config, this.origin);
+      copy.fire();
+      for (let i = 0; i < MAX_SWING_STEPS; i += 1) {
+        copy.fixedUpdate(PHYSICS_STEP);
+        if (copy.state === 'released') break;
+        physics.step(PHYSICS_STEP);
+      }
+      return {
+        position: copy.getProjectilePosition(),
+        velocity: copy.getProjectileVelocity(),
+      };
+    } finally {
+      physics.dispose();
+    }
   }
 
   // ------------------------------------------------------------ visuals
 
-  private buildVisuals(scene: THREE.Scene): void {
+  private buildVisuals(scene: THREE.Object3D): void {
     const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.9 });
     const iron = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 });
-    const stone = new THREE.MeshStandardMaterial({ color: 0x9a938a, roughness: 1 });
 
     // frame: base slab + two side supports + pivot axle (grey-box mirrors
     // the colliders; the axle is visual-only)
     const base = new THREE.Mesh(new THREE.BoxGeometry(4, 0.3, 3), wood);
-    base.position.set(0, 0.15, 0);
+    base.position.set(0, 0.15, 0).add(this.origin);
     base.castShadow = base.receiveShadow = true;
     this.root.add(base);
     for (const z of [-1.2, 1.2]) {
@@ -631,12 +714,12 @@ export class Trebuchet {
         new THREE.BoxGeometry(0.3, TREB.pivotHeight, 0.3),
         wood,
       );
-      post.position.set(0, TREB.pivotHeight / 2, z);
+      post.position.set(0, TREB.pivotHeight / 2, z).add(this.origin);
       post.castShadow = post.receiveShadow = true;
       this.root.add(post);
     }
     const axle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 2.6), iron);
-    axle.position.set(0, TREB.pivotHeight, 0);
+    axle.position.copy(this.pivot);
     this.root.add(axle);
 
     // arm: box along local X, centred on the body origin
@@ -657,8 +740,11 @@ export class Trebuchet {
 
     // projectile: stone sphere
     this.projMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(TREB.projRadius, 20, 16),
-      stone,
+      projectileGeometry(this.projectile),
+      new THREE.MeshStandardMaterial({
+        color: this.projectile.color,
+        roughness: 1,
+      }),
     );
     this.projMesh.castShadow = true;
     this.root.add(this.projMesh);
@@ -699,11 +785,13 @@ export class Trebuchet {
 
     const pt = this.projBody.translation();
     this.projMesh.position.set(pt.x, pt.y, pt.z);
+    const pr = this.projBody.rotation();
+    this.projMesh.quaternion.set(pr.x, pr.y, pr.z, pr.w);
 
     // sling: arm long-end (pivot + armLong·u) → projectile
     const phi = this.armAngleRad();
     const u = this.armDir(phi);
-    const armTip = PIVOT.clone().add(u.multiplyScalar(TREB.armLong));
+    const armTip = this.pivot.clone().add(u.multiplyScalar(TREB.armLong));
     const pos = this.slingLine.geometry.getAttribute(
       'position',
     ) as THREE.BufferAttribute;
@@ -719,6 +807,17 @@ export class Trebuchet {
     }
     this.root.removeFromParent();
   }
+}
+
+function projectileGeometry(shape: ProjectileShape): THREE.BufferGeometry {
+  return shape.shape === 'barrel'
+    ? new THREE.CylinderGeometry(
+        shape.radius,
+        shape.radius,
+        shape.radius * BARREL_HALF_HEIGHT * 2,
+        16,
+      )
+    : new THREE.SphereGeometry(shape.radius, 20, 16);
 }
 
 // ---- quaternion helpers (Z-axis rotations + slerp) ----

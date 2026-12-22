@@ -7,21 +7,29 @@
  * - `pinch(scale)`   — ratio of two-pointer distance change, per move event
  * - `wheel(delta)`   — normalised wheel delta in pixels (down = positive)
  * - `tap(x, y)`      — quick, near-stationary pointer release
- * - `key`            — mapped keyboard codes (Space, arrows, Escape)
+ * - `key`            — mapped keyboard codes (Space, arrows, Escape, R, 1–6)
  *
  * Page scroll/zoom gestures are blocked on the canvas (touch-action: none,
  * wheel/contextmenu preventDefault, iOS legacy gesture events).
  */
 
 export type InputKeyCode =
-  'Space' | 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Escape';
+  | 'Space'
+  | 'ArrowLeft'
+  | 'ArrowRight'
+  | 'ArrowUp'
+  | 'ArrowDown'
+  | 'Escape'
+  | 'KeyR'
+  | `Digit${1 | 2 | 3 | 4 | 5 | 6}`;
 
 export interface InputHandlers {
   onDrag?: (dx: number, dy: number) => void;
   onPinch?: (scale: number) => void;
   onWheel?: (delta: number) => void;
   onTap?: (x: number, y: number) => void;
-  onKeyDown?: (key: InputKeyCode) => void;
+  /** Return true if the key was used, to stop the page acting on it too. */
+  onKeyDown?: (key: InputKeyCode) => boolean;
 }
 
 const TAP_MOVE_THRESHOLD_PX = 10;
@@ -34,6 +42,13 @@ const INPUT_KEYS: ReadonlySet<string> = new Set([
   'ArrowUp',
   'ArrowDown',
   'Escape',
+  'KeyR',
+  'Digit1',
+  'Digit2',
+  'Digit3',
+  'Digit4',
+  'Digit5',
+  'Digit6',
 ]);
 
 interface TrackedPointer {
@@ -162,9 +177,9 @@ export class InputManager {
 
   private onKeyDown = (event: KeyboardEvent): void => {
     if (!INPUT_KEYS.has(event.code)) return;
-    // Stop the page scrolling on Space/arrows; the canvas owns them.
-    if (event.code !== 'Escape') event.preventDefault();
-    this.handlers.onKeyDown?.(event.code as InputKeyCode);
+    if (event.ctrlKey || event.metaKey || event.altKey) return; // shortcuts
+    const used = this.handlers.onKeyDown?.(event.code as InputKeyCode);
+    if (used === true) event.preventDefault();
   };
 
   private onContextMenu = (event: MouseEvent): void => {
