@@ -19,7 +19,8 @@ export const terrainDefinitionSchema = z.object({
   position: vector3Schema,
   scale: vector3Schema,
   material: z.string(),
-  collider: z.string(),
+  /** A box, or a flat-topped mound (`game/hill.ts`). */
+  collider: z.enum(['box', 'hill']),
 });
 export type TerrainDefinition = z.infer<typeof terrainDefinitionSchema>;
 

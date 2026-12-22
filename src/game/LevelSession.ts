@@ -19,6 +19,7 @@ import {
 } from './DamageSystem';
 import { DestructionSystem } from './DestructionSystem';
 import { GameState } from './GameState';
+import { hillHull } from './hill';
 import type { Level } from './LevelLoader';
 import {
   bodyMass,
@@ -437,8 +438,8 @@ export class LevelSession {
       ground,
     );
 
-    // Terrain pieces are fixed boxes.
-    this.level.environment.terrain.forEach(({ position, scale }, i) => {
+    this.level.environment.terrain.forEach((piece, i) => {
+      const { position, scale } = piece;
       const body = this.physics.createRigidBody(
         RAPIER.RigidBodyDesc.fixed().setTranslation(
           position.x,
@@ -447,10 +448,17 @@ export class LevelSession {
         ),
         { entityId: TERRAIN_ENTITY_BASE + i },
       );
+      const box = RAPIER.ColliderDesc.cuboid(
+        scale.x / 2,
+        scale.y / 2,
+        scale.z / 2,
+      );
+      const shape =
+        piece.collider === 'hill'
+          ? (RAPIER.ColliderDesc.convexHull(hillHull(piece)) ?? box)
+          : box;
       this.physics.createCollider(
-        RAPIER.ColliderDesc.cuboid(scale.x / 2, scale.y / 2, scale.z / 2)
-          .setFriction(0.9)
-          .setCollisionGroups(INTERACTION_GROUPS.STATIC),
+        shape.setFriction(0.9).setCollisionGroups(INTERACTION_GROUPS.STATIC),
         body,
       );
     });

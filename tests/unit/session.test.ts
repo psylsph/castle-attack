@@ -155,6 +155,29 @@ describe('counterweight', () => {
   }, 30_000);
 });
 
+describe('castle hills', () => {
+  it.each(['level_004', 'level_009'])(
+    '%s stands still on its hill',
+    async (id) => {
+      const { session } = await play(id);
+      const [hill] = session.level.environment.terrain;
+      expect(hill?.collider).toBe('hill');
+      for (let i = 0; i < 180; i += 1) session.step(PHYSICS_STEP);
+      for (const [name, c] of session.castle.components) {
+        const start = session.level.castle.components.find(
+          (part) => part.id === name,
+        );
+        expect(start).toBeDefined();
+        const at = c.body.translation();
+        expect(Math.abs(at.y - (start?.position.y ?? 0))).toBeLessThan(0.1);
+        expect(Math.abs(at.x - (start?.position.x ?? 0))).toBeLessThan(0.1);
+      }
+      session.dispose();
+    },
+    30_000,
+  );
+});
+
 describe('assist', () => {
   it.each(loader.ids)(
     'its suggested power wins %s',

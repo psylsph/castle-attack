@@ -1,4 +1,5 @@
 /** Physics assist (stage 5, T5.16; spec §10.4): a power that should hit. */
+import { insideHill } from './hill';
 import type { LevelSession } from './LevelSession';
 import { integrateBallistic } from './TrajectoryPreview';
 
@@ -18,10 +19,14 @@ const SHOT_WIDTH = 0.75;
  */
 export function suggestPower(session: LevelSession): number | null {
   const blocks = reachableParts(session);
-  const aim = aimPoint(blocks);
+  const parts = session.level.castle.components;
+  const floor = Math.min(...parts.map((c) => c.position.y - c.scale.y / 2));
+  const aim = aimPoint(blocks, floor);
   if (aim === null) return null;
-  const { gravity, wind } = session.level.environment;
+  const { gravity, wind, terrain } = session.level.environment;
+  const hills = terrain.filter((piece) => piece.collider === 'hill');
   const blocked = (p: { x: number; y: number }): boolean =>
+    hills.some((hill) => insideHill(hill, p)) ||
     blocks.some(
       (c) =>
         Math.abs(p.x - c.at.x) <= c.half.x &&
@@ -60,12 +65,13 @@ export function suggestPower(session: LevelSession): number | null {
 
 function aimPoint(
   standing: readonly StandingPart[],
+  floor: number,
 ): { x: number; y: number } | null {
   if (standing.length === 0) return null;
   const tallest = standing.reduce((a, b) => (b.at.y > a.at.y ? b : a));
   const { at } = standing.find((c) => c.target) ?? tallest;
   // Whatever stands on a tower falls with it, so hit the wall underneath.
-  const y = at.y * AIM_HEIGHT;
+  const y = floor + (at.y - floor) * AIM_HEIGHT;
   const wall = standing.filter(
     (c) => Math.abs(c.at.x - at.x) <= TOWER_REACH && Math.abs(c.at.y - y) <= 1,
   );

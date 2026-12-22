@@ -8,6 +8,8 @@ import type { LevelSession } from '../game/LevelSession';
 import { TrajectoryPreview } from '../game/TrajectoryPreview';
 import type { AssetLibrary } from './AssetLibrary';
 import { CastleView } from './CastleView';
+import { presetFor } from './environments/presets';
+import { HillView } from './HillView';
 import { TrebuchetView } from './TrebuchetView';
 
 export class SessionView {
@@ -16,6 +18,7 @@ export class SessionView {
   private readonly session: LevelSession;
   private readonly castle: CastleView;
   private readonly trebuchet: TrebuchetView;
+  private readonly hills: HillView[] = [];
   private readonly terrain = new THREE.BoxGeometry(1, 1, 1);
 
   constructor(
@@ -32,7 +35,15 @@ export class SessionView {
       gravityY: environment.gravity.y,
       wind: environment.wind,
     });
-    for (const { position, scale, material } of environment.terrain) {
+    for (const piece of environment.terrain) {
+      if (piece.collider === 'hill') {
+        const preset = presetFor(environment.background);
+        const hill = new HillView(piece, assets, preset);
+        this.hills.push(hill);
+        this.root.add(hill.mesh);
+        continue;
+      }
+      const { position, scale, material } = piece;
       const known = assets.materials.has(material) ? material : 'rock';
       const mesh = new THREE.Mesh(this.terrain, assets.materials.get(known));
       mesh.position.copy(position);
@@ -55,5 +66,6 @@ export class SessionView {
     this.castle.dispose();
     this.trebuchet.dispose();
     this.terrain.dispose();
+    for (const hill of this.hills) hill.dispose();
   }
 }

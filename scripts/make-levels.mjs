@@ -239,6 +239,28 @@ const setting = (background, windX = 0) => ({
     wind: { x: windX, y: 0, z: 0 },
   },
 });
+/**
+ * Put a finished castle on a hill: lifts every piece and adds the ground under it.
+ * `top` is the size of the flat top; the slopes add 1.35 m per metre of height.
+ */
+const onHill = (level, x, height, top) => {
+  for (const c of level.castle.components) c.position.y += height;
+  const spread = 2 * height * 1.35;
+  return {
+    ...level,
+    environment: {
+      ...level.environment,
+      terrain: [
+        {
+          position: { x, y: 0, z: 0 },
+          scale: { x: top.x + spread, y: height, z: top.z + spread },
+          material: 'rock',
+          collider: 'hill',
+        },
+      ],
+    },
+  };
+};
 const destroy = (threshold) => ({ type: 'destroyPercentage', threshold });
 const TARGETS = { type: 'destroyTarget', threshold: 100 };
 
@@ -277,18 +299,26 @@ const TARGETS = { type: 'destroyTarget', threshold: 100 };
     { x: 75, y: 5.5, z: 0 },
     { scale: { x: 3.4, y: 2.2, z: 3.4 }, model: 'roof', collider: 'pyramid' },
   );
-  write({
-    id: 'level_004',
-    name: 'Mixed Fortifications',
-    description: 'Timber breaks far sooner than stone. Find what holds it up.',
-    difficulty: 2,
-    requiredStars: 3,
-    maxAmmo: 7,
-    ...setting('river_valley'),
-    castle: { components: c.components, connections: [] },
-    winConditions: [destroy(50)],
-    parScore: 6000,
-  });
+  write(
+    onHill(
+      {
+        id: 'level_004',
+        name: 'Mixed Fortifications',
+        description:
+          'Timber breaks far sooner than stone. Find what holds it up.',
+        difficulty: 2,
+        requiredStars: 3,
+        maxAmmo: 7,
+        ...setting('river_valley'),
+        castle: { components: c.components, connections: [] },
+        winConditions: [destroy(50)],
+        parScore: 6000,
+      },
+      70.5,
+      5,
+      { x: 17, z: 9 },
+    ),
+  );
 }
 
 {
@@ -383,21 +413,28 @@ const TARGETS = { type: 'destroyTarget', threshold: 100 };
 
 {
   const c = castle();
-  c.tower(66, 0, 4, 7, [5], { reinforcedCourses: [0, 1, 2, 3] });
+  c.tower(66, 0, 4, 7, [5], { reinforcedCourses: [0, 1, 2] });
   c.battlements(66, 0, 4, 7.4);
   c.banner(66, 7.4, { isTarget: false });
-  write({
-    id: 'level_009',
-    name: 'Plague Works',
-    description: 'Reinforced to the shoulders. Rot the stone, then strike.',
-    difficulty: 4,
-    requiredStars: 8,
-    maxAmmo: 10,
-    ...setting('sunset'),
-    castle: { components: c.components, connections: [] },
-    winConditions: [destroy(45)],
-    parScore: 6000,
-  });
+  write(
+    onHill(
+      {
+        id: 'level_009',
+        name: 'Plague Works',
+        description: 'Reinforced at the foot. Rot the stone, then strike.',
+        difficulty: 4,
+        requiredStars: 8,
+        maxAmmo: 10,
+        ...setting('sunset'),
+        castle: { components: c.components, connections: [] },
+        winConditions: [destroy(42)],
+        parScore: 6000,
+      },
+      66,
+      6,
+      { x: 11, z: 9 },
+    ),
+  );
 }
 
 {
