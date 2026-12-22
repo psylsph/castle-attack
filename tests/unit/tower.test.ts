@@ -33,7 +33,7 @@ describe('tower fixture (T3.13)', () => {
       ground,
     );
 
-    const castle = new CastleBuilder(physics, null, loadMaterials()).build({
+    const castle = new CastleBuilder(physics, loadMaterials()).build({
       components: buildTowerFixture(),
       connections: [],
     });

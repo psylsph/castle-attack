@@ -1,7 +1,7 @@
 /**
  * Stage 3 unit tests — CastleBuilder (T3.4–T3.6).
  *
- * Driven headlessly (scene = null) through real Rapier steps: verifies the
+ * Driven headlessly through real Rapier steps: verifies the
  * build contract — component registry + metadata, density-derived mass with
  * overrides, destroyedCount / targetState off live health, every collider
  * hint, connection joints (and rejection of unknown refs), a no-NaN stability
@@ -39,7 +39,7 @@ async function fresh(): Promise<{
   builder: CastleBuilder;
 }> {
   const physics = await PhysicsWorld.create({ numSolverIterations: 8 });
-  return { physics, builder: new CastleBuilder(physics, null) };
+  return { physics, builder: new CastleBuilder(physics) };
 }
 
 /** Narrow a possibly-undefined lookup, failing the test loudly if missing. */
@@ -84,9 +84,6 @@ describe('CastleBuilder (T3.4–T3.6)', () => {
     expect(b.metadata.material).toBe('wood');
     expect(b.metadata.hp).toBe(100);
     expect(b.metadata.isTarget).toBe(true);
-
-    // Headless build → no meshes.
-    expect(a.mesh).toBeNull();
 
     // Body-handle lookup round-trips (collision routing, T3.7).
     expect(castle.getByHandle(a.metadata.bodyHandle)?.metadata.id).toBe('a');
@@ -159,7 +156,9 @@ describe('CastleBuilder (T3.4–T3.6)', () => {
           scale: { x: 1, y: 2, z: 1 }, // non-degenerate capsule
           physics: { bodyType: 'dynamic', collider: 'capsule' },
         }),
-        comp('convex', { physics: { bodyType: 'dynamic', collider: 'convex' } }),
+        comp('convex', {
+          physics: { bodyType: 'dynamic', collider: 'convex' },
+        }),
       ],
       connections: [],
     });
@@ -256,6 +255,7 @@ describe('CastleBuilder (T3.4–T3.6)', () => {
     expect(castle.components.size).toBe(0);
     expect(physics.bodyCount).toBe(0);
     // Bodies are gone from the world.
-    for (const h of handles) expect(physics.getRegistry().get(h)).toBeUndefined();
+    for (const h of handles)
+      expect(physics.getRegistry().get(h)).toBeUndefined();
   });
 });

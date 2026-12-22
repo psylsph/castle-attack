@@ -27,10 +27,12 @@ export function menuScreen(
   ]);
 }
 
-const SETTING_LABELS: Record<keyof Settings, string> = {
+type Toggle = Exclude<keyof Settings, 'volume'>;
+const SETTING_LABELS: Record<Toggle, string> = {
   sound: 'Sound',
   cameraTracking: 'Camera follows the shot',
   trajectoryGuide: 'Show the aiming arc',
+  assist: 'Suggest how hard to pull',
 };
 
 export function settingsScreen(
@@ -38,21 +40,35 @@ export function settingsScreen(
   actions: { change: (settings: Settings) => void; back: () => void },
 ): HTMLElement {
   let current = settings;
-  const rows = (Object.keys(SETTING_LABELS) as (keyof Settings)[]).map(
-    (key) => {
-      const input = el('input', { attrs: { type: 'checkbox' } });
-      input.checked = current[key];
-      input.addEventListener('change', () => {
-        current = { ...current, [key]: input.checked };
-        actions.change(current);
-      });
-      return el('label', { className: 'setting' }, [
-        el('span', { text: SETTING_LABELS[key] }),
-        input,
-      ]);
-    },
+  const rows = (Object.keys(SETTING_LABELS) as Toggle[]).map((key) => {
+    const input = el('input', { attrs: { type: 'checkbox' } });
+    input.checked = current[key];
+    input.addEventListener('change', () => {
+      current = { ...current, [key]: input.checked };
+      actions.change(current);
+    });
+    return el('label', { className: 'setting' }, [
+      el('span', { text: SETTING_LABELS[key] }),
+      input,
+    ]);
+  });
+  const volume = el('input', {
+    attrs: { type: 'range', min: '0', max: '100', step: '5' },
+  });
+  volume.value = String(Math.round(current.volume * 100));
+  volume.addEventListener('input', () => {
+    current = { ...current, volume: volume.valueAsNumber / 100 };
+    actions.change(current);
+  });
+  rows.splice(
+    1,
+    0,
+    el('label', { className: 'setting' }, [
+      el('span', { text: 'Volume' }),
+      volume,
+    ]),
   );
-  return el('section', { className: 'screen' }, [
+  return el('section', { className: 'screen settings' }, [
     el('h2', { text: 'Settings' }),
     ...rows,
     button('Back', actions.back),

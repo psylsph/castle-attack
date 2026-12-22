@@ -1,19 +1,14 @@
 /**
- * CastleBuilder — assembles a grey-box castle from level data (stage 3,
+ * CastleBuilder — assembles a castle from level data (stage 3,
  * T3.4–T3.6; spec §8, §9.2–9.3).
  *
  * Turns `CastleComponent[]` + `CastleConnection[]` (Zod-validated in `types.ts`)
- * into rigid bodies + colliders + grey-box meshes, plus a {@link Castle} handle
- * that the damage / destruction systems and win conditions query.
+ * into rigid bodies and colliders, plus a {@link Castle} handle that the damage
+ * and destruction systems, win conditions and `render/CastleView.ts` query.
  *
- * Grey-box conventions (docs/asset-spec.md):
- *  - Meshes are boxes sized by `component.scale`, coloured per material from the
- *    §6.2 palette placeholder map ({@link MATERIAL_GREYBOX_COLORS}); real PBR
- *    materials arrive in stage 5.
  *  - Colliders follow the `physics.collider` hint (box / sphere / capsule /
- *    convex) — never a trimesh of the render mesh (spec §9.2, decision D6).
- *  - Body origin == collider centre == mesh origin, so mesh and physics agree
- *    with no offset (mirrors the trebuchet arm's deliberate origin choice).
+ *    convex / pyramid) — never a trimesh of the model (spec §9.2, D6).
+ *  - Body origin == collider centre == model origin, so no offsets are needed.
  *  - Mass = collider volume × material density, unless `physics.mass` overrides.
  *
  * Connections (decision D6): joints are created only for `connections[]`
@@ -35,11 +30,7 @@ import type {
 } from '@dimforge/rapier3d-compat';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { INTERACTION_GROUPS } from '../physics/collisionGroups';
-import {
-  loadMaterials,
-  type MaterialName,
-  type MaterialTable,
-} from '../data/materials';
+import { loadMaterials, type MaterialTable } from '../data/materials';
 import {
   healthStateFor,
   type CastleComponent,
@@ -48,18 +39,6 @@ import {
   type HealthState,
   type Vector3,
 } from './types';
-
-/**
- * Grey-box base colour per material (§6.2 palette). Stage 3 tints damage on
- * top of these (T3.9); stage 5 swaps them for real PBR materials.
- */
-export const MATERIAL_GREYBOX_COLORS: Record<MaterialName, number> = {
-  wood: 0x8a5a2b, // warm brown timber
-  stone: 0x9a938a, // warm grey castle stone
-  reinforced_stone: 0x6f6b63, // darker reinforced grey
-  iron: 0x3a3d42, // dark iron
-  glass: 0x8fb8cc, // pale blue glass
-};
 
 /** Castle bodies occupy entity ids from here up (ground=0, trebuchet=1–4). */
 const CASTLE_ENTITY_BASE = 100;
@@ -80,12 +59,13 @@ export interface BuiltComponent {
   metadata: ComponentMetadata;
   body: RigidBody;
   collider: Collider;
-  /** Null when built headless (scene === null), e.g. for physics-only tests. */
-  mesh: THREE.Mesh | null;
+  /** Model id and size, for the view. */
+  model: string;
+  scale: Vector3;
   /**
-   * Set by {@link Castle.destroyComponent}: the body is detached and the mesh
-   * unhooked. The component stays in the registry so destruction stats keep
-   * reporting it, but every member touching physics or render skips it.
+   * Set by {@link Castle.destroyComponent}: the body is gone. The component
+   * stays in the registry so destruction stats keep reporting it, but anything
+   * touching physics or rendering must skip it.
    */
   destroyed: boolean;
 }
@@ -111,11 +91,9 @@ export class Castle {
 
   private readonly byHandle: Map<number, BuiltComponent>;
   private readonly physics: PhysicsWorld;
-  private readonly root: THREE.Group | null;
 
-  constructor(physics: PhysicsWorld, root: THREE.Group | null) {
+  constructor(physics: PhysicsWorld) {
     this.physics = physics;
-    this.root = root;
     this.components = new Map();
     this.byHandle = new Map();
     this.connections = [];
@@ -144,13 +122,12 @@ export class Castle {
   /**
    * Detach a destroyed component (T3.11): remove its physics body — colliders
    * and joints go with it, so supported sections fall naturally (spec §8.3) —
-   * drop it from collision routing, and unhook its mesh, returning it so the
-   * caller can dispose of it. The component stays in the registry flagged
+   * and drop it from collision routing. The component stays in the registry flagged
    * `destroyed`, so `destroyedCount` / `targetState` keep reporting it.
    */
-  destroyComponent(id: string): THREE.Mesh | null {
+  destroyComponent(id: string): void {
     const c = this.components.get(id);
-    if (c === undefined || c.destroyed) return null;
+    if (c === undefined || c.destroyed) return;
     this.destroyedMass += c.body.mass();
     this.physics.removeRigidBody(c.body);
     this.byHandle.delete(c.body.handle);
@@ -168,9 +145,6 @@ export class Castle {
       if (other.destroyed) continue;
       other.body.wakeUp();
     }
-    const mesh = c.mesh;
-    c.mesh = null;
-    return mesh;
   }
 
   /** Components at zero health (T3.6). Derived from live metadata.hp. */
@@ -201,63 +175,41 @@ export class Castle {
     return out;
   }
 
-  /** Copy physics transforms onto the grey-box meshes (call per render). */
-  syncRender(): void {
-    for (const c of this.components.values()) {
-      if (c.mesh === null) continue;
-      const t = c.body.translation();
-      const r = c.body.rotation();
-      c.mesh.position.set(t.x, t.y, t.z);
-      c.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-    }
-  }
-
   dispose(): void {
     // Removing a body removes its joints with it (Rapier), so connections
     // between components are cleaned up automatically. Destroyed components
-    // already had their body + mesh detached by destroyComponent.
+    // already had their body removed by destroyComponent.
     for (const c of this.components.values()) {
       if (c.destroyed) continue;
       this.physics.removeRigidBody(c.body);
-      if (c.mesh !== null) {
-        c.mesh.geometry.dispose();
-        (c.mesh.material as THREE.Material).dispose();
-        c.mesh.removeFromParent();
-      }
     }
     this.components.clear();
     this.byHandle.clear();
     this.connections.length = 0;
     this.joints.length = 0;
-    this.root?.removeFromParent();
   }
 }
 
 /** Builds castles from validated level data. */
 export class CastleBuilder {
   private readonly physics: PhysicsWorld;
-  private readonly scene: THREE.Object3D | null;
   private readonly materials: MaterialTable;
 
   constructor(
     physics: PhysicsWorld,
-    scene: THREE.Object3D | null,
     materials: MaterialTable = loadMaterials(),
   ) {
     this.physics = physics;
-    this.scene = scene;
     this.materials = materials;
   }
 
   /** Build every component, then every connection (joints need both bodies). */
   build(level: LevelCastle): Castle {
-    const root = this.scene === null ? null : new THREE.Group();
-    if (root !== null && this.scene !== null) this.scene.add(root);
-    const castle = new Castle(this.physics, root);
+    const castle = new Castle(this.physics);
 
     level.components.forEach((component, index) => {
       castle.addComponent(
-        this.buildComponent(component, CASTLE_ENTITY_BASE + index, root),
+        this.buildComponent(component, CASTLE_ENTITY_BASE + index),
       );
     });
 
@@ -273,7 +225,6 @@ export class CastleBuilder {
   private buildComponent(
     component: CastleComponent,
     entityId: number,
-    root: THREE.Group | null,
   ): BuiltComponent {
     const def = this.materials[component.material];
     const quat = toQuaternion(component.rotation);
@@ -306,31 +257,14 @@ export class CastleBuilder {
       bodyHandle: body.handle,
     };
 
-    let mesh: THREE.Mesh | null = null;
-    if (root !== null) {
-      mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(
-          component.scale.x,
-          component.scale.y,
-          component.scale.z,
-        ),
-        new THREE.MeshStandardMaterial({
-          color: MATERIAL_GREYBOX_COLORS[component.material],
-          roughness: 0.85,
-        }),
-      );
-      mesh.position.set(
-        component.position.x,
-        component.position.y,
-        component.position.z,
-      );
-      mesh.quaternion.copy(quat);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      root.add(mesh);
-    }
-
-    return { metadata, body, collider, mesh, destroyed: false };
+    return {
+      metadata,
+      body,
+      collider,
+      model: component.model,
+      scale: component.scale,
+      destroyed: false,
+    };
   }
 
   /**
@@ -349,7 +283,8 @@ export class CastleBuilder {
     let desc: ColliderDesc;
     switch (component.physics.collider) {
       case 'sphere': {
-        const radius = Math.max(component.scale.x, component.scale.y, component.scale.z) / 2;
+        const radius =
+          Math.max(component.scale.x, component.scale.y, component.scale.z) / 2;
         desc = RAPIER.ColliderDesc.ball(radius);
         break;
       }
@@ -361,6 +296,28 @@ export class CastleBuilder {
       case 'convex': {
         const hull = RAPIER.ColliderDesc.convexHull(boxCorners(hx, hy, hz));
         // A degenerate hull falls back to a plain box rather than no collider.
+        desc = hull ?? RAPIER.ColliderDesc.cuboid(hx, hy, hz);
+        break;
+      }
+      case 'pyramid': {
+        // Square base, apex at the top centre: tower roofs.
+        const corners = [
+          -hx,
+          -hy,
+          -hz,
+          hx,
+          -hy,
+          -hz,
+          hx,
+          -hy,
+          hz,
+          -hx,
+          -hy,
+          hz,
+        ];
+        const hull = RAPIER.ColliderDesc.convexHull(
+          new Float32Array([...corners, 0, hy, 0]),
+        );
         desc = hull ?? RAPIER.ColliderDesc.cuboid(hx, hy, hz);
         break;
       }
@@ -433,11 +390,7 @@ export class CastleBuilder {
         // default assuming near-axis-aligned bodies; refine when real levels
         // author rotational joints.
         const axis = new THREE.Vector3(0, 0, 1).applyQuaternion(frameA);
-        data = RAPIER.JointData.revolute(
-          vec(anchorA),
-          vec(anchorB),
-          vec(axis),
-        );
+        data = RAPIER.JointData.revolute(vec(anchorA), vec(anchorB), vec(axis));
         break;
       }
       case 'rope':
@@ -480,7 +433,7 @@ export class CastleBuilder {
 
 // ------------------------------------------------------------------ helpers
 
-/** Euler (radians, XYZ order) → quaternion, shared by body desc and mesh. */
+/** Euler (radians, XYZ order) → quaternion, for the body desc. */
 function toQuaternion(rotation: Vector3): THREE.Quaternion {
   return new THREE.Quaternion().setFromEuler(
     new THREE.Euler(rotation.x, rotation.y, rotation.z),
@@ -491,7 +444,12 @@ function vec(v: THREE.Vector3): { x: number; y: number; z: number } {
   return { x: v.x, y: v.y, z: v.z };
 }
 
-function quat(q: THREE.Quaternion): { x: number; y: number; z: number; w: number } {
+function quat(q: THREE.Quaternion): {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+} {
   return { x: q.x, y: q.y, z: q.z, w: q.w };
 }
 

@@ -9,7 +9,6 @@
  * the minimum-impact-energy threshold.
  */
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { EventBus } from '../../src/core/EventBus';
 import { PHYSICS_STEP } from '../../src/core/GameLoop';
@@ -66,7 +65,7 @@ interface Scenario {
 }
 
 async function scenario(
-  opts: { withScene?: boolean; config?: DamageSystemConfig } = {},
+  opts: { config?: DamageSystemConfig } = {},
 ): Promise<Scenario> {
   const physics = await PhysicsWorld.create({ numSolverIterations: 8 });
   const ground = physics.createRigidBody(
@@ -81,11 +80,7 @@ async function scenario(
   );
 
   const materials = loadMaterials();
-  const builder = new CastleBuilder(
-    physics,
-    opts.withScene === true ? new THREE.Scene() : null,
-    materials,
-  );
+  const builder = new CastleBuilder(physics, materials);
   const castle = builder.build({
     components: [
       // Stone block directly in the shot's path (near face at x = 5.5).
@@ -174,7 +169,7 @@ describe('damage maths (T3.16, pure)', () => {
 
 describe('DamageSystem (T3.7–T3.10, headless)', () => {
   it('damages the struck block, splashes the neighbour, tints and emits', async () => {
-    const s = await scenario({ withScene: true });
+    const s = await scenario();
     const lower = must(s.castle.getComponent('lower'), 'lower');
     const upper = must(s.castle.getComponent('upper'), 'upper');
 
@@ -193,18 +188,6 @@ describe('DamageSystem (T3.7–T3.10, headless)', () => {
     expect(ids.has('lower')).toBe(true);
     expect(ids.has('upper')).toBe(true);
     expect(s.events.some((e) => e.type === 'damaged')).toBe(true);
-
-    // Tint (T3.9): grey-box colour darkened below the material base.
-    const stoneBase = new THREE.Color(0x9a938a);
-    const lowerMat = must(lower.mesh, 'lower mesh')
-      .material as THREE.MeshStandardMaterial;
-    expect(lowerMat.color.r).toBeLessThan(stoneBase.r);
-    expect(lowerMat.color.g).toBeLessThan(stoneBase.g);
-    expect(lowerMat.color.b).toBeLessThan(stoneBase.b);
-    const woodBase = new THREE.Color(0x8a5a2b);
-    const upperMat = must(upper.mesh, 'upper mesh')
-      .material as THREE.MeshStandardMaterial;
-    expect(upperMat.color.g).toBeLessThan(woodBase.g);
   });
 
   it('applies no damage when preStep never captured a velocity', async () => {
@@ -215,18 +198,14 @@ describe('DamageSystem (T3.7–T3.10, headless)', () => {
       s.physics.step(PHYSICS_STEP);
       s.damage.postStep();
     }
-    expect(must(s.castle.getComponent('lower'), 'lower').metadata.hp).toBe(
-      300,
-    );
+    expect(must(s.castle.getComponent('lower'), 'lower').metadata.hp).toBe(300);
     expect(s.events).toHaveLength(0);
   });
 
   it('ignores hits below the minimum impact energy', async () => {
     const s = await scenario({ config: { minImpactEnergy: 1e9 } });
     stepFrames(s, 240);
-    expect(must(s.castle.getComponent('lower'), 'lower').metadata.hp).toBe(
-      300,
-    );
+    expect(must(s.castle.getComponent('lower'), 'lower').metadata.hp).toBe(300);
     expect(s.events).toHaveLength(0);
   });
 });

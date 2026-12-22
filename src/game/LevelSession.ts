@@ -1,18 +1,16 @@
 /**
  * One attempt at one level (stage 4, T4.4–T4.7, T4.9).
  *
- * Owns its own physics world and scene subtree, so {@link LevelSession.dispose}
- * tears down everything a level created and a retry starts clean. Runs without
- * a renderer (`parent: null`), which is how level balance is tested.
+ * Pure simulation with its own physics world, so a retry starts clean and level
+ * balance can be tested headlessly. `render/SessionView.ts` draws it.
  */
-import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
+import type { RigidBody } from '@dimforge/rapier3d-compat';
 import { EventBus } from '../core/EventBus';
 import type { AmmoDef, AmmoId, AmmoTable } from '../data/ammunition';
 import type { MaterialTable } from '../data/materials';
 import { INTERACTION_GROUPS } from '../physics/collisionGroups';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
-import { DustPuffs } from '../render/DustPuffs';
 import { CastleBuilder, type Castle } from './CastleBuilder';
 import { DamageSystem, type LiveProjectile } from './DamageSystem';
 import { DestructionSystem } from './DestructionSystem';
@@ -25,7 +23,6 @@ import {
   projectileShape,
   type AmmoEffect,
 } from './Projectile';
-import { TrajectoryPreview } from './TrajectoryPreview';
 import { DEFAULT_TREBUCHET_CONFIG, Trebuchet } from './Trebuchet';
 import type { Vector3 } from './types';
 import {
@@ -61,9 +58,6 @@ export interface LevelResult {
 export interface LevelSessionOptions {
   materials: MaterialTable;
   ammo: AmmoTable;
-  /** Scene node to build under; null runs headless. */
-  parent: THREE.Object3D | null;
-  groundColor?: number;
   /** Debris randomness; injectable for repeatable tests. */
   random?: () => number;
 }
@@ -76,11 +70,8 @@ export class LevelSession {
   readonly castle: Castle;
   readonly trebuchet: Trebuchet;
   readonly destruction: DestructionSystem;
-  readonly preview: TrajectoryPreview | null;
 
-  private readonly root: THREE.Group | null;
   private readonly damage: DamageSystem;
-  private readonly dust: DustPuffs | null;
   private readonly ammo: AmmoTable;
   private readonly startPositions = new Map<string, Vector3>();
   private readonly masses = new Map<string, number>();
@@ -118,24 +109,19 @@ export class LevelSession {
     this.level = level;
     this.physics = physics;
     this.ammo = options.ammo;
-    this.root = options.parent === null ? null : new THREE.Group();
-    if (this.root !== null) options.parent?.add(this.root);
 
-    this.buildTerrain(options.groundColor ?? 0x74a654);
+    this.buildTerrain();
     this.trebuchet = new Trebuchet(
       physics,
-      this.root,
       {
         ...DEFAULT_TREBUCHET_CONFIG,
         counterweightMass: level.trebuchet.defaultCounterweightMass,
       },
       level.trebuchet.position,
     );
-    this.castle = new CastleBuilder(
-      physics,
-      this.root,
-      options.materials,
-    ).build(level.castle);
+    this.castle = new CastleBuilder(physics, options.materials).build(
+      level.castle,
+    );
     let totalMass = 0;
     for (const [id, c] of this.castle.components) {
       const t = c.body.translation();
@@ -158,24 +144,8 @@ export class LevelSession {
       physics,
       castle: this.castle,
       eventBus: this.eventBus,
-      debrisRoot: this.root,
       ...(options.random === undefined ? {} : { random: options.random }),
     });
-
-    if (this.root === null) {
-      this.dust = null;
-      this.preview = null;
-    } else {
-      const dust = new DustPuffs(this.root);
-      this.dust = dust;
-      this.eventBus.on('component:destroyed', ({ position }) =>
-        dust.spawn(position),
-      );
-      this.preview = new TrajectoryPreview(this.root, {
-        gravityY: level.environment.gravity.y,
-        wind: level.environment.wind,
-      });
-    }
 
     this.eventBus.on('projectile:impact', ({ position, componentId }) => {
       // A hit means the castle was the first thing struck, not a late bounce.
@@ -187,7 +157,10 @@ export class LevelSession {
         componentId,
       });
       // Applied after the step: bodies cannot change mid event drain.
-      if (usedUp === true) this.consumeShot = true;
+      if (usedUp === true) {
+        this.consumeShot = true;
+        this.eventBus.emit('projectile:exploded', { position });
+      }
     });
 
     this.selectAmmo(level.availableAmmo[0] ?? 'stone');
@@ -210,6 +183,26 @@ export class LevelSession {
 
   get elapsed(): number {
     return this.time;
+  }
+
+  /** Second ball of a chain shot in flight, or null. */
+  get chainBody(): RigidBody | null {
+    return this.chain?.body ?? null;
+  }
+
+  /** True from release until the shot first touches something. */
+  get shotAirborne(): boolean {
+    return this.trebuchet.state === 'released' && !this.shotLanded;
+  }
+
+  /** Ids of components on fire. */
+  get burning(): string[] {
+    return this.effects.flatMap((effect) => effect.burning);
+  }
+
+  /** Ids of components weakened by plague. */
+  get weakened(): string[] {
+    return this.damage.weakenedIds();
   }
 
   /** How much of the castle has been ruined so far. */
@@ -250,6 +243,7 @@ export class LevelSession {
     this.shotEffect = createAmmoEffect(this.def);
     if (this.shotEffect !== null) this.effects.push(this.shotEffect);
     this.trebuchet.fire();
+    this.eventBus.emit('shot:fired', { ammo: this.selected });
     this.state.transition('flight');
     return true;
   }
@@ -286,31 +280,8 @@ export class LevelSession {
     this.advancePhase(dt);
   }
 
-  /** Copy physics onto meshes. `dt` is the real time since the last frame. */
-  render(dt: number): void {
-    this.trebuchet.syncRender();
-    this.castle.syncRender();
-    this.chain?.syncRender();
-    if (!this.state.paused) this.dust?.update(dt);
-  }
-
   dispose(): void {
     this.eventBus.clear();
-    this.dust?.dispose();
-    this.root?.traverse((object) => {
-      if (
-        object instanceof THREE.Mesh ||
-        object instanceof THREE.Points ||
-        object instanceof THREE.Line
-      ) {
-        const { geometry, material } = object as THREE.Mesh;
-        geometry.dispose();
-        for (const m of Array.isArray(material) ? material : [material]) {
-          m.dispose();
-        }
-      }
-    });
-    this.root?.removeFromParent();
     this.physics.dispose();
   }
 
@@ -321,12 +292,12 @@ export class LevelSession {
   }
 
   private onRelease(): void {
+    this.eventBus.emit('shot:released', { ammo: this.selected });
     if (this.def.chained !== true) return;
     this.chain = new ChainBall(
       this.physics,
       this.trebuchet.projectileBody,
       this.def,
-      this.root,
     );
   }
 
@@ -446,7 +417,7 @@ export class LevelSession {
     return true;
   }
 
-  private buildTerrain(groundColor: number): void {
+  private buildTerrain(): void {
     const ground = this.physics.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(0, -0.5, 0),
       { entityId: GROUND_ENTITY_ID },
@@ -458,18 +429,8 @@ export class LevelSession {
         .setCollisionGroups(INTERACTION_GROUPS.STATIC),
       ground,
     );
-    if (this.root !== null) {
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(GROUND_HALF_SIZE * 2, GROUND_HALF_SIZE * 2),
-        new THREE.MeshStandardMaterial({ color: groundColor }),
-      );
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.position.y = 0.001;
-      mesh.receiveShadow = true;
-      this.root.add(mesh);
-    }
 
-    // Terrain pieces are fixed boxes until stage 5 brings models.
+    // Terrain pieces are fixed boxes.
     this.level.environment.terrain.forEach(({ position, scale }, i) => {
       const body = this.physics.createRigidBody(
         RAPIER.RigidBodyDesc.fixed().setTranslation(
@@ -485,14 +446,6 @@ export class LevelSession {
           .setCollisionGroups(INTERACTION_GROUPS.STATIC),
         body,
       );
-      if (this.root === null) return;
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(scale.x, scale.y, scale.z),
-        new THREE.MeshStandardMaterial({ color: groundColor }),
-      );
-      mesh.position.set(position.x, position.y, position.z);
-      mesh.receiveShadow = true;
-      this.root.add(mesh);
     });
   }
 }

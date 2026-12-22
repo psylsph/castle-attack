@@ -78,11 +78,7 @@ const BARREL_HALF_HEIGHT = 1.3;
 const EID = { frame: 1, arm: 2, cw: 3, proj: 4 } as const;
 
 export type TrebuchetState =
-  | 'idle'
-  | 'loaded'
-  | 'firing'
-  | 'released'
-  | 'resetting';
+  'idle' | 'loaded' | 'firing' | 'released' | 'resetting';
 
 export interface TrebuchetConfig {
   /** Arm pullback, 0–180° (spec §10.1). Default 45. */
@@ -107,14 +103,17 @@ export interface ProjectileShape {
   mass: number;
   radius: number;
   shape: 'ball' | 'barrel';
-  color: string;
+}
+
+export interface BodyPose {
+  position: { x: number; y: number; z: number };
+  rotation: { x: number; y: number; z: number; w: number };
 }
 
 const STONE: ProjectileShape = {
   mass: TREB.projMass,
   radius: TREB.projRadius,
   shape: 'ball',
-  color: '#9a938a',
 };
 
 /** Frame, arm and counterweight: contacts with these are not impacts. */
@@ -142,23 +141,16 @@ export class Trebuchet {
   private contPhi = 0;
   private phiRelease = 0;
   private previousSpin = 0;
-  private predicted:
-    | { key: string; position: THREE.Vector3; velocity: THREE.Vector3 }
-    | undefined;
+  private readonly predicted = new Map<
+    string,
+    { position: THREE.Vector3; velocity: THREE.Vector3 }
+  >();
   private resetTimer = 0;
   private settleTimer = 0;
   private releasedTimer = 0; // wall-clock since release; backstop vs. hangs
 
-  // visuals (grey-box; replaced by GLB in stage 5 without touching physics)
-  private root = new THREE.Group();
-  private armMesh?: THREE.Object3D;
-  private cwMesh?: THREE.Object3D;
-  private projMesh?: THREE.Mesh;
-  private slingLine?: THREE.Line;
-
   constructor(
     physics: PhysicsWorld,
-    scene: THREE.Object3D | null,
     config: Partial<TrebuchetConfig> = {},
     position: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 },
   ) {
@@ -176,7 +168,6 @@ export class Trebuchet {
     this.buildArmJoint();
     this.buildCwJoint();
 
-    if (scene !== null) this.buildVisuals(scene);
     this.placeLoaded();
     this.state = 'loaded';
   }
@@ -359,17 +350,20 @@ export class Trebuchet {
     // Arm body origin = geometric centre. The pivot is 2 m toward the short
     // end (arm-local −X), i.e. at PIVOT − 2·u in world space, so the origin
     // must sit at PIVOT + 2·u for the pivot anchor to land on PIVOT.
-    const armOrigin = this.pivot.clone().add(u.clone().multiplyScalar(TREB.armShort));
+    const armOrigin = this.pivot
+      .clone()
+      .add(u.clone().multiplyScalar(TREB.armShort));
     this.armBody.setTranslation(armOrigin, true);
     this.armBody.setRotation(zQuat(phi), true);
 
     // Counterweight hook hangs at the arm's short end = PIVOT − armShort·u.
-    const shortEnd = this.pivot.clone().sub(u.clone().multiplyScalar(TREB.armShort));
+    const shortEnd = this.pivot
+      .clone()
+      .sub(u.clone().multiplyScalar(TREB.armShort));
     this.cwBody.setTranslation(shortEnd, true);
     this.cwBody.setRotation(zQuat(0), true); // hangs straight down
 
     this.projCollider.setEnabled(true);
-    if (this.projMesh !== undefined) this.projMesh.visible = true;
     this.placeProjectileAtSlingTip(phi);
     this.contPhi = phi; // seed continuous tracking (∈ [π, 2π) branch)
   }
@@ -385,7 +379,10 @@ export class Trebuchet {
     // without this a reloaded projectile would fall under gravity during
     // `loaded`, ignore setNextKinematicTranslation, and be released from a
     // stale pose — erratic reloads and a hung re-hold (stage 3 gate).
-    this.projBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
+    this.projBody.setBodyType(
+      RAPIER.RigidBodyType.KinematicPositionBased,
+      true,
+    );
     const u = this.armDir(phi);
     const tip = this.pivot.clone().add(u.multiplyScalar(this.slingRadiusM()));
     this.projBody.setNextKinematicTranslation(tip);
@@ -414,21 +411,18 @@ export class Trebuchet {
     this.projectile = shape;
     this.physics.world.removeCollider(this.projCollider, false);
     this.projCollider = this.buildProjectileCollider(this.projBody);
-    if (this.projMesh !== undefined) {
-      this.projMesh.geometry.dispose();
-      this.projMesh.geometry = projectileGeometry(shape);
-      (this.projMesh.material as THREE.MeshStandardMaterial).color.set(
-        shape.color,
-      );
-    }
   }
 
   /** Remove a used-up projectile (it exploded) and start reloading. */
   consumeProjectile(): void {
     if (this.state !== 'released') return;
     this.projCollider.setEnabled(false);
-    if (this.projMesh !== undefined) this.projMesh.visible = false;
     this.beginReset();
+  }
+
+  /** False once an explosive shot has used itself up. */
+  get projectileIntact(): boolean {
+    return this.projCollider.isEnabled();
   }
 
   get projectileBody(): RigidBody {
@@ -446,7 +440,8 @@ export class Trebuchet {
     this.armBody.wakeUp();
     this.cwBody.wakeUp();
     this.previousSpin = 0;
-    this.phiRelease = (RELEASE_ARM_BASE_DEG + this.config.releaseAngleDeg) * DEG;
+    this.phiRelease =
+      (RELEASE_ARM_BASE_DEG + this.config.releaseAngleDeg) * DEG;
     // contPhi was seeded by placeLoaded() in the same angular branch as
     // phiRelease (both measured from +X up over the top), so the release
     // crossing compares consistently. Do NOT re-seed from armAngleRad()
@@ -518,8 +513,7 @@ export class Trebuchet {
     const v = this.projBody.linvel();
     const speed = Math.hypot(v.x, v.y, v.z);
     this.releasedTimer += dt; // independent of settle; see RELEASE_TIMEOUT
-    const outOfBounds =
-      Math.abs(p.x) > 250 || Math.abs(p.z) > 250 || p.y < -20;
+    const outOfBounds = Math.abs(p.x) > 250 || Math.abs(p.z) > 250 || p.y < -20;
     if (outOfBounds) {
       this.beginReset();
       return;
@@ -571,9 +565,9 @@ export class Trebuchet {
 
     const phiTarget = this.loadedArmAngleRad();
     const start = this.resetFrom;
-    const armTarget = this.pivot.clone().add(
-      this.armDir(phiTarget).multiplyScalar(TREB.armShort),
-    );
+    const armTarget = this.pivot
+      .clone()
+      .add(this.armDir(phiTarget).multiplyScalar(TREB.armShort));
     const cur = new THREE.Vector3(
       start.arm.x + (armTarget.x - start.arm.x) * eased,
       start.arm.y + (armTarget.y - start.arm.y) * eased,
@@ -584,9 +578,9 @@ export class Trebuchet {
       slerpZQuat(start.armRot, zQuat(phiTarget), eased),
       true,
     );
-    const shortEnd = this.pivot.clone().sub(
-      this.armDir(phiTarget).multiplyScalar(TREB.armShort),
-    );
+    const shortEnd = this.pivot
+      .clone()
+      .sub(this.armDir(phiTarget).multiplyScalar(TREB.armShort));
     const cwCur = new THREE.Vector3(
       start.cw.x + (shortEnd.x - start.cw.x) * eased,
       start.cw.y + (shortEnd.y - start.cw.y) * eased,
@@ -662,13 +656,29 @@ export class Trebuchet {
     velocity: THREE.Vector3;
   } {
     const key = JSON.stringify(this.config);
-    if (this.predicted?.key !== key) {
-      this.predicted = { key, ...this.simulateRelease() };
+    let release = this.predicted.get(key);
+    if (release === undefined) {
+      release = this.simulateRelease();
+      this.predicted.set(key, release);
     }
     return {
-      position: this.predicted.position.clone(),
-      velocity: this.predicted.velocity.clone(),
+      position: release.position.clone(),
+      velocity: release.velocity.clone(),
     };
+  }
+
+  /** Predicted release for other settings, without changing the machine. */
+  predictFor(change: Partial<TrebuchetConfig>): {
+    position: THREE.Vector3;
+    velocity: THREE.Vector3;
+  } {
+    const current = this.config;
+    this.config = { ...current, ...change };
+    try {
+      return this.getPredictedRelease();
+    } finally {
+      this.config = current;
+    }
   }
 
   private simulateRelease(): {
@@ -681,7 +691,7 @@ export class Trebuchet {
       numSolverIterations: world.numSolverIterations,
     });
     try {
-      const copy = new Trebuchet(physics, null, this.config, this.origin);
+      const copy = new Trebuchet(physics, this.config, this.origin);
       copy.fire();
       for (let i = 0; i < MAX_SWING_STEPS; i += 1) {
         copy.fixedUpdate(PHYSICS_STEP);
@@ -697,132 +707,57 @@ export class Trebuchet {
     }
   }
 
-  // ------------------------------------------------------------ visuals
+  // ------------------------------------------------------------- for views
 
-  private buildVisuals(scene: THREE.Object3D): void {
-    const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.9 });
-    const iron = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 });
-
-    // frame: base slab + two side supports + pivot axle (grey-box mirrors
-    // the colliders; the axle is visual-only)
-    const base = new THREE.Mesh(new THREE.BoxGeometry(4, 0.3, 3), wood);
-    base.position.set(0, 0.15, 0).add(this.origin);
-    base.castShadow = base.receiveShadow = true;
-    this.root.add(base);
-    for (const z of [-1.2, 1.2]) {
-      const post = new THREE.Mesh(
-        new THREE.BoxGeometry(0.3, TREB.pivotHeight, 0.3),
-        wood,
-      );
-      post.position.set(0, TREB.pivotHeight / 2, z).add(this.origin);
-      post.castShadow = post.receiveShadow = true;
-      this.root.add(post);
-    }
-    const axle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 2.6), iron);
-    axle.position.copy(this.pivot);
-    this.root.add(axle);
-
-    // arm: box along local X, centred on the body origin
-    this.armMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(TREB.armLong + TREB.armShort, TREB.armThickness, TREB.armThickness),
-      wood,
-    );
-    this.armMesh.castShadow = true;
-    this.root.add(this.armMesh);
-
-    // counterweight: box hanging below its origin (hook)
-    this.cwMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(TREB.cwWidth, TREB.cwHeight, TREB.cwDepth),
-      iron,
-    );
-    this.cwMesh.castShadow = this.cwMesh.receiveShadow = true;
-    this.root.add(this.cwMesh);
-
-    // projectile: stone sphere
-    this.projMesh = new THREE.Mesh(
-      projectileGeometry(this.projectile),
-      new THREE.MeshStandardMaterial({
-        color: this.projectile.color,
-        roughness: 1,
-      }),
-    );
-    this.projMesh.castShadow = true;
-    this.root.add(this.projMesh);
-
-    // sling: line from arm tip to projectile
-    const slingGeo = new THREE.BufferGeometry();
-    slingGeo.setAttribute(
-      'position',
-      new THREE.BufferAttribute(new Float32Array(6), 3),
-    );
-    this.slingLine = new THREE.Line(
-      slingGeo,
-      new THREE.LineBasicMaterial({ color: 0x5a4632 }),
-    );
-    this.root.add(this.slingLine);
-
-    scene.add(this.root);
+  /** Current pose of each moving part, straight from its body. */
+  get poses(): Record<'arm' | 'counterweight' | 'projectile', BodyPose> {
+    const pose = (body: RigidBody): BodyPose => ({
+      position: body.translation(),
+      rotation: body.rotation(),
+    });
+    return {
+      arm: pose(this.armBody),
+      counterweight: pose(this.cwBody),
+      projectile: pose(this.projBody),
+    };
   }
 
-  /** Copy physics transforms onto the grey-box meshes (call per render). */
-  syncRender(): void {
-    if (
-      this.armMesh === undefined ||
-      this.cwMesh === undefined ||
-      this.projMesh === undefined ||
-      this.slingLine === undefined
-    )
-      return;
-    const at = this.armBody.translation();
-    const ar = this.armBody.rotation();
-    this.armMesh.position.set(at.x, at.y, at.z);
-    this.armMesh.quaternion.set(ar.x, ar.y, ar.z, ar.w);
+  /** World position of the sling's attachment at the long end of the arm. */
+  getArmTip(): THREE.Vector3 {
+    return this.pivot
+      .clone()
+      .add(this.armDir(this.armAngleRad()).multiplyScalar(TREB.armLong));
+  }
 
-    const ct = this.cwBody.translation();
-    const cr = this.cwBody.rotation();
-    this.cwMesh.position.set(ct.x, ct.y, ct.z);
-    this.cwMesh.quaternion.set(cr.x, cr.y, cr.z, cr.w);
+  get projectileRadius(): number {
+    return this.projectile.radius;
+  }
 
-    const pt = this.projBody.translation();
-    this.projMesh.position.set(pt.x, pt.y, pt.z);
-    const pr = this.projBody.rotation();
-    this.projMesh.quaternion.set(pr.x, pr.y, pr.z, pr.w);
-
-    // sling: arm long-end (pivot + armLong·u) → projectile
-    const phi = this.armAngleRad();
-    const u = this.armDir(phi);
-    const armTip = this.pivot.clone().add(u.multiplyScalar(TREB.armLong));
-    const pos = this.slingLine.geometry.getAttribute(
-      'position',
-    ) as THREE.BufferAttribute;
-    pos.setXYZ(0, armTip.x, armTip.y, armTip.z);
-    pos.setXYZ(1, pt.x, pt.y, pt.z);
-    pos.needsUpdate = true;
+  get position(): THREE.Vector3 {
+    return this.origin.clone();
   }
 
   dispose(): void {
     // Remove bodies via the world; joints go with their bodies.
-    for (const b of [this.projBody, this.cwBody, this.armBody, this.frameBody]) {
+    for (const b of [
+      this.projBody,
+      this.cwBody,
+      this.armBody,
+      this.frameBody,
+    ]) {
       this.physics.removeRigidBody(b);
     }
-    this.root.removeFromParent();
   }
-}
-
-function projectileGeometry(shape: ProjectileShape): THREE.BufferGeometry {
-  return shape.shape === 'barrel'
-    ? new THREE.CylinderGeometry(
-        shape.radius,
-        shape.radius,
-        shape.radius * BARREL_HALF_HEIGHT * 2,
-        16,
-      )
-    : new THREE.SphereGeometry(shape.radius, 20, 16);
 }
 
 // ---- quaternion helpers (Z-axis rotations + slerp) ----
 
-function zQuat(angleRad: number): { x: number; y: number; z: number; w: number } {
+function zQuat(angleRad: number): {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+} {
   const h = angleRad / 2;
   return { x: 0, y: 0, z: Math.sin(h), w: Math.cos(h) };
 }

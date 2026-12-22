@@ -62,6 +62,10 @@ export class ControlsUI {
     output: HTMLOutputElement;
   }[];
   private readonly fireButton: HTMLButtonElement;
+  private readonly suggestion = el('span', {
+    className: 'suggestion',
+    attrs: { role: 'status' },
+  });
 
   constructor(parent: HTMLElement, options: ControlsUIOptions) {
     this.sliders = SLIDERS.map((spec) => {
@@ -82,6 +86,7 @@ export class ControlsUI {
       const group = el('div', { className: 'aim-slider' }, [
         el('div', { className: 'aim-label' }, [
           el('span', { text: spec.label }),
+          spec.key === 'pullbackDeg' ? this.suggestion : null,
           output,
         ]),
         input,
@@ -111,6 +116,11 @@ export class ControlsUI {
       input.value = String(config[spec.key]);
       output.textContent = format(config[spec.key], spec);
     }
+  }
+
+  /** Suggested power from the assist setting, or null for none. */
+  setSuggestion(power: number | null): void {
+    this.suggestion.textContent = power === null ? '' : `try ${power}°`;
   }
 
   setAimEnabled(enabled: boolean): void {

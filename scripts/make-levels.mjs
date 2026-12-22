@@ -21,17 +21,24 @@ function castle() {
   const add = (
     material,
     position,
-    { scale = { x: 1, y: 1, z: 1 }, id, isTarget = false } = {},
+    {
+      scale = { x: 1, y: 1, z: 1 },
+      id,
+      isTarget = false,
+      rotation = ZERO,
+      model = `${material}_block`,
+      collider = 'box',
+    } = {},
   ) => {
     components.push({
       id: id ?? `${material}_${components.length}`,
-      model: `${material}_block`,
+      model,
       position,
-      rotation: ZERO,
+      rotation,
       scale,
       material,
       health: HEALTH[material],
-      physics: { bodyType: 'dynamic', collider: 'box' },
+      physics: { bodyType: 'dynamic', collider },
       ...(isTarget ? { isTarget } : {}),
     });
   };
@@ -55,11 +62,39 @@ function castle() {
       add(
         'wood',
         { x: cx, y: courses + 0.2, z: cz + gz - half },
-        { scale: { x: size, y: 0.4, z: 1 } },
+        { scale: { x: size, y: 0.4, z: 1 }, model: 'beam' },
       );
     }
   };
-  return { components, add, tower };
+  /** Battlement stones along the edge of a flat tower top. */
+  const battlements = (cx, cz, size, top) => {
+    const half = (size - 1) / 2;
+    for (const dx of [-half, half]) {
+      for (const dz of [-half, half]) {
+        add(
+          'stone',
+          { x: cx + dx, y: top + 0.35, z: cz + dz },
+          { scale: { x: 0.8, y: 0.7, z: 0.8 }, model: 'merlon' },
+        );
+      }
+    }
+  };
+  /** Solid 2×2 turret under a pointed, tiled roof. */
+  const turret = (cx, cz, courses) => {
+    for (let y = 0; y < courses; y += 1) {
+      for (const dx of [-0.5, 0.5]) {
+        for (const dz of [-0.5, 0.5]) {
+          add('stone', { x: cx + dx, y: y + 0.5, z: cz + dz });
+        }
+      }
+    }
+    add(
+      'wood',
+      { x: cx, y: courses + 1.1, z: cz },
+      { scale: { x: 2.7, y: 2.2, z: 2.7 }, model: 'roof', collider: 'pyramid' },
+    );
+  };
+  return { components, add, tower, battlements, turret };
 }
 
 function write(level) {
@@ -96,6 +131,12 @@ const COMMON = {
 {
   const c = castle();
   c.tower(69, 0, 3, 7, [2]);
+  c.battlements(69, 0, 3, 7.4);
+  c.add(
+    'wood',
+    { x: 69, y: 8.65, z: 0 },
+    { scale: { x: 1.4, y: 2.5, z: 1.4 }, model: 'flag' },
+  );
   write({
     id: 'level_001',
     name: 'First Strike',
@@ -116,8 +157,29 @@ const COMMON = {
   for (let y = 0; y < 3; y += 1) {
     for (let z = -3; z <= 3; z += 1) c.add('stone', { x: 70, y: y + 0.5, z });
   }
+  for (const z of [-3, -1, 1, 3]) {
+    c.add(
+      'stone',
+      { x: 70, y: 3.35, z },
+      { scale: { x: 0.8, y: 0.7, z: 0.8 }, model: 'merlon' },
+    );
+  }
+  c.turret(70, -4.6, 5);
+  c.turret(70, 4.6, 5);
   c.tower(77, 0, 4, 7, [3]);
-  c.add('wood', { x: 77, y: 7.9, z: 0 }, { id: 'banner', isTarget: true });
+  c.battlements(77, 0, 4, 7.4);
+  c.add(
+    'wood',
+    { x: 77, y: 8.6, z: 0 },
+    {
+      id: 'banner',
+      isTarget: true,
+      model: 'banner',
+      // Turned to show its face to the camera.
+      rotation: { x: 0, y: Math.PI / 2, z: 0 },
+      scale: { x: 1.6, y: 2.4, z: 1.6 },
+    },
+  );
   write({
     id: 'level_002',
     name: 'Over the Wall',
@@ -129,7 +191,7 @@ const COMMON = {
     castle: { components: c.components, connections: [] },
     winConditions: [
       { type: 'destroyTarget', threshold: 100 },
-      { type: 'destroyPercentage', threshold: 25 },
+      { type: 'destroyPercentage', threshold: 20 },
     ],
     parScore: 5500,
   });

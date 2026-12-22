@@ -156,7 +156,6 @@ Chrome on the desktop GPU, vsync off):
 | `blastSpeed` / `blastRadius` | `src/game/DestructionSystem.ts` | 6 m/s / 3.5 m |
 | `RELEASE_TIMEOUT` | `src/game/Trebuchet.ts` | 15 s (backstop if the shot never rests) |
 | `projAngularDamping` | `src/game/Trebuchet.ts` | 1.0 |
-| `STATE_TINT_FACTOR` (healthy/damaged/critical/destroyed) | `src/game/DamageSystem.ts` | 1.0 / 0.72 / 0.5 / 0.35 |
 
 **Reset note:** a steep early release leaves the arm + pendulum counterweight
 oscillating past any velocity epsilon, so re-hold uses a 2 s settle timeout after
@@ -192,8 +191,34 @@ firing. Ammo unlocks on *reaching* a level number, i.e. completing the one befor
 With 10 levels, chain shot (15), explosive barrel (20) and spiked ball (12) cannot
 be reached yet; stage 6 should revisit those numbers.
 
-**Level checks** (headless, aimed stone): level 1 won in 3 of 5 shots, 66% ruined,
-at the default power; level 2 won in 2 of 6, 44% ruined, and needs power near 60°.
+**Level checks** (headless, aimed stone, stage 5 layouts): level 1 won in 3 of 5
+shots, 72% ruined, at the default power; level 2 won in 2 of 6 at any power from
+61° to 75°. Its castle goal is 20%: turrets and battlements added mass the shots
+do not touch.
 
 **Open for stage 6:** a heavier counterweight lowers range, so unlocking the
 counterweight slider at level 5 is not much of a reward as it stands.
+
+## Visuals and performance (stage 5)
+
+The same run as the stage 3 baseline, on the finished art (production build,
+1280×720, desktop GPU, vsync off):
+
+| Measure | Stage 4 grey-box | Stage 5 | Phone |
+|---|---:|---:|---|
+| Minimum FPS | 1313 | 1855 | not measured |
+| Worst single frame | 12.7 ms | 13.2 ms | not measured |
+| Peak draw calls | 334 | 76 | not measured |
+
+- **Draw calls:** castle pieces are instanced per model and damage state.
+- **Warm-up:** drawing one frame with the hidden effects shown at level load removed
+  a 41 ms stall when the first shot left the sling. Compiling shaders was not enough.
+- **Size:** models 1.0 MB, textures 0.4 MB, whole first load 3.3 MB. Ready to play in
+  0.8 s at 50 Mbit/s (0.5 s locally); target 3 s.
+- **Particles:** at most 1000 alive (350 on touch devices, 40% of that with reduced
+  motion); the oldest are reused first.
+- **Touch devices** skip normal maps and use a 1024² shadow map.
+
+**Assist** (spec §10.4) suggests the power whose predicted arc strikes the front wall
+half-way up, under a standing target. Aiming at the target itself knocks it off but
+leaves the tower. Headless, it wins level 1 in 3 shots and level 2 in 2.

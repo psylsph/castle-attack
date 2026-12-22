@@ -35,12 +35,18 @@ import {
   totalStars,
   unlockedFeatures,
 } from './game/Progression';
+import { suggestPower } from './game/assist';
 import { ruinedFraction, SCORE_WEIGHTS } from './game/WinLossEvaluator';
 import { ControlsUI } from './input/ControlsUI';
 import { InputManager, type InputKeyCode } from './input/InputManager';
-import { backdropFor } from './render/backdrops';
+import { AudioManager } from './audio/AudioManager';
+import type { AssetLibrary } from './render/AssetLibrary';
 import { CameraRig, type CameraPose } from './render/CameraRig';
+import { isCoarsePointer, prefersReducedMotion } from './render/device';
+import { Effects } from './render/effects/Effects';
+import { presetFor } from './render/environments/presets';
 import { Scene } from './render/Scene';
+import { SessionView } from './render/SessionView';
 import { el } from './ui/dom';
 import { HUD, type AmmoOption } from './ui/HUD';
 import { levelSelectScreen } from './ui/LevelSelect';
@@ -60,6 +66,12 @@ const PULLBACK_NUDGE = 3;
 const ANGLE_NUDGE = 1;
 const HUD_INTERVAL_MS = 150;
 const PERF_SAMPLE_MS = 100;
+/** Particles alive at once (T5.9). */
+const PARTICLES_DESKTOP = 1000;
+const PARTICLES_TOUCH = 350;
+const FADE_MS = 400;
+/** Wait for a slider to rest before working out a suggestion (~30 ms). */
+const ASSIST_DELAY_MS = 120;
 /** Dev-only stage 3 performance scene: `?level=tower`. Never saved. */
 const SANDBOX_ID = 'tower';
 
@@ -73,7 +85,15 @@ export class App {
   readonly perf = new PerfLog();
   readonly cameraRig: CameraRig;
   readonly scene: Scene;
+  readonly effects: Effects;
+  readonly audio: AudioManager;
   session: LevelSession | null = null;
+  private view: SessionView | null = null;
+
+  private readonly assets: AssetLibrary;
+  private readonly calm = prefersReducedMotion();
+  private readonly fade = el('div', { className: 'fade' });
+  private assistTimer = 0;
 
   private readonly loader = LevelLoader.bundled();
   private readonly materials = loadMaterials();
@@ -96,8 +116,13 @@ export class App {
   private lastSampleMs = 0;
   private worstFrameMs = 0;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, assets: AssetLibrary) {
+    this.assets = assets;
     this.scene = new Scene({ canvas });
+    this.effects = new Effects(this.scene.scene, {
+      budget: isCoarsePointer() ? PARTICLES_TOUCH : PARTICLES_DESKTOP,
+      calm: this.calm,
+    });
     this.cameraRig = new CameraRig({
       aspect: window.innerWidth / window.innerHeight,
       bounds: { minX: -40, maxX: 140, minY: 0.5, maxY: 60 },
@@ -116,17 +141,24 @@ export class App {
       this.updateSave(claimed);
     }
 
+    this.audio = new AudioManager(this.save.settings);
     this.hud = new HUD({ pause: () => this.pause() });
     this.controls = new ControlsUI(this.hud.controls, {
       onAimChange: (change) => {
         this.session?.trebuchet.setConfig(change);
         this.refreshPreview();
+        if (!('pullbackDeg' in change)) this.refreshAssist();
       },
       onFire: () => this.fire(),
     });
     document.body.append(
-      el('div', { attrs: { id: 'ui' } }, [this.hud.root, this.overlay]),
+      el('div', { attrs: { id: 'ui' } }, [
+        this.fade,
+        this.hud.root,
+        this.overlay,
+      ]),
     );
+    this.listenForAudio();
     const query = new URLSearchParams(window.location.search);
     if (import.meta.env.DEV || query.has('debug')) {
       this.devOverlay = el('div', { className: 'dev-overlay' });
@@ -150,6 +182,23 @@ export class App {
     if (level === SANDBOX_ID) await this.openLevel(SANDBOX_ID);
     else await this.showMenu();
     this.loop.start();
+  }
+
+  /** Browsers only allow sound after the player has done something. */
+  private listenForAudio(): void {
+    for (const type of ['pointerdown', 'pointerup', 'keydown'] as const) {
+      window.addEventListener(type, () => this.audio.unlock(), {
+        capture: true,
+      });
+    }
+    window.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('button')) {
+        this.audio.play('click');
+      }
+    });
+    document.addEventListener('visibilitychange', () =>
+      this.audio.setHidden(document.hidden),
+    );
   }
 
   // ------------------------------------------------------------- screens
@@ -288,20 +337,36 @@ export class App {
     this.loadToken += 1;
     const token = this.loadToken;
     const level = this.readLevel(id);
-    const backdrop = backdropFor(level.environment.background);
     const session = await LevelSession.create(level, {
       materials: this.materials,
       ammo: this.ammo,
-      parent: this.scene.scene,
-      groundColor: backdrop.ground,
     });
     if (token !== this.loadToken) {
       session.dispose();
       return false;
     }
+    this.view?.dispose();
     this.session?.dispose();
     this.session = session;
-    this.scene.setSky(backdrop.sky);
+    this.view = new SessionView(
+      this.scene.scene,
+      this.assets,
+      session,
+      this.ammo,
+    );
+    this.scene.setEnvironment(
+      presetFor(level.environment.background),
+      this.assets,
+    );
+    this.effects.attach(session);
+    this.scene.warmUp(this.assets, this.cameraRig.camera);
+    this.audio.attach(session);
+    if (!this.calm) {
+      this.fade.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: FADE_MS,
+        easing: 'ease-out',
+      });
+    }
     this.frameLevel();
     this.cameraRig.resetToDefault();
     return true;
@@ -312,12 +377,11 @@ export class App {
     this.controls.setAimEnabled(aiming);
     if (aiming) {
       this.refreshPreview();
+      this.refreshAssist();
       this.cameraRig.clearTracking();
       this.cameraRig.easeToDefault(RETURN_BLEND);
     }
-    this.session?.preview?.setVisible(
-      aiming && this.save.settings.trajectoryGuide,
-    );
+    this.view?.preview.setVisible(aiming && this.save.settings.trajectoryGuide);
     this.refreshAmmo();
   }
 
@@ -479,12 +543,25 @@ export class App {
     });
     this.controls.syncFromConfig(trebuchet.getConfig());
     this.refreshPreview();
+    if (key !== 'pullbackDeg') this.refreshAssist();
   }
 
   private refreshPreview(): void {
     const { session } = this;
     if (session === null) return;
-    session.preview?.update(session.trebuchet.getPredictedRelease());
+    this.view?.preview.update(session.trebuchet.getPredictedRelease());
+  }
+
+  /** Assist setting (spec §10.4): suggest a power for the current aim. */
+  private refreshAssist(): void {
+    window.clearTimeout(this.assistTimer);
+    this.controls.setSuggestion(null);
+    if (!this.save.settings.assist) return;
+    this.assistTimer = window.setTimeout(() => {
+      const { session } = this;
+      if (!this.playing || session?.state.phase !== 'aiming') return;
+      this.controls.setSuggestion(suggestPower(session));
+    }, ASSIST_DELAY_MS);
   }
 
   // -------------------------------------------------------------- saving
@@ -496,11 +573,13 @@ export class App {
 
   private applySettings(settings: Settings): void {
     this.updateSave({ ...this.save, settings });
-    this.session?.preview?.setVisible(
+    this.audio.setSettings(settings);
+    this.view?.preview.setVisible(
       this.playing &&
         settings.trajectoryGuide &&
-        this.session.state.phase === 'aiming',
+        this.session?.state.phase === 'aiming',
     );
+    this.refreshAssist();
   }
 
   // ----------------------------------------------------------- rendering
@@ -573,9 +652,14 @@ export class App {
     this.worstFrameMs = Math.max(this.worstFrameMs, frameMs);
 
     this.trackShot();
-    this.session?.render(Math.min(frameMs / 1000, 0.1));
+    this.view?.update();
     this.cameraRig.update();
-    this.scene.render(this.cameraRig.camera);
+    const { camera } = this.cameraRig;
+    const dt = Math.min(frameMs / 1000, 0.1);
+    const playDt = this.session?.state.paused === true ? 0 : dt;
+    this.effects.update(playDt, this.scene.pointScale(camera));
+    this.audio.update(camera);
+    this.scene.render(camera, this.calm ? 0 : dt);
 
     if (this.playing && nowMs - this.lastHudMs >= HUD_INTERVAL_MS) {
       this.lastHudMs = nowMs;

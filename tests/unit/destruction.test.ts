@@ -10,7 +10,6 @@
  * unsubscribes.
  */
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { EventBus } from '../../src/core/EventBus';
 import { loadMaterials } from '../../src/data/materials';
@@ -54,7 +53,6 @@ interface Harness {
   castle: Castle;
   eventBus: EventBus;
   destruction: DestructionSystem;
-  debrisRoot: THREE.Group;
 }
 
 async function harness(config?: DestructionConfig): Promise<Harness> {
@@ -70,7 +68,7 @@ async function harness(config?: DestructionConfig): Promise<Harness> {
     ground,
   );
   const materials = loadMaterials();
-  const castle = new CastleBuilder(physics, null, materials).build({
+  const castle = new CastleBuilder(physics, materials).build({
     components: [
       comp('a', { position: { x: 0, y: 0.5, z: 0 }, isTarget: true }),
       comp('b', { position: { x: 2, y: 0.5, z: 0 } }),
@@ -78,12 +76,11 @@ async function harness(config?: DestructionConfig): Promise<Harness> {
     connections: [],
   });
   const eventBus = new EventBus();
-  const debrisRoot = new THREE.Group();
   const destruction = new DestructionSystem(
-    { physics, castle, eventBus, debrisRoot },
+    { physics, castle, eventBus },
     config,
   );
-  return { physics, castle, eventBus, destruction, debrisRoot };
+  return { physics, castle, eventBus, destruction };
 }
 
 /** Replicate what DamageSystem does at zero health: zero + emit destroyed. */
@@ -115,8 +112,7 @@ describe('DestructionSystem (T3.11–T3.12, headless)', () => {
     expect(h.castle.targetState().get('a')).toBe('destroyed');
     // Detached mass is excluded from the live total.
     expect(h.castle.totalMass).toBeCloseTo(massBefore - massA, 0);
-    // syncRender + dispose are safe with a detached component present.
-    expect(() => h.castle.syncRender()).not.toThrow();
+    // dispose is safe with a detached component present.
     expect(() => h.castle.dispose()).not.toThrow();
   });
 
@@ -151,8 +147,10 @@ describe('DestructionSystem (T3.11–T3.12, headless)', () => {
     expect(n).toBeLessThanOrEqual(4);
     // ground + b remain; a's body was removed; + n debris bodies.
     expect(h.physics.bodyCount).toBe(2 + n);
-    // Every chunk has a mesh parented under the debris root.
-    expect(h.debrisRoot.children.length).toBe(n);
+    // Chunks carry what the view needs to draw them.
+    for (const chunk of h.destruction.chunks) {
+      expect(chunk).toMatchObject({ material: 'stone', fade: 1 });
+    }
   });
 
   it('recycles the oldest chunks past the hard cap', async () => {
@@ -162,17 +160,18 @@ describe('DestructionSystem (T3.11–T3.12, headless)', () => {
       { entityId: 0 },
     );
     physics.createCollider(
-      RAPIER.ColliderDesc.cuboid(50, 0.5, 50)
-        .setCollisionGroups(INTERACTION_GROUPS.STATIC),
+      RAPIER.ColliderDesc.cuboid(50, 0.5, 50).setCollisionGroups(
+        INTERACTION_GROUPS.STATIC,
+      ),
       ground,
     );
-    const castle = new CastleBuilder(physics, null, loadMaterials()).build({
+    const castle = new CastleBuilder(physics, loadMaterials()).build({
       components: [comp('a'), comp('b'), comp('c'), comp('d')],
       connections: [],
     });
     const eventBus = new EventBus();
     const destruction = new DestructionSystem(
-      { physics, castle, eventBus, debrisRoot: null },
+      { physics, castle, eventBus },
       { maxDebris: 3, debrisMin: 2, debrisMax: 2 },
     );
 
@@ -207,17 +206,16 @@ describe('DestructionSystem (T3.11–T3.12, headless)', () => {
     expect(h.destruction.debrisCount).toBe(0);
   });
 
-  it('fades chunk opacity over the last second of life', async () => {
+  it('fades chunks out over the last second of life', async () => {
     const h = await harness({ lifetime: 2, fadeDuration: 1 });
     destroy(h.castle, h.eventBus, 'a');
-    const mesh = must(h.debrisRoot.children[0], 'debris mesh') as THREE.Mesh;
-    const mat = mesh.material as THREE.MeshStandardMaterial;
-    expect(mat.opacity).toBe(1); // before the fade window
+    const chunk = must(h.destruction.chunks[0], 'chunk');
+    expect(chunk.fade).toBe(1); // before the fade window
 
     h.destruction.update(1.5); // age 1.5, fade started at 1 → 50% faded
-    expect(mat.opacity).toBeCloseTo(0.5, 5);
+    expect(chunk.fade).toBeCloseTo(0.5, 5);
     h.destruction.update(0.4); // age 1.9 → 10% left
-    expect(mat.opacity).toBeCloseTo(0.1, 5);
+    expect(chunk.fade).toBeCloseTo(0.1, 5);
   });
 
   it('dispose despawns chunks and unsubscribes from the bus', async () => {

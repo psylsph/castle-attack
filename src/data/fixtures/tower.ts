@@ -36,7 +36,7 @@ function block(
 ): CastleComponent {
   return {
     id,
-    model: 'block',
+    model: `${material}_block`,
     position,
     rotation: { x: 0, y: 0, z: 0 },
     scale,

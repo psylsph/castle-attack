@@ -9,6 +9,7 @@
  * `on()` returns an unsubscribe function; `clear()` drops everything (level
  * teardown / test isolation).
  */
+import type { AmmoId } from '../data/ammunition';
 import type { GamePhase } from '../game/GameState';
 import type { LevelResult } from '../game/LevelSession';
 import type {
@@ -37,6 +38,10 @@ export interface EventPayloads {
     /** Struck castle component, or null for the ground, terrain or debris. */
     componentId: string | null;
   };
+  /** An explosive projectile went off. */
+  'projectile:exploded': { position: Vector3 };
+  'shot:fired': { ammo: AmmoId };
+  'shot:released': { ammo: AmmoId };
   'game:phase': { from: GamePhase; to: GamePhase };
   'level:finished': LevelResult;
 }

@@ -4,7 +4,7 @@
  * Two layers:
  * 1. `integrateBallistic` — the pure preview integrator, checked against the
  *    known 45° / v0=20 / g=9.81 ballistic case (range ≈ v0²/g).
- * 2. The trebuchet rigid-body core, driven headlessly (scene = null) through
+ * 2. The trebuchet rigid-body core, driven headlessly through
  *    real Rapier steps: release-angle threshold detection from the continuous
  *    arm-angle series, preview-vs-simulation accuracy, the reset cycle, and
  *    pullback → release-speed monotonicity. This is decision D4's "real
@@ -23,7 +23,7 @@ async function makeTrebuchet(
   config: Partial<TrebuchetConfig> = {},
 ): Promise<Trebuchet> {
   const physics = await PhysicsWorld.create({ numSolverIterations: 8 });
-  return new Trebuchet(physics, null, config);
+  return new Trebuchet(physics, config);
 }
 
 interface ReleaseCapture {

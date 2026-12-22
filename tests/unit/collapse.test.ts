@@ -55,11 +55,11 @@ describe('tower collapse (stage 3 gate, headless)', () => {
       );
       const materials = loadMaterials();
       const eventBus = new EventBus();
-      const castle = new CastleBuilder(physics, null, materials).build({
+      const castle = new CastleBuilder(physics, materials).build({
         components: buildTowerFixture(),
         connections: [],
       });
-      const trebuchet = new Trebuchet(physics, null);
+      const trebuchet = new Trebuchet(physics);
       const damage = new DamageSystem({
         physics,
         castle,
@@ -81,7 +81,6 @@ describe('tower collapse (stage 3 gate, headless)', () => {
         physics,
         castle,
         eventBus,
-        debrisRoot: null,
         random: seeded(seed),
       });
 

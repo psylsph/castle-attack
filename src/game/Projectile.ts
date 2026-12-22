@@ -5,7 +5,6 @@
  * definition into its launch shape, its damage profile, its special effect and,
  * for chain shot, the second ball.
  */
-import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { AmmoDef, AmmoEffectDef } from '../data/ammunition';
@@ -25,7 +24,6 @@ export function projectileShape(def: AmmoDef): ProjectileShape {
     mass: bodyMass(def),
     radius: def.radius,
     shape: def.shape,
-    color: def.color,
   };
 }
 
@@ -47,6 +45,8 @@ export interface AmmoEffect {
   /** Called for every contact. Returns true if the projectile is used up. */
   onImpact(ctx: ImpactContext): boolean;
   onTick(ctx: TickContext, dt: number): void;
+  /** Components this effect is burning right now (for the view). */
+  readonly burning: readonly string[];
 }
 
 /** Seconds between burn damage ticks. */
@@ -60,6 +60,10 @@ class BurnEffect implements AmmoEffect {
 
   get pending(): boolean {
     return this.ticksLeft > 0;
+  }
+
+  get burning(): readonly string[] {
+    return this.pending ? (this.targets ?? []) : [];
   }
 
   constructor(def: Extract<AmmoEffectDef, { id: 'burn' }>) {
@@ -90,6 +94,7 @@ class BurnEffect implements AmmoEffect {
 class WeakenEffect implements AmmoEffect {
   private readonly def: Extract<AmmoEffectDef, { id: 'weaken' }>;
   readonly pending = false;
+  readonly burning: readonly string[] = [];
   private used = false;
 
   constructor(def: Extract<AmmoEffectDef, { id: 'weaken' }>) {
@@ -113,6 +118,7 @@ class WeakenEffect implements AmmoEffect {
 class ExplodeEffect implements AmmoEffect {
   private readonly def: Extract<AmmoEffectDef, { id: 'explode' }>;
   readonly pending = false;
+  readonly burning: readonly string[] = [];
   private used = false;
 
   constructor(def: Extract<AmmoEffectDef, { id: 'explode' }>) {
@@ -156,18 +162,9 @@ const CHAIN_LENGTH = 1.2; // m, rope-joint limit
 export class ChainBall {
   readonly body: RigidBody;
   private readonly physics: PhysicsWorld;
-  private readonly partner: RigidBody;
-  private readonly mesh: THREE.Mesh | null = null;
-  private readonly chain: THREE.Line | null = null;
 
-  constructor(
-    physics: PhysicsWorld,
-    partner: RigidBody,
-    def: AmmoDef,
-    parent: THREE.Object3D | null,
-  ) {
+  constructor(physics: PhysicsWorld, partner: RigidBody, def: AmmoDef) {
     this.physics = physics;
-    this.partner = partner;
     const p = partner.translation();
     const v = partner.linvel();
     this.body = physics.createRigidBody(
@@ -194,43 +191,9 @@ export class ChainBall {
       this.body,
       true,
     );
-
-    if (parent !== null) {
-      this.mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(def.radius, 20, 16),
-        new THREE.MeshStandardMaterial({ color: def.color }),
-      );
-      this.mesh.castShadow = true;
-      this.chain = new THREE.Line(
-        new THREE.BufferGeometry().setAttribute(
-          'position',
-          new THREE.BufferAttribute(new Float32Array(6), 3),
-        ),
-        new THREE.LineBasicMaterial({ color: 0x3a3d42 }),
-      );
-      this.chain.frustumCulled = false;
-      parent.add(this.mesh, this.chain);
-    }
-  }
-
-  syncRender(): void {
-    if (this.mesh === null || this.chain === null) return;
-    const a = this.partner.translation();
-    const b = this.body.translation();
-    this.mesh.position.set(b.x, b.y, b.z);
-    const line = this.chain.geometry.getAttribute('position');
-    line.setXYZ(0, a.x, a.y, a.z);
-    line.setXYZ(1, b.x, b.y, b.z);
-    line.needsUpdate = true;
   }
 
   dispose(): void {
     this.physics.removeRigidBody(this.body); // takes the joint with it
-    for (const object of [this.mesh, this.chain]) {
-      if (object === null) continue;
-      object.removeFromParent();
-      object.geometry.dispose();
-      (object.material as THREE.Material).dispose();
-    }
   }
 }

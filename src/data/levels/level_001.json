@@ -1447,7 +1447,7 @@
       },
       {
         "id": "wood_56",
-        "model": "wood_block",
+        "model": "beam",
         "position": {
           "x": 69,
           "y": 7.2,
@@ -1472,7 +1472,7 @@
       },
       {
         "id": "wood_57",
-        "model": "wood_block",
+        "model": "beam",
         "position": {
           "x": 69,
           "y": 7.2,
@@ -1497,7 +1497,7 @@
       },
       {
         "id": "wood_58",
-        "model": "wood_block",
+        "model": "beam",
         "position": {
           "x": 69,
           "y": 7.2,
@@ -1512,6 +1512,131 @@
           "x": 3,
           "y": 0.4,
           "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_59",
+        "model": "merlon",
+        "position": {
+          "x": 68,
+          "y": 7.75,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_60",
+        "model": "merlon",
+        "position": {
+          "x": 68,
+          "y": 7.75,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_61",
+        "model": "merlon",
+        "position": {
+          "x": 70,
+          "y": 7.75,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_62",
+        "model": "merlon",
+        "position": {
+          "x": 70,
+          "y": 7.75,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8,
+          "y": 0.7,
+          "z": 0.8
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_63",
+        "model": "flag",
+        "position": {
+          "x": 69,
+          "y": 8.65,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1.4,
+          "y": 2.5,
+          "z": 1.4
         },
         "material": "wood",
         "health": 100,

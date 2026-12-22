@@ -81,15 +81,23 @@ test('lose by missing every shot, then retry a clean level', async ({
 }) => {
   await seedSave(page, {});
   await page.goto('/');
+  await page.waitForFunction(
+    () => (window as unknown as DebugWindow).siegeDebug !== undefined,
+  );
+  // Two shots prove the same as five and save half a minute.
+  await page.evaluate(() => {
+    const raw = (window as unknown as DebugWindow).siegeDebug?.loader.raw;
+    raw?.set('level_001', { ...(raw.get('level_001') as object), maxAmmo: 2 });
+  });
   await openLevel(page, /First Strike/);
   await page.getByRole('slider', { name: 'Power' }).fill('0'); // falls short
-  await playOut(page, 5);
+  await playOut(page, 2);
   await expect(
     page.getByRole('heading', { name: 'The castle stands' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /Next/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
-  await expect(page.getByText('5 shots left')).toBeVisible();
+  await expect(page.getByText('2 shots left')).toBeVisible();
   await expect(page.getByText(/^0% ruined/)).toBeVisible();
 });
 

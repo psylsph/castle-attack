@@ -1,11 +1,19 @@
-/* Game UI. Every control is at least 44 px tall for touch. */
+/* Game UI: parchment pages over timber boards (spec §6). Every control is at
+   least 44 px tall for touch. */
+@import '@fontsource/almendra/400.css';
+@import '@fontsource/almendra/700.css';
+
 :root {
-  --ink: #f3ead7;
-  --muted: #b9ae98;
-  --panel: rgba(33, 27, 22, 0.88);
-  --edge: rgba(243, 234, 215, 0.18);
-  --amber: #f0a030;
-  --red: #c8402f;
+  --ink: #3a2412;
+  --muted: #735637;
+  --parchment: #f2e4c3;
+  --parchment-dark: #dfc995;
+  --wood: #5a3a20;
+  --wood-dark: #3b2513;
+  --cream: #fbf0d6;
+  --gold: #e0a83a;
+  --red: #a9251d;
+  --display: 'Almendra', Georgia, 'Times New Roman', serif;
 }
 
 #ui {
@@ -32,35 +40,54 @@
 
 #ui button {
   min-height: 44px;
-  padding: 8px 18px;
-  border: 1px solid var(--edge);
+  padding: 6px 18px;
+  border: 2px solid var(--wood-dark);
   border-radius: 8px;
-  background: rgba(243, 234, 215, 0.08);
-  color: inherit;
-  font: inherit;
+  background: linear-gradient(#7d5330, var(--wood));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 170, 0.35),
+    0 2px 0 var(--wood-dark);
+  color: var(--cream);
+  font: 700 19px/1.2 var(--display);
   cursor: pointer;
   touch-action: manipulation;
 }
 #ui button:hover:not(:disabled) {
-  background: rgba(243, 234, 215, 0.18);
+  background: linear-gradient(#93643c, #6b4627);
+}
+#ui button:active:not(:disabled) {
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.4);
+  transform: translateY(2px);
 }
 #ui button:focus-visible,
 #ui input:focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 #ui button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
-#ui button.primary {
-  border-color: transparent;
-  background: var(--amber);
-  color: #2a1c08;
-  font-weight: 700;
+#ui button.primary,
+#ui .fire {
+  border-color: #5d100b;
+  background: linear-gradient(#cb3a2d, var(--red));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 170, 0.45),
+    0 2px 0 #5d100b;
+  color: #fff4e0;
 }
-#ui button.primary:hover:not(:disabled) {
-  background: #ffb64d;
+#ui button.primary:hover:not(:disabled),
+#ui .fire:hover:not(:disabled) {
+  background: linear-gradient(#de4b3c, #bb2d23);
+}
+
+/* Covers a level change, then fades (App.ts). */
+.fade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #2b1d12;
 }
 
 /* Full-screen overlays */
@@ -68,10 +95,10 @@
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 12px;
   overflow: auto;
-  background: rgba(20, 16, 12, 0.45);
+  background: radial-gradient(rgba(43, 29, 18, 0.1), rgba(43, 29, 18, 0.6));
   pointer-events: auto;
 }
 .screen {
@@ -80,10 +107,17 @@
   flex-direction: column;
   gap: 10px;
   width: min(360px, 100%);
-  padding: 22px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--panel);
+  padding: 24px;
+  border: 3px solid var(--wood);
+  border-radius: 10px;
+  outline: 1px solid var(--wood);
+  outline-offset: -10px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--parchment) 55%,
+    var(--parchment-dark)
+  );
+  box-shadow: 0 10px 30px rgba(20, 10, 4, 0.5);
 }
 .screen.wide {
   width: min(720px, 100%);
@@ -91,30 +125,35 @@
 .screen h1,
 .screen h2 {
   margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--display);
+  text-align: center;
   line-height: 1.15;
   text-wrap: balance;
 }
 .screen h1 {
-  font-size: 38px;
+  color: var(--red);
+  font-size: 46px;
 }
 .screen h2 {
-  font-size: 26px;
+  font-size: 32px;
 }
 .screen p {
   margin: 0;
 }
 .tally {
   color: var(--muted);
+  text-align: center;
 }
 .notice {
-  color: var(--amber);
+  color: var(--red);
+  font-weight: 600;
+  text-align: center;
 }
 .error {
   max-height: 40vh;
   margin: 0;
   overflow: auto;
-  color: #ffb3a7;
+  color: var(--red);
   font-size: 13px;
   white-space: pre-wrap;
   user-select: text;
@@ -130,16 +169,24 @@
 .setting input {
   width: 24px;
   height: 24px;
-  accent-color: var(--amber);
+  accent-color: var(--red);
+}
+.setting input[type='range'] {
+  width: 45%;
+  height: 44px;
 }
 
 .stars span {
-  color: rgba(243, 234, 215, 0.25);
+  color: rgba(58, 36, 18, 0.25);
 }
 .stars .on {
-  color: var(--amber);
+  color: var(--gold);
+  text-shadow:
+    0 0 1px #6d4407,
+    0 1px 1px #6d4407;
 }
 .stars-animated {
+  text-align: center;
   font-size: 44px;
   line-height: 1;
 }
@@ -176,14 +223,23 @@
   align-items: flex-start;
   gap: 2px;
   padding: 12px;
+  border-color: var(--wood);
+  background: var(--cream);
+  box-shadow: 0 2px 0 var(--wood);
+  color: var(--ink);
+  font: inherit;
   text-align: left;
 }
+#ui .level-card:hover:not(:disabled) {
+  background: #fff8e6;
+}
 .level-number {
-  font:
-    700 28px/1 Georgia,
-    serif;
+  color: var(--red);
+  font: 700 32px/1 var(--display);
 }
 .level-name {
+  font-family: var(--display);
+  font-size: 19px;
   font-weight: 600;
 }
 .level-meta {
@@ -228,15 +284,17 @@
   flex-wrap: wrap;
   gap: 2px 16px;
   padding: 9px 14px;
+  border: 2px solid var(--wood-dark);
   border-radius: 8px;
-  background: var(--panel);
+  background: linear-gradient(#6e492a, var(--wood));
+  color: var(--cream);
   font-variant-numeric: tabular-nums;
+}
+.hud-status strong {
+  font: 700 20px/1.2 var(--display);
 }
 .hud-status span:empty {
   display: none;
-}
-#ui .pause {
-  background: var(--panel);
 }
 .hud-bottom {
   display: flex;
@@ -252,8 +310,9 @@
   max-width: 100%;
   overflow-x: auto;
   padding: 6px;
+  border: 2px solid var(--wood-dark);
   border-radius: 10px;
-  background: var(--panel);
+  background: linear-gradient(#6e492a, var(--wood));
   pointer-events: auto;
 }
 #ui .ammo {
@@ -262,14 +321,14 @@
   border-left: 6px solid var(--ammo);
 }
 #ui .ammo[aria-pressed='true'] {
-  background: var(--ink);
-  color: #2a1c08;
+  background: var(--parchment);
+  color: var(--ink);
   opacity: 1;
 }
 .ammo-points {
   flex: none;
   padding: 0 8px;
-  color: var(--muted);
+  color: var(--cream);
 }
 
 /* Aim controls */
@@ -280,8 +339,10 @@
   justify-content: center;
   gap: 6px 16px;
   padding: 8px 16px;
+  border: 2px solid var(--wood-dark);
   border-radius: 10px;
-  background: var(--panel);
+  background: linear-gradient(#6e492a, var(--wood));
+  color: var(--cream);
 }
 .aim-slider {
   display: flex;
@@ -293,6 +354,9 @@
   justify-content: space-between;
   font-size: 14px;
 }
+.suggestion {
+  color: #ffd98a;
+}
 .aim-label output {
   font-variant-numeric: tabular-nums;
 }
@@ -300,7 +364,7 @@
   width: 100%;
   height: 44px;
   margin: 0;
-  accent-color: var(--amber);
+  accent-color: var(--gold);
   cursor: pointer;
   touch-action: none;
 }
@@ -311,13 +375,7 @@
 #ui .fire {
   min-width: 112px;
   min-height: 52px;
-  border: none;
-  background: var(--red);
-  color: #fff;
-  font-weight: 700;
-}
-#ui .fire:hover:not(:disabled) {
-  background: #dd4d3a;
+  font-size: 24px;
 }
 
 /* Landscape phones: keep the castle visible above the controls. */
@@ -336,6 +394,15 @@
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     width: min(620px, 100%);
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    width: min(620px, 100%);
+  }
+  .settings > :not(.setting) {
+    grid-column: 1 / -1;
   }
   .result > :not(button) {
     grid-column: 1 / -1;

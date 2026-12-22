@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -6,10 +6,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * GLB/GLTF asset loader with in-flight + completed caching
  * (stage 1, T1.18).
  *
- * `load(id)` resolves to a *shared* `GLTF`; callers that need multiple
- * instances must `gltf.scene.clone()` themselves. From Stage 2 on,
- * `assetCatalog.json` (ROADMAP D10) maps model ids → paths; Stage 1 uses
- * paths relative to `baseUrl` directly.
+ * `load(id)` resolves to a *shared* `GLTF`. `render/AssetLibrary.ts` maps the
+ * model ids of `assetCatalog.json` (ROADMAP D10) onto these files.
  */
 export class ResourceManager {
   private readonly loader = new GLTFLoader();
@@ -44,6 +42,17 @@ export class ResourceManager {
 
     this.inFlight.set(id, promise);
     return promise;
+  }
+
+  /** Load an image as a tiling texture. The caller owns it. */
+  async loadTexture(id: string): Promise<THREE.Texture> {
+    const texture = await new THREE.TextureLoader().loadAsync(
+      this.baseUrl + id,
+    );
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 4;
+    return texture;
   }
 
   /** True when `id` has finished loading (cache hit without a promise). */

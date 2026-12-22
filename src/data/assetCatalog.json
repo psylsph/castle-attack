@@ -1,0 +1,212 @@
+{
+  "ammo_chain_shot": {
+    "file": "models/ammo.glb",
+    "materials": ["iron"],
+    "tris": 200
+  },
+  "ammo_explosive_barrel": {
+    "file": "models/ammo.glb",
+    "materials": ["redpaint", "iron", "ember"],
+    "tris": 388
+  },
+  "ammo_fire_pot": {
+    "file": "models/ammo.glb",
+    "materials": ["iron", "ember"],
+    "tris": 448
+  },
+  "ammo_plague_barrel": {
+    "file": "models/ammo.glb",
+    "materials": ["wood", "iron", "plague"],
+    "tris": 388
+  },
+  "ammo_spiked_ball": {
+    "file": "models/ammo.glb",
+    "materials": ["iron"],
+    "tris": 160
+  },
+  "ammo_stone": {
+    "file": "models/ammo.glb",
+    "materials": ["rock"],
+    "tris": 80
+  },
+  "banner": {
+    "file": "models/castle.glb",
+    "materials": ["timber", "cloth", "gold"],
+    "tris": 156
+  },
+  "beam": {
+    "file": "models/castle.glb",
+    "materials": ["timber"],
+    "tris": 88
+  },
+  "bush": {
+    "file": "models/scenery.glb",
+    "materials": ["foliage"],
+    "tris": 60
+  },
+  "cactus": {
+    "file": "models/scenery.glb",
+    "materials": ["foliage"],
+    "tris": 224
+  },
+  "chunk_stone_0": {
+    "file": "models/castle.glb",
+    "materials": ["stone"],
+    "tris": 20
+  },
+  "chunk_stone_1": {
+    "file": "models/castle.glb",
+    "materials": ["stone"],
+    "tris": 20
+  },
+  "chunk_wood_0": {
+    "file": "models/castle.glb",
+    "materials": ["timber"],
+    "tris": 44
+  },
+  "chunk_wood_1": {
+    "file": "models/castle.glb",
+    "materials": ["timber"],
+    "tris": 44
+  },
+  "cloud": {
+    "file": "models/scenery.glb",
+    "materials": ["snow"],
+    "tris": 400
+  },
+  "cottage": {
+    "file": "models/scenery.glb",
+    "materials": ["plaster", "timber", "rooftile", "rock"],
+    "tris": 488
+  },
+  "fence": {
+    "file": "models/scenery.glb",
+    "materials": ["timber"],
+    "tris": 220
+  },
+  "flag": {
+    "file": "models/castle.glb",
+    "materials": ["stone", "timber", "gold", "cloth"],
+    "tris": 94
+  },
+  "glass_block": {
+    "file": "models/castle.glb",
+    "materials": ["glass"],
+    "tris": 44
+  },
+  "iron_block": {
+    "file": "models/castle.glb",
+    "materials": ["iron"],
+    "tris": 44
+  },
+  "merlon": {
+    "file": "models/castle.glb",
+    "materials": ["stone"],
+    "tris": 88
+  },
+  "mesa": {
+    "file": "models/scenery.glb",
+    "materials": ["rock"],
+    "tris": 72
+  },
+  "mountain_0": {
+    "file": "models/scenery.glb",
+    "materials": ["mountain", "snow"],
+    "tris": 392
+  },
+  "mountain_1": {
+    "file": "models/scenery.glb",
+    "materials": ["mountain", "snow"],
+    "tris": 392
+  },
+  "oak": {
+    "file": "models/scenery.glb",
+    "materials": ["bark", "foliage"],
+    "tris": 388
+  },
+  "pine": {
+    "file": "models/scenery.glb",
+    "materials": ["bark", "foliage"],
+    "tris": 152
+  },
+  "reinforced_stone_block": {
+    "file": "models/castle.glb",
+    "materials": ["reinforced_stone"],
+    "tris": 44
+  },
+  "rock_0": {
+    "file": "models/scenery.glb",
+    "materials": ["rock"],
+    "tris": 80
+  },
+  "rock_1": {
+    "file": "models/scenery.glb",
+    "materials": ["rock"],
+    "tris": 80
+  },
+  "roof": {
+    "file": "models/castle.glb",
+    "materials": ["rooftile", "timber", "gold"],
+    "tris": 76
+  },
+  "sling_pouch": {
+    "file": "models/trebuchet.glb",
+    "materials": ["rope"],
+    "tris": 576
+  },
+  "stone_block": {
+    "file": "models/castle.glb",
+    "materials": ["stone"],
+    "tris": 44
+  },
+  "trebuchet_advanced_arm": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron"],
+    "tris": 604
+  },
+  "trebuchet_advanced_counterweight": {
+    "file": "models/trebuchet.glb",
+    "materials": ["iron", "wood", "rock"],
+    "tris": 456
+  },
+  "trebuchet_advanced_frame": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron", "rope"],
+    "tris": 2876
+  },
+  "trebuchet_basic_arm": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron"],
+    "tris": 472
+  },
+  "trebuchet_basic_counterweight": {
+    "file": "models/trebuchet.glb",
+    "materials": ["iron", "wood", "timber", "rock"],
+    "tris": 456
+  },
+  "trebuchet_basic_frame": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron", "rope"],
+    "tris": 1404
+  },
+  "trebuchet_heavy_arm": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron"],
+    "tris": 604
+  },
+  "trebuchet_heavy_counterweight": {
+    "file": "models/trebuchet.glb",
+    "materials": ["iron", "wood", "rock"],
+    "tris": 456
+  },
+  "trebuchet_heavy_frame": {
+    "file": "models/trebuchet.glb",
+    "materials": ["timber", "iron", "rope"],
+    "tris": 1756
+  },
+  "wood_block": {
+    "file": "models/castle.glb",
+    "materials": ["wood"],
+    "tris": 44
+  }
+}

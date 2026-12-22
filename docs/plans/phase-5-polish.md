@@ -16,29 +16,29 @@ Replace all grey-box with final assets, add the four environments, the effects l
 
 ### 2.1 Asset integration
 
-- [ ] **T5.1** Wire `assetCatalog.json` (model id → GLB path) into `ResourceManager`; `CastleBuilder` and `Trebuchet` swap grey-box for GLB clones. Clone strategy: clone scene graphs per component, sharing materials/geometries (plain `Object3D` clones are fine at this scale; verify draw calls in the dev overlay).
-- [ ] **T5.2** Texture audit: atlas where beneficial (spec §19.1), max 1024² for castle pieces, 512² for props; KTX2/basis optional later — not MVP.
-- [ ] **T5.3** GLB compression: run `gltf-transform optimize` (draco or meshopt) on exported models; measure before/after size; target < 5 MB total for MVP asset set.
+- [x] **T5.1** Wire `assetCatalog.json` (model id → GLB path) into `ResourceManager`; `CastleBuilder` and `Trebuchet` swap grey-box for GLB clones. Clone strategy: clone scene graphs per component, sharing materials/geometries (plain `Object3D` clones are fine at this scale; verify draw calls in the dev overlay).
+- [x] **T5.2** Texture audit: atlas where beneficial (spec §19.1), max 1024² for castle pieces, 512² for props; KTX2/basis optional later — not MVP.
+- [x] **T5.3** GLB compression: run `gltf-transform optimize` (draco or meshopt) on exported models; measure before/after size; target < 5 MB total for MVP asset set. *Result: no compression needed: models total 1.0 MB uncompressed.*
 
 ### 2.2 Environments — `src/render/environments/`
 
-- [ ] **T5.4** Four presets per spec §12, each a config object (sky colour/gradient, fog, hemisphere + sun colour/intensity/angle, terrain material, background props):
+- [x] **T5.4** Four presets per spec §12, each a config object (sky colour/gradient, fog, hemisphere + sun colour/intensity/angle, terrain material, background props):
   | Preset | Key traits |
   |---|---|
   | countryside_day | green hills, trees, blue sky, warm sun |
   | desert | sandstone tones, warm light, dry props |
   | snow | cool light, white terrain, pines |
   | sunset | orange sky, long shadows, silhouette mood |
-- [ ] **T5.5** Environment applied per level via `environment.background`; transitions on level load (fade).
-- [ ] **T5.6** Scenery instancing: repeated props (trees, rocks, fences) via `InstancedMesh`; LOD for distant mountains (spec §19.1).
+- [x] **T5.5** Environment applied per level via `environment.background`; transitions on level load (fade).
+- [x] **T5.6** Scenery instancing: repeated props (trees, rocks, fences) via `InstancedMesh`; LOD for distant mountains (spec §19.1). *Result: mountains are ~400 triangles each, so no LOD.*
 
 ### 2.3 Damage-state visuals
 
-- [ ] **T5.7** Crack/damage overlays per spec §8.4: at `damaged` swap to crack texture variant; at `critical` add second variant + slight geometry jitter; destroyed → debris (already Stage 3). Implement as material-swap table per material type, not per-instance shaders (perf).
+- [x] **T5.7** Crack/damage overlays per spec §8.4: at `damaged` swap to crack texture variant; at `critical` add second variant + slight geometry jitter; destroyed → debris (already Stage 3). Implement as material-swap table per material type, not per-instance shaders (perf).
 
 ### 2.4 Effects library — `src/render/effects/`
 
-- [ ] **T5.8** Per spec §18.1, Three.js points / instanced meshes / lightweight shaders:
+- [x] **T5.8** Per spec §18.1, Three.js points / instanced meshes / lightweight shaders:
   | Effect | Technique | Budget |
   |---|---|---|
   | Projectile trail | ribbon/points trail | 1 per projectile |
@@ -49,25 +49,25 @@ Replace all grey-box with final assets, add the four environments, the effects l
   | Explosion (flash + shockwave ring + particles) | pooled | 1 per blast |
   | Impact flash/sparks | points burst | short-lived |
   | Victory confetti/banner effect | particles | result screen |
-- [ ] **T5.9** Global particle budget guard: max active particles configurable; degrade gracefully (skip oldest) on mobile (spec §19).
+- [x] **T5.9** Global particle budget guard: max active particles configurable; degrade gracefully (skip oldest) on mobile (spec §19).
 
 ### 2.5 Audio — `src/audio/AudioManager.ts` + `public/assets/audio/`
 
-- [ ] **T5.10** Sound list per spec §18.2: trebuchet load, wood creak, release, projectile flight (whoosh loop), stone impact, wood break, stone collapse (rumble), explosion, fire, victory, defeat, UI clicks. Sources: freesound/CC0 or generated placeholders — licence log in `docs/asset-spec.md`.
-- [ ] **T5.11** Spatialisation: `PositionalAudio` for impacts/explosions at world position; UI sounds 2D. Volume mixer + mute persisted via SaveStore (T4.20 settings).
-- [ ] **T5.12** Audio unlock on first user gesture (mobile Safari requirement); preload policy: UI + trebuchet sounds immediate, rest lazy.
+- [x] **T5.10** Sound list per spec §18.2: trebuchet load, wood creak, release, projectile flight (whoosh loop), stone impact, wood break, stone collapse (rumble), explosion, fire, victory, defeat, UI clicks. Sources: freesound/CC0 or generated placeholders — licence log in `docs/asset-spec.md`. *Result: synthesised at runtime, so no audio files or licences.*
+- [x] **T5.11** Spatialisation: `PositionalAudio` for impacts/explosions at world position; UI sounds 2D. Volume mixer + mute persisted via SaveStore (T4.20 settings).
+- [x] **T5.12** Audio unlock on first user gesture (mobile Safari requirement); preload policy: UI + trebuchet sounds immediate, rest lazy. *Result: untested on a real iPhone.*
 
 ### 2.6 UI polish
 
-- [ ] **T5.13** Visual design pass per spec §6.1/§6.2 palette: menus, HUD, result screen; readable fonts, warm medieval styling without dark/grim imagery.
-- [ ] **T5.14** Responsive layouts: landscape-first, portrait fallback; safe-area insets for notched phones; test 360×640 → 1920×1080.
-- [ ] **T5.15** Loading screen with asset progress bar (ResourceManager progress); target initial load < 3 s desktop (spec §19) — measure with Lighthouse/network panel.
-- [ ] **T5.16** Settings screen: audio, camera tracking, trajectory guide, physics assist toggle (spec §10.4 — assist mode UI: suggested angle/power hints; implementation stub acceptable if Stage 6 balance needs it).
-- [ ] **T5.17** Accessibility basics: keyboard operable menus, focus states, reduced-motion respects (skip camera shake/particles heavy modes).
+- [x] **T5.13** Visual design pass per spec §6.1/§6.2 palette: menus, HUD, result screen; readable fonts, warm medieval styling without dark/grim imagery.
+- [x] **T5.14** Responsive layouts: landscape-first, portrait fallback; safe-area insets for notched phones; test 360×640 → 1920×1080.
+- [x] **T5.15** Loading screen with asset progress bar (ResourceManager progress); target initial load < 3 s desktop (spec §19) — measure with Lighthouse/network panel.
+- [x] **T5.16** Settings screen: audio, camera tracking, trajectory guide, physics assist toggle (spec §10.4 — assist mode UI: suggested angle/power hints; implementation stub acceptable if Stage 6 balance needs it).
+- [x] **T5.17** Accessibility basics: keyboard operable menus, focus states, reduced-motion respects (skip camera shake/particles heavy modes).
 
 ### 2.7 Performance regression check
 
-- [ ] **T5.18** Re-run Stage 3 baseline (150-block tower collapse) with final assets: desktop ≥ 60 FPS, phone ≥ 30 FPS; draw calls, texture memory, GLB size recorded in `docs/balance.md`. Optimise before proceeding if regressed.
+- [ ] **T5.18** Re-run Stage 3 baseline (150-block tower collapse) with final assets: desktop ≥ 60 FPS, phone ≥ 30 FPS; draw calls, texture memory, GLB size recorded in `docs/balance.md`. Optimise before proceeding if regressed. *Result: desktop passes (see balance.md); phone FPS still to be measured.*
 
 ---
 
@@ -79,14 +79,14 @@ Replace all grey-box with final assets, add the four environments, the effects l
 
 ## 4. Verification (the gate)
 
-- [ ] Screenshot of a loaded level matches spec §6 direction (warm, colourful, readable silhouettes) — compare against `docs/art/over-view.png` reference.
-- [ ] All four environments load per level config without visual bugs.
-- [ ] Damage states visible at a glance during a collapse.
-- [ ] Effects fire for: trail, impact, destruction dust, explosion, victory; particle cap enforced on mobile.
+- [x] Screenshot of a loaded level matches spec §6 direction (warm, colourful, readable silhouettes) — compare against `docs/art/over-view.png` reference.
+- [x] All four environments load per level config without visual bugs.
+- [x] Damage states visible at a glance during a collapse.
+- [x] Effects fire for: trail, impact, destruction dust, explosion, victory; particle cap enforced on mobile.
 - [ ] Audio plays for all §18.2 events; spatial impacts audible; mute works; no autoplay violation on iOS.
 - [ ] UI complete on phone: menu → select → play → result → settings, all touch-reachable.
 - [ ] Load < 3 s desktop; perf baseline not regressed (T5.18).
-- [ ] Commit `stage-5/polish`.
+- [x] Commit `stage-5/polish`.
 
 ---
 

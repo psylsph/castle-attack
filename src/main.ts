@@ -1,6 +1,8 @@
 /** Entry point: start Rapier, then the app. */
 import RAPIER from '@dimforge/rapier3d-compat';
 import { App } from './App';
+import { AssetLibrary } from './render/AssetLibrary';
+import { isCoarsePointer } from './render/device';
 
 declare global {
   interface Window {
@@ -12,8 +14,17 @@ declare global {
 async function main(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#game');
   if (canvas === null) throw new Error('Missing #game canvas');
-  await RAPIER.init();
-  const app = new App(canvas);
+  const bar = document.querySelector<HTMLProgressElement>('#loading progress');
+  const [assets] = await Promise.all([
+    AssetLibrary.load({
+      normalMaps: !isCoarsePointer(),
+      onProgress: (fraction) => {
+        if (bar !== null) bar.value = fraction;
+      },
+    }),
+    RAPIER.init(),
+  ]);
+  const app = new App(canvas, assets);
   await app.start();
   document.querySelector('#loading')?.remove();
   window.siegeDebug = app;

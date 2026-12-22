@@ -9,8 +9,7 @@
  *    is captured a step early and consumed by `postStep()`.
  *  - `postStep()` drains the step's collision events, keeps only
  *    PROJECTILE ↔ castle-component pairs (T3.7: collision-group membership +
- *    body-handle registry), applies damage, tints the mesh by health state
- *    (T3.9), and emits `component:damaged` / `component:destroyed` (T3.10).
+ *    body-handle registry), applies damage and emits `component:damaged` / `component:destroyed` (T3.10).
  *
  * Damage model (spec §9.4 "suggested initial model"):
  *
@@ -31,24 +30,14 @@
  * CastleBuilder module note) — structural failure happens by destroying the
  * component whose body anchors the joint.
  */
-import type { MeshStandardMaterial } from 'three';
 import type { Collider } from '@dimforge/rapier3d-compat';
 import type { EventBus } from '../core/EventBus';
 import type { MaterialTable } from '../data/materials';
 import { CollisionGroup } from '../physics/collisionGroups';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
-import {
-  MATERIAL_GREYBOX_COLORS,
-  type BuiltComponent,
-  type Castle,
-} from './CastleBuilder';
+import { type BuiltComponent, type Castle } from './CastleBuilder';
 import { isTrebuchetEntity } from './Trebuchet';
-import {
-  healthStateFor,
-  type HealthState,
-  type MaterialName,
-  type Vector3,
-} from './types';
+import { healthStateFor, type MaterialName, type Vector3 } from './types';
 
 /** Tunable damage parameters (T3.8); Stage-3 defaults documented above. */
 export interface DamageSystemConfig {
@@ -87,14 +76,6 @@ export interface DamageSystemDeps {
    */
   getProjectiles: () => readonly LiveProjectile[];
 }
-
-/** Grey-box tint darkening per health state (T3.9; stage 5 swaps for cracks). */
-const STATE_TINT_FACTOR: Record<HealthState, number> = {
-  healthy: 1.0,
-  damaged: 0.72,
-  critical: 0.5,
-  destroyed: 0.35,
-};
 
 const DEFAULT_CONFIG: Required<DamageSystemConfig> = {
   projectileDamageMult: 0.03,
@@ -168,8 +149,7 @@ export class DamageSystem {
         config.projectileDamageMult ?? DEFAULT_CONFIG.projectileDamageMult,
       maxImpactVelocity:
         config.maxImpactVelocity ?? DEFAULT_CONFIG.maxImpactVelocity,
-      minImpactEnergy:
-        config.minImpactEnergy ?? DEFAULT_CONFIG.minImpactEnergy,
+      minImpactEnergy: config.minImpactEnergy ?? DEFAULT_CONFIG.minImpactEnergy,
       splashRadius: config.splashRadius ?? DEFAULT_CONFIG.splashRadius,
       splashFactor: config.splashFactor ?? DEFAULT_CONFIG.splashFactor,
     };
@@ -226,6 +206,11 @@ export class DamageSystem {
   /** Make a component take `factor`× damage for `duration` seconds. */
   weaken(id: string, factor: number, duration: number): void {
     this.weakened.set(id, { factor, remaining: duration });
+  }
+
+  /** Components currently taking extra damage. */
+  weakenedIds(): string[] {
+    return [...this.weakened.keys()];
   }
 
   /** Ids of standing components whose centre is within `radius` of a point. */
@@ -302,7 +287,7 @@ export class DamageSystem {
     }
   }
 
-  /** Reduce health, tint by state, emit damaged/destroyed (T3.9–T3.10). */
+  /** Reduce health and emit damaged/destroyed (T3.9–T3.10). */
   private applyDamage(component: BuiltComponent, damage: number): void {
     const md = component.metadata;
     if (md.hp <= 0) return; // already destroyed — don't re-emit
@@ -312,7 +297,6 @@ export class DamageSystem {
     md.hp = newHp;
 
     const state = healthStateFor(newHp, md.maxHp);
-    this.tint(component, state);
 
     const t = component.body.translation();
     if (newHp <= 0) {
@@ -329,13 +313,5 @@ export class DamageSystem {
         state,
       });
     }
-  }
-
-  /** Grey-box darkening by health state (T3.9). */
-  private tint(component: BuiltComponent, state: HealthState): void {
-    if (component.mesh === null) return;
-    const mat = component.mesh.material as MeshStandardMaterial;
-    mat.color.setHex(MATERIAL_GREYBOX_COLORS[component.metadata.material]);
-    mat.color.multiplyScalar(STATE_TINT_FACTOR[state]);
   }
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PHYSICS_STEP } from '../../src/core/GameLoop';
 import { loadAmmunition, type AmmoId } from '../../src/data/ammunition';
 import { loadMaterials } from '../../src/data/materials';
+import { suggestPower } from '../../src/game/assist';
 import { LevelLoader, type Level } from '../../src/game/LevelLoader';
 import { integrateBallistic } from '../../src/game/TrajectoryPreview';
 import { LevelSession, type LevelResult } from '../../src/game/LevelSession';
@@ -39,7 +40,6 @@ async function play(
   const session = await LevelSession.create(level, {
     materials,
     ammo,
-    parent: null,
     random: seeded(7),
   });
   let result: LevelResult | null = null;
@@ -129,6 +129,33 @@ describe('playing a level', () => {
     expect(game.result()?.won).toBe(false);
     game.session.dispose();
   });
+});
+
+describe('assist', () => {
+  it.each(['level_001', 'level_002'])(
+    'its suggested power wins %s',
+    async (id) => {
+      const game = await play(id);
+      const { session } = game;
+      const before = session.trebuchet.getConfig();
+      const powers: number[] = [];
+      while (game.result() === null) {
+        const power = suggestPower(session);
+        expect(power).not.toBeNull();
+        powers.push(power ?? 0);
+        // Asking must not move the machine.
+        if (powers.length === 1) {
+          expect(session.trebuchet.getConfig()).toEqual(before);
+        }
+        session.trebuchet.setConfig({ pullbackDeg: power ?? 0 });
+        game.shoot();
+      }
+      console.log(id, 'assist', powers, JSON.stringify(game.result()));
+      expect(game.result()?.won).toBe(true);
+      session.dispose();
+    },
+    30_000,
+  );
 });
 
 describe('ammunition in play', () => {

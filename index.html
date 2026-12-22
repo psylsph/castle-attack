@@ -15,7 +15,7 @@
         padding: 0;
         width: 100%;
         height: 100%;
-        background: #14161a;
+        background: #2b1d12;
         overflow: hidden;
         overscroll-behavior: none;
       }
@@ -43,18 +43,40 @@
         inset: 0;
         display: grid;
         place-items: center;
-        color: #8a919c;
-        font-family: system-ui, sans-serif;
-        font-size: 14px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        color: #f1e2bf;
+        font:
+          22px Georgia,
+          serif;
+        text-align: center;
         pointer-events: none;
+      }
+      #loading progress {
+        display: block;
+        width: min(280px, 70vw);
+        height: 14px;
+        margin-top: 14px;
+        appearance: none;
+        border: 2px solid #8a6335;
+        border-radius: 7px;
+        overflow: hidden;
+        background: #1a110a;
+      }
+      #loading ::-webkit-progress-bar {
+        background: #1a110a;
+      }
+      #loading ::-webkit-progress-value {
+        background: #e0a83a;
+      }
+      #loading ::-moz-progress-bar {
+        background: #e0a83a;
       }
     </style>
   </head>
   <body>
     <div id="app">
-      <div id="loading">Loading&hellip;</div>
+      <div id="loading">
+        <label>Raising the castle<progress max="1" value="0"></progress></label>
+      </div>
       <canvas id="game"></canvas>
     </div>
     <script type="module" src="/src/main.ts"></script>

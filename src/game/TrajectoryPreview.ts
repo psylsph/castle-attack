@@ -111,7 +111,7 @@ export class TrajectoryPreview {
 
     this.material = new THREE.PointsMaterial({
       color: options.color ?? 0xffffff,
-      size: options.pointSize ?? 0.3,
+      size: options.pointSize ?? 0.55,
       sizeAttenuation: true,
       transparent: true,
       opacity: 0.9,
@@ -134,7 +134,9 @@ export class TrajectoryPreview {
       this.groundY,
       this.wind,
     );
-    const attr = this.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const attr = this.geometry.getAttribute(
+      'position',
+    ) as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
     let n = 0;
     for (const p of pts) {

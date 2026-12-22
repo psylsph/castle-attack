@@ -5,8 +5,7 @@
  * reaches zero) and runs the destruction sequence:
  *
  *  1. Detach the component — `Castle.destroyComponent` removes its body (and
- *     with it every joint, so supported sections fall naturally, spec §8.3)
- *     and unhooks its grey-box mesh, which is disposed here.
+ *     with it every joint, so supported sections fall naturally, spec §8.3).
  *  2. Spawn 2–4 debris chunks: small dynamic cubes tinted with the component's
  *     material colour, launched outward + upward on top of the velocity the
  *     component had when it broke.
@@ -17,20 +16,15 @@
  *     active chunks — the oldest are recycled first.
  *
  * Debris chunks collide (DEBRIS group: ground, castle, projectiles) but never
- * deal damage themselves — destruction is a one-way consequence, so their
- * colliders carry no ActiveEvents. Chunk meshes share one box geometry and are
- * created/disposed per chunk; the cap + lifetime bound memory (≤120 materials).
- * MeshPool-based recycling is a follow-up optimisation if profiling shows GC
- * churn (D8).
+ * deal damage themselves. `render/CastleView.ts` draws them.
  */
-import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { EventBus, EventPayloads } from '../core/EventBus';
 import type { MaterialName } from '../data/materials';
 import { INTERACTION_GROUPS } from '../physics/collisionGroups';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
-import { MATERIAL_GREYBOX_COLORS, type Castle } from './CastleBuilder';
+import type { Castle } from './CastleBuilder';
 import type { Vector3 } from './types';
 
 /** Debris lifecycle tuning (T3.12, decision D8). All keys optional. */
@@ -59,17 +53,19 @@ export interface DestructionSystemDeps {
   physics: PhysicsWorld;
   castle: Castle;
   eventBus: EventBus;
-  /** Where debris meshes are added; `null` for headless tests. */
-  debrisRoot: THREE.Group | null;
   /** Randomness source in [0, 1); injectable so tests are repeatable. */
   random?: () => number;
 }
 
 type DestroyedPayload = EventPayloads['component:destroyed'];
 
-interface DebrisChunk {
-  mesh: THREE.Mesh;
+export interface DebrisChunk {
+  /** Unique per chunk; lets the view vary shapes. */
+  id: number;
   body: RigidBody;
+  material: MaterialName;
+  /** 1 while solid, falling to 0 over the last `fadeDuration` seconds. */
+  fade: number;
   /** Internal-clock seconds at which the chunk spawned. */
   bornAt: number;
 }
@@ -117,10 +113,8 @@ export function blastImpulse(
 export class DestructionSystem {
   private readonly physics: PhysicsWorld;
   private readonly castle: Castle;
-  private readonly debrisRoot: THREE.Group | null;
   private readonly cfg: Required<DestructionConfig>;
-  private readonly geometry: THREE.BoxGeometry;
-  private readonly chunks: DebrisChunk[] = [];
+  private readonly active: DebrisChunk[] = [];
   private readonly unsubscribe: () => void;
   private readonly random: () => number;
   private clock = 0;
@@ -129,7 +123,6 @@ export class DestructionSystem {
   constructor(deps: DestructionSystemDeps, config: DestructionConfig = {}) {
     this.physics = deps.physics;
     this.castle = deps.castle;
-    this.debrisRoot = deps.debrisRoot;
     this.random = deps.random ?? Math.random;
     this.cfg = {
       lifetime: config.lifetime ?? DEFAULTS.lifetime,
@@ -141,11 +134,6 @@ export class DestructionSystem {
       blastRadius: config.blastRadius ?? DEFAULTS.blastRadius,
       blastSpeed: config.blastSpeed ?? DEFAULTS.blastSpeed,
     };
-    this.geometry = new THREE.BoxGeometry(
-      DEBRIS_SIZE,
-      DEBRIS_SIZE,
-      DEBRIS_SIZE,
-    );
     this.unsubscribe = deps.eventBus.on('component:destroyed', (payload) => {
       this.onComponentDestroyed(payload);
     });
@@ -153,13 +141,18 @@ export class DestructionSystem {
 
   /** Active debris chunk count (cap enforcement + dev overlay). */
   get debrisCount(): number {
-    return this.chunks.length;
+    return this.active.length;
+  }
+
+  /** Live chunks, oldest first (for the view). */
+  get chunks(): readonly DebrisChunk[] {
+    return this.active;
   }
 
   /** Fastest chunk's speed (m/s); 0 with no debris (settle detection). */
   maxDebrisSpeed(): number {
     let max = 0;
-    for (const { body } of this.chunks) {
+    for (const { body } of this.active) {
       const v = body.linvel();
       max = Math.max(max, Math.hypot(v.x, v.y, v.z));
     }
@@ -167,13 +160,13 @@ export class DestructionSystem {
   }
 
   /**
-   * Age, fade, cull and sync debris chunks. Call once per physics step.
+   * Age, fade and cull debris chunks. Call once per physics step.
    */
   update(dt: number): void {
     this.clock += dt;
     const fadeStart = this.cfg.lifetime - this.cfg.fadeDuration;
-    for (let i = this.chunks.length - 1; i >= 0; i--) {
-      const chunk = this.chunks[i];
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const chunk = this.active[i];
       if (chunk === undefined) continue;
       const t = chunk.body.translation();
       const age = this.clock - chunk.bornAt;
@@ -181,21 +174,17 @@ export class DestructionSystem {
         this.despawnAt(i);
         continue;
       }
-      chunk.mesh.position.set(t.x, t.y, t.z);
-      const r = chunk.body.rotation();
-      chunk.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-      if (age >= fadeStart) {
-        const mat = chunk.mesh.material as THREE.MeshStandardMaterial;
-        mat.opacity = Math.max(0, 1 - (age - fadeStart) / this.cfg.fadeDuration);
-      }
+      chunk.fade =
+        age < fadeStart
+          ? 1
+          : Math.max(0, 1 - (age - fadeStart) / this.cfg.fadeDuration);
     }
   }
 
-  /** Despawn all chunks, unsubscribe from the bus, free the shared geometry. */
+  /** Despawn all chunks, unsubscribe from the bus. */
   dispose(): void {
     this.unsubscribe();
-    for (let i = this.chunks.length - 1; i >= 0; i--) this.despawnAt(i);
-    this.geometry.dispose();
+    for (let i = this.active.length - 1; i >= 0; i--) this.despawnAt(i);
   }
 
   // ------------------------------------------------------------ internals
@@ -206,13 +195,7 @@ export class DestructionSystem {
     // Read before detaching: the body is gone afterwards.
     const inherited = component.body.linvel();
     const mass = component.body.mass();
-    // Detach: body (+ joints) removed, mesh unhooked and disposed.
-    const mesh = this.castle.destroyComponent(payload.metadata.id);
-    if (mesh !== null) {
-      mesh.geometry.dispose();
-      (mesh.material as THREE.Material).dispose();
-      mesh.removeFromParent();
-    }
+    this.castle.destroyComponent(payload.metadata.id);
     this.pushNeighbours(payload.position, mass);
     const span = this.cfg.debrisMax - this.cfg.debrisMin;
     const count = this.cfg.debrisMin + Math.floor(this.random() * (span + 1));
@@ -220,7 +203,7 @@ export class DestructionSystem {
       this.spawnChunk(payload.position, payload.metadata.material, inherited);
     }
     // Hard cap: recycle the oldest chunks first.
-    while (this.chunks.length > this.cfg.maxDebris) this.despawnAt(0);
+    while (this.active.length > this.cfg.maxDebris) this.despawnAt(0);
   }
 
   private pushNeighbours(from: Vector3, mass: number): void {
@@ -252,6 +235,7 @@ export class DestructionSystem {
   ): void {
     const jitter = () => (this.random() - 0.5) * SPAWN_JITTER;
     const half = DEBRIS_SIZE / 2;
+    const id = this.nextEntityId++;
     const body = this.physics.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(at.x + jitter(), at.y + jitter(), at.z + jitter())
@@ -260,7 +244,7 @@ export class DestructionSystem {
           inherited.y + LAUNCH_UP_MIN + this.random() * LAUNCH_UP_VAR,
           inherited.z + (this.random() - 0.5) * LAUNCH_SPREAD,
         ),
-      { entityId: this.nextEntityId++ },
+      { entityId: id },
     );
     this.physics.createCollider(
       RAPIER.ColliderDesc.cuboid(half, half, half)
@@ -271,27 +255,13 @@ export class DestructionSystem {
       body,
     );
 
-    const mesh = new THREE.Mesh(
-      this.geometry,
-      new THREE.MeshStandardMaterial({
-        color: MATERIAL_GREYBOX_COLORS[material],
-        transparent: true,
-        roughness: 0.9,
-      }),
-    );
-    const t0 = body.translation();
-    mesh.position.set(t0.x, t0.y, t0.z);
-    mesh.castShadow = true;
-    this.debrisRoot?.add(mesh);
-    this.chunks.push({ mesh, body, bornAt: this.clock });
+    this.active.push({ id, body, material, fade: 1, bornAt: this.clock });
   }
 
   private despawnAt(index: number): void {
-    const chunk = this.chunks[index];
+    const chunk = this.active[index];
     if (chunk === undefined) return;
-    this.chunks.splice(index, 1);
+    this.active.splice(index, 1);
     this.physics.removeRigidBody(chunk.body);
-    (chunk.mesh.material as THREE.Material).dispose();
-    chunk.mesh.removeFromParent();
   }
 }

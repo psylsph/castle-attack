@@ -10,8 +10,12 @@ const SAVE_KEY = 'siege-by-trebuchet.save';
 
 export const settingsSchema = z.object({
   sound: z.boolean(),
+  /** Master volume 0–1. Defaults cover saves from before the field existed. */
+  volume: z.number().min(0).max(1).default(0.8),
   cameraTracking: z.boolean(),
   trajectoryGuide: z.boolean(),
+  /** Suggest a power setting while aiming (spec §10.4). */
+  assist: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -34,7 +38,13 @@ export function newSave(): SaveData {
     ammoPoints: 0,
     unlockedAmmo: ['stone'],
     lastDailyBonus: null,
-    settings: { sound: true, cameraTracking: true, trajectoryGuide: true },
+    settings: {
+      sound: true,
+      volume: 0.8,
+      cameraTracking: true,
+      trajectoryGuide: true,
+      assist: false,
+    },
   };
 }
 
