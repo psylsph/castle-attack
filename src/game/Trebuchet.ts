@@ -49,6 +49,13 @@ export const TREB = {
   cwHeight: 1.5, // counterweight box (m)
   projRadius: 0.25, // stone-ball radius (m)
   projMass: 10, // stone-ball mass (kg, spec §11.1)
+  // Angular damping applied once the projectile goes dynamic. Impulse engines
+  // model no rolling resistance, so a ball that lands and starts *rolling* on
+  // flat ground would otherwise conserve velocity forever and hold the machine
+  // in `released` (stage 3 gate hang). This bleeds the spin so ground friction
+  // can bring it to rest. No effect on the ballistic flight: the ball is
+  // released with ~zero spin, and spin doesn't couple to the arc anyway.
+  projAngularDamping: 1.0,
 } as const;
 
 /** Sling length is authored in "units" (spec §10.1); 1 unit = 1 cm. */
@@ -111,6 +118,7 @@ export class Trebuchet {
   private phiRelease = 0;
   private resetTimer = 0;
   private settleTimer = 0;
+  private releasedTimer = 0; // wall-clock since release; backstop vs. hangs
 
   // visuals (grey-box; replaced by GLB in stage 5 without touching physics)
   private root = new THREE.Group();
@@ -216,8 +224,12 @@ export class Trebuchet {
 
     // Projectile: kinematic-position while loaded/firing; CCD on so it
     // can't tunnel the ground at high release speed (plan risk table).
+    // Angular damping (TREB.projAngularDamping) stops a landed ball from
+    // rolling forever and holding the machine in `released`.
     const proj = this.physics.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setCcdEnabled(true),
+      RAPIER.RigidBodyDesc.kinematicPositionBased()
+        .setCcdEnabled(true)
+        .setAngularDamping(TREB.projAngularDamping),
       { entityId: EID.proj },
     );
     this.physics.createCollider(
@@ -318,6 +330,13 @@ export class Trebuchet {
   }
 
   private placeProjectileAtSlingTip(phi: number): void {
+    // The projectile is kinematic-position while loaded/firing (parked at the
+    // sling tip) and only turns dynamic at release (see releaseProjectile).
+    // Restore that type here: after a shot the body is left Dynamic, and
+    // without this a reloaded projectile would fall under gravity during
+    // `loaded`, ignore setNextKinematicTranslation, and be released from a
+    // stale pose — erratic reloads and a hung re-hold (stage 3 gate).
+    this.projBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
     const u = this.armDir(phi);
     const tip = PIVOT.clone().add(u.multiplyScalar(this.slingRadiusM()));
     this.projBody.setNextKinematicTranslation(tip);
@@ -398,15 +417,22 @@ export class Trebuchet {
     this.projBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.projBody.setLinvel(v, true);
     this.projBody.wakeUp();
+    this.releasedTimer = 0;
     this.state = 'released';
   }
 
   private static readonly SETTLE_TIMEOUT = 5.0; // s; hard cap on re-hold wait
+  // Backstop: total wall-clock since release. settleTimer resets whenever the
+  // ball moves, so a shot that never truly stops (e.g. a ball that keeps
+  // rolling) would otherwise hold `released` forever. Angular damping makes
+  // that rare, but this guarantees the machine always reloads.
+  private static readonly RELEASE_TIMEOUT = 15.0; // s
 
   private updateReleased(dt: number): void {
     const p = this.projBody.translation();
     const v = this.projBody.linvel();
     const speed = Math.hypot(v.x, v.y, v.z);
+    this.releasedTimer += dt; // independent of settle; see RELEASE_TIMEOUT
     const outOfBounds =
       Math.abs(p.x) > 250 || Math.abs(p.z) > 250 || p.y < -20;
     if (outOfBounds) {
@@ -414,15 +440,21 @@ export class Trebuchet {
       return;
     }
     const onGround = p.y <= TREB.projRadius + 0.1;
-    // Count continuous ground time; a bouncing projectile resets the count,
-    // so the timeout only fires once the shot has genuinely come to rest.
-    // (Without this cap a steep early release leaves the arm+pendulum
-    // counterweight oscillating past any velocity epsilon → never re-loads.)
-    this.settleTimer = onGround ? this.settleTimer + dt : 0;
+    // Count continuous "at rest" time (speed below epsilon) rather than ground
+    // time: a projectile that comes to rest on top of the castle — above the
+    // ground plane — used to never accumulate settle time, so with the arm
+    // still oscillating the reset never fired and the machine hung (stage 3
+    // gate). Bouncing projectiles still reset the count, so the timeout only
+    // fires once the shot has genuinely stopped.
+    this.settleTimer = speed < 1.5 ? this.settleTimer + dt : 0;
     const armSlow =
       Math.abs(this.armBody.angvel().z) < 0.05 || this.armBody.isSleeping();
     const atRest = onGround && speed < 1.5;
-    if ((atRest && armSlow) || this.settleTimer >= Trebuchet.SETTLE_TIMEOUT) {
+    if (
+      (atRest && armSlow) ||
+      this.settleTimer >= Trebuchet.SETTLE_TIMEOUT ||
+      this.releasedTimer >= Trebuchet.RELEASE_TIMEOUT
+    ) {
       this.beginReset();
     }
   }

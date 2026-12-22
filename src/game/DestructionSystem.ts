@@ -8,10 +8,11 @@
  *     with it every joint, so supported sections fall naturally, spec §8.3)
  *     and unhooks its grey-box mesh, which is disposed here.
  *  2. Spawn 2–4 debris chunks: small dynamic cubes tinted with the component's
- *     material colour, launched outward + upward from the impact point. Their
- *     collisions with nearby blocks provide the §9.5 "impact forces to nearby
- *     objects" push empirically.
- *  3. Manage the chunk lifecycle (D8): 8 s lifetime, an opacity fade over the
+ *     material colour, launched outward + upward on top of the velocity the
+ *     component had when it broke.
+ *  3. Push live neighbours away with a radial impulse scaled by the destroyed
+ *     component's mass (§9.5 "impact forces to nearby objects").
+ *  4. Manage the chunk lifecycle (D8): 8 s lifetime, an opacity fade over the
  *     last 1 s, early despawn below the world floor, and a hard cap of 120
  *     active chunks — the oldest are recycled first.
  *
@@ -45,6 +46,13 @@ export interface DestructionConfig {
   /** Random chunk-count range per destroyed component. Default 2–4. */
   debrisMin?: number;
   debrisMax?: number;
+  /** Neighbours within this distance (m) are pushed. Default 3.5. */
+  blastRadius?: number;
+  /**
+   * Speed (m/s) a neighbour of equal mass gains at zero distance; falls off
+   * linearly to nothing at `blastRadius`. Default 6.
+   */
+  blastSpeed?: number;
 }
 
 export interface DestructionSystemDeps {
@@ -53,6 +61,8 @@ export interface DestructionSystemDeps {
   eventBus: EventBus;
   /** Where debris meshes are added; `null` for headless tests. */
   debrisRoot: THREE.Group | null;
+  /** Randomness source in [0, 1); injectable so tests are repeatable. */
+  random?: () => number;
 }
 
 type DestroyedPayload = EventPayloads['component:destroyed'];
@@ -81,7 +91,23 @@ const DEFAULTS: Required<DestructionConfig> = {
   maxDebris: 120,
   debrisMin: 2,
   debrisMax: 4,
+  blastRadius: 3.5,
+  blastSpeed: 6,
 };
+
+/**
+ * Radial impulse magnitude (N·s) on a neighbour at `distance` from a destroyed
+ * component of `mass` kg. Pure for unit tests.
+ */
+export function blastImpulse(
+  mass: number,
+  distance: number,
+  radius: number,
+  speed: number,
+): number {
+  if (radius <= 0 || distance >= radius) return 0;
+  return mass * speed * (1 - distance / radius);
+}
 
 export class DestructionSystem {
   private readonly physics: PhysicsWorld;
@@ -91,6 +117,7 @@ export class DestructionSystem {
   private readonly geometry: THREE.BoxGeometry;
   private readonly chunks: DebrisChunk[] = [];
   private readonly unsubscribe: () => void;
+  private readonly random: () => number;
   private clock = 0;
   private nextEntityId = DEBRIS_ENTITY_BASE;
 
@@ -98,6 +125,7 @@ export class DestructionSystem {
     this.physics = deps.physics;
     this.castle = deps.castle;
     this.debrisRoot = deps.debrisRoot;
+    this.random = deps.random ?? Math.random;
     this.cfg = {
       lifetime: config.lifetime ?? DEFAULTS.lifetime,
       fadeDuration: config.fadeDuration ?? DEFAULTS.fadeDuration,
@@ -105,6 +133,8 @@ export class DestructionSystem {
       maxDebris: config.maxDebris ?? DEFAULTS.maxDebris,
       debrisMin: config.debrisMin ?? DEFAULTS.debrisMin,
       debrisMax: config.debrisMax ?? DEFAULTS.debrisMax,
+      blastRadius: config.blastRadius ?? DEFAULTS.blastRadius,
+      blastSpeed: config.blastSpeed ?? DEFAULTS.blastSpeed,
     };
     this.geometry = new THREE.BoxGeometry(
       DEBRIS_SIZE,
@@ -157,6 +187,11 @@ export class DestructionSystem {
   // ------------------------------------------------------------ internals
 
   private onComponentDestroyed(payload: DestroyedPayload): void {
+    const component = this.castle.getComponent(payload.metadata.id);
+    if (component === undefined || component.destroyed) return;
+    // Read before detaching: the body is gone afterwards.
+    const inherited = component.body.linvel();
+    const mass = component.body.mass();
     // Detach: body (+ joints) removed, mesh unhooked and disposed.
     const mesh = this.castle.destroyComponent(payload.metadata.id);
     if (mesh !== null) {
@@ -164,25 +199,46 @@ export class DestructionSystem {
       (mesh.material as THREE.Material).dispose();
       mesh.removeFromParent();
     }
+    this.pushNeighbours(payload.position, mass);
     const span = this.cfg.debrisMax - this.cfg.debrisMin;
-    const count = this.cfg.debrisMin + Math.floor(Math.random() * (span + 1));
+    const count = this.cfg.debrisMin + Math.floor(this.random() * (span + 1));
     for (let i = 0; i < count; i++) {
-      this.spawnChunk(payload.position, payload.metadata.material);
+      this.spawnChunk(payload.position, payload.metadata.material, inherited);
     }
     // Hard cap: recycle the oldest chunks first.
     while (this.chunks.length > this.cfg.maxDebris) this.despawnAt(0);
   }
 
-  private spawnChunk(at: Vector3, material: MaterialName): void {
-    const jitter = () => (Math.random() - 0.5) * SPAWN_JITTER;
+  private pushNeighbours(from: Vector3, mass: number): void {
+    const { blastRadius, blastSpeed } = this.cfg;
+    for (const c of this.castle.components.values()) {
+      if (c.destroyed || !c.body.isDynamic()) continue;
+      const t = c.body.translation();
+      const dx = t.x - from.x;
+      const dy = t.y - from.y;
+      const dz = t.z - from.z;
+      const distance = Math.hypot(dx, dy, dz);
+      const impulse = blastImpulse(mass, distance, blastRadius, blastSpeed);
+      if (impulse === 0 || distance < 1e-6) continue; // no direction to push
+      const k = impulse / distance;
+      c.body.applyImpulse({ x: dx * k, y: dy * k, z: dz * k }, true);
+    }
+  }
+
+  private spawnChunk(
+    at: Vector3,
+    material: MaterialName,
+    inherited: Vector3,
+  ): void {
+    const jitter = () => (this.random() - 0.5) * SPAWN_JITTER;
     const half = DEBRIS_SIZE / 2;
     const body = this.physics.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(at.x + jitter(), at.y + jitter(), at.z + jitter())
         .setLinvel(
-          (Math.random() - 0.5) * LAUNCH_SPREAD,
-          LAUNCH_UP_MIN + Math.random() * LAUNCH_UP_VAR,
-          (Math.random() - 0.5) * LAUNCH_SPREAD,
+          inherited.x + (this.random() - 0.5) * LAUNCH_SPREAD,
+          inherited.y + LAUNCH_UP_MIN + this.random() * LAUNCH_UP_VAR,
+          inherited.z + (this.random() - 0.5) * LAUNCH_SPREAD,
         ),
       { entityId: this.nextEntityId++ },
     );

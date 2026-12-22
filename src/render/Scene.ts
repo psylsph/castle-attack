@@ -4,6 +4,7 @@ import * as THREE from 'three';
 const SKY_COLOR = 0x87ceeb;
 const FOG_NEAR = 70;
 const FOG_FAR = 240;
+const SHADOW_CENTRE_X = 45;
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
@@ -75,21 +76,23 @@ export class Scene {
     // desktop/mobile heuristic; frustum stays tight around the play area
     // because dynamic shadows are reserved for important objects.
     const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
-    sun.position.set(35, 50, 22);
+    // Centred between the trebuchet (x = 0) and the castle (x ≈ 88).
+    sun.position.set(SHADOW_CENTRE_X + 35, 50, 22);
+    sun.target.position.set(SHADOW_CENTRE_X, 0, 0);
     sun.castShadow = true;
     const shadowMapSize = isCoarsePointer() ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
-    const extent = 45;
+    const extent = 60;
     sun.shadow.camera.left = -extent;
     sun.shadow.camera.right = extent;
     sun.shadow.camera.top = extent;
     sun.shadow.camera.bottom = -extent;
     sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 140;
+    sun.shadow.camera.far = 160;
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
     this.scene.add(sun);
-    this.scene.add(sun.target); // target defaults to the origin
+    this.scene.add(sun.target);
   }
 
   private handleResize(): void {

@@ -130,6 +130,34 @@ mesh swaps arrive in stage 5.
 - Active bodies during a shot: 5 (frame, arm, counterweight, projectile, ground)
   — well under any debris budget; castle debris (Stage 3) adds more.
 
+## Destruction and collapse (stage 3, T3.11–T3.15)
+
+A destroyed component pushes live neighbours away with an impulse of
+`destroyedMass · blastSpeed · (1 − distance / blastRadius)`. Headless sweep on the
+150-block tower: surviving blocks that fell more than 3 m after 8 default shots,
+for debris seeds 1 and 2:
+
+| `blastSpeed` / `blastRadius` | Fallen | Result |
+|---|---:|---|
+| 2 m/s / 2.5 m | 11, 18 | wall slumps, tower mostly stands |
+| 4 m/s / 2.5 m | 30, 21 | partial |
+| 4 m/s / 3.5 m | 32, 29 | partial |
+| 6 m/s / 2.5 m | 1, 22 | unreliable |
+| **6 m/s / 3.5 m** | **46, 46** | collapses by shot 3–4 (chosen) |
+| 8 m/s / 3.5 m | 48, 37 | no gain |
+
+Performance baseline, 4 default shots (`node scripts/gate3.mjs`, 1280×720, headless
+Chrome on the desktop GPU, vsync off):
+
+| Measure | Desktop | Phone |
+|---|---:|---|
+| Minimum FPS (0.5 s window) | 1009 | not measured |
+| Worst single frame | 23.3 ms | not measured |
+| Peak debris (cap 120) | 20 | not measured |
+| Peak awake bodies | 163 | not measured |
+| Peak draw calls | 330 | not measured |
+
+
 ## Tuning constants (in code)
 
 | Constant | File | Value |
@@ -143,6 +171,9 @@ mesh swaps arrive in stage 5.
 | `maxImpactVelocity` (V_MAX) | `src/game/DamageSystem.ts` | 60 m/s |
 | `minImpactEnergy` | `src/game/DamageSystem.ts` | 100 J |
 | `splashRadius` / `splashFactor` | `src/game/DamageSystem.ts` | 2 m / 0.25 |
+| `blastSpeed` / `blastRadius` | `src/game/DestructionSystem.ts` | 6 m/s / 3.5 m |
+| `RELEASE_TIMEOUT` | `src/game/Trebuchet.ts` | 15 s (backstop if the shot never rests) |
+| `projAngularDamping` | `src/game/Trebuchet.ts` | 1.0 |
 | `STATE_TINT_FACTOR` (healthy/damaged/critical/destroyed) | `src/game/DamageSystem.ts` | 1.0 / 0.72 / 0.5 / 0.35 |
 
 **Reset note:** a steep early release leaves the arm + pendulum counterweight

@@ -27,6 +27,8 @@ import {
   type TrebuchetState,
 } from './game/Trebuchet';
 import { TrajectoryPreview } from './game/TrajectoryPreview';
+import { PerfLog } from './core/PerfLog';
+import { DustPuffs } from './render/DustPuffs';
 import { EventBus } from './core/EventBus';
 import { CastleBuilder, type Castle } from './game/CastleBuilder';
 import { DamageSystem } from './game/DamageSystem';
@@ -51,6 +53,7 @@ interface SiegeDebug {
   input: InputManager;
   castle: Castle;
   destruction: DestructionSystem;
+  perf: PerfLog;
 }
 
 /** Camera target bounds, widened so tracked flight covers the full range. */
@@ -63,6 +66,9 @@ const ANGLE_NUDGE = 1;
 /** Static ground: a fixed slab collider whose top surface sits at y = 0. */
 /** Ground uses entity id 0; the trebuchet owns ids 1–4 (Trebuchet EID). */
 const GROUND_ENTITY_ID = 0;
+/** Reaches the trebuchet's 250 m out-of-bounds limit, so no shot runs off it. */
+const GROUND_HALF_SIZE = 250;
+const PERF_SAMPLE_MS = 100;
 
 function buildGround(physics: PhysicsWorld, scene: Scene): void {
   const groundBody = physics.createRigidBody(
@@ -70,7 +76,7 @@ function buildGround(physics: PhysicsWorld, scene: Scene): void {
     { entityId: GROUND_ENTITY_ID },
   );
   physics.createCollider(
-    RAPIER.ColliderDesc.cuboid(100, 0.5, 100)
+    RAPIER.ColliderDesc.cuboid(GROUND_HALF_SIZE, 0.5, GROUND_HALF_SIZE)
       .setFriction(0.9)
       .setRestitution(0)
       .setCollisionGroups(INTERACTION_GROUPS.STATIC),
@@ -78,7 +84,7 @@ function buildGround(physics: PhysicsWorld, scene: Scene): void {
   );
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(200, 200),
+    new THREE.PlaneGeometry(GROUND_HALF_SIZE * 2, GROUND_HALF_SIZE * 2),
     new THREE.MeshStandardMaterial({ color: 0x74a654 }),
   );
   ground.rotation.x = -Math.PI / 2;
@@ -152,6 +158,10 @@ async function main(): Promise<void> {
     debrisRoot,
   });
 
+  const dust = new DustPuffs(scene.scene);
+  eventBus.on('component:destroyed', ({ position }) => dust.spawn(position));
+
+  const perf = new PerfLog();
   const overlay = createDevOverlay();
   document.body.appendChild(overlay);
 
@@ -232,12 +242,15 @@ async function main(): Promise<void> {
   // the correct initial UI/preview state (the trebuchet starts 'loaded').
   let lastState: TrebuchetState | null = null;
   let lastFrameMs = performance.now();
+  let lastSampleMs = lastFrameMs;
+  let worstFrameMs = 0;
 
   loop.onRenderFrame(() => {
     // Real frame delta for debris aging. The render callback receives the
     // interpolation alpha (not dt); FPS comes from the loop's own 0.5 s window.
     const nowMs = performance.now();
     const realDt = Math.min((nowMs - lastFrameMs) / 1000, 0.1);
+    worstFrameMs = Math.max(worstFrameMs, nowMs - lastFrameMs);
     lastFrameMs = nowMs;
     // React to trebuchet state transitions (fire / resolve / re-load).
     if (trebuchet.state !== lastState) {
@@ -265,6 +278,7 @@ async function main(): Promise<void> {
     trebuchet.syncRender();
     castle.syncRender();
     destruction.update(realDt);
+    dust.update(realDt);
     cameraRig.update();
     scene.render(cameraRig.camera);
 
@@ -273,6 +287,19 @@ async function main(): Promise<void> {
     physics.world.bodies.forEach((body) => {
       if (!body.isSleeping()) awake += 1;
     });
+    if (nowMs - lastSampleMs >= PERF_SAMPLE_MS) {
+      perf.push({
+        timeMs: nowMs,
+        fps: loop.fps,
+        worstFrameMs,
+        bodies: physics.bodyCount,
+        awake,
+        debris: destruction.debrisCount,
+        drawCalls: scene.renderer.info.render.calls,
+      });
+      lastSampleMs = nowMs;
+      worstFrameMs = 0;
+    }
     overlay.textContent =
       `FPS: ${loop.fps.toFixed(0)} · Bodies: ${physics.bodyCount} (awake ${awake}) · ` +
       `Debris: ${destruction.debrisCount} · Draws: ${scene.renderer.info.render.calls} · ` +
@@ -293,7 +320,19 @@ async function main(): Promise<void> {
     input,
     castle,
     destruction,
+    perf,
   };
 }
 
-void main();
+/** Boot failures (bad data, no WebGL) must be visible, not a stuck loader. */
+main().catch((error: unknown) => {
+  console.error(error);
+  document.querySelector('#loading')?.remove();
+  const overlay = createDevOverlay();
+  overlay.style.color = '#ff8a80';
+  overlay.style.whiteSpace = 'pre-wrap';
+  overlay.textContent = `Failed to start: ${
+    error instanceof Error ? error.message : String(error)
+  }`;
+  document.body.appendChild(overlay);
+});

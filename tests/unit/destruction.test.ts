@@ -16,6 +16,7 @@ import { EventBus } from '../../src/core/EventBus';
 import { loadMaterials } from '../../src/data/materials';
 import { CastleBuilder, type Castle } from '../../src/game/CastleBuilder';
 import {
+  blastImpulse,
   DestructionSystem,
   type DestructionConfig,
 } from '../../src/game/DestructionSystem';
@@ -117,6 +118,29 @@ describe('DestructionSystem (T3.11–T3.12, headless)', () => {
     // syncRender + dispose are safe with a detached component present.
     expect(() => h.castle.syncRender()).not.toThrow();
     expect(() => h.castle.dispose()).not.toThrow();
+  });
+
+  it('pushes neighbours away from the destroyed component', async () => {
+    const h = await harness();
+    destroy(h.castle, h.eventBus, 'a'); // b sits 2 m along +X
+    const v = must(h.castle.getComponent('b'), 'b').body.linvel();
+    expect(v.x).toBeGreaterThan(0);
+    expect(v.z).toBeCloseTo(0, 5);
+  });
+
+  it('blast impulse scales with mass and falls to zero at the radius', () => {
+    expect(blastImpulse(2000, 0, 2, 3)).toBe(6000);
+    expect(blastImpulse(2000, 1, 2, 3)).toBe(3000);
+    expect(blastImpulse(500, 1, 2, 3)).toBe(750);
+    expect(blastImpulse(2000, 2, 2, 3)).toBe(0);
+    expect(blastImpulse(2000, 1, 0, 3)).toBe(0);
+  });
+
+  it('counts the destroyed mass', async () => {
+    const h = await harness();
+    const mass = must(h.castle.getComponent('a'), 'a').body.mass();
+    destroy(h.castle, h.eventBus, 'a');
+    expect(h.castle.destroyedMass).toBeCloseTo(mass, 3);
   });
 
   it('spawns 2–4 debris chunks with bodies on destroy', async () => {

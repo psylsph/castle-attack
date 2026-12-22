@@ -20,7 +20,8 @@ export default tseslint.config(
     // no-undef (Buffer, console, process, ...).
     files: ['scripts/**/*.mjs'],
     languageOptions: {
-      globals: { ...globals.node },
+      // Browser globals too: page.evaluate callbacks run in the page.
+      globals: { ...globals.node, ...globals.browser },
     },
   },
   {

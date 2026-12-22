@@ -106,6 +106,9 @@ export class Castle {
   readonly connections: CastleJointRecord[];
   readonly joints: ImpulseJoint[];
 
+  /** Mass (kg) of every component destroyed so far (T3.11 stats). */
+  destroyedMass = 0;
+
   private readonly byHandle: Map<number, BuiltComponent>;
   private readonly physics: PhysicsWorld;
   private readonly root: THREE.Group | null;
@@ -148,9 +151,23 @@ export class Castle {
   destroyComponent(id: string): THREE.Mesh | null {
     const c = this.components.get(id);
     if (c === undefined || c.destroyed) return null;
+    this.destroyedMass += c.body.mass();
     this.physics.removeRigidBody(c.body);
     this.byHandle.delete(c.body.handle);
     c.destroyed = true;
+    // Detaching a support body does NOT wake the sleeping bodies that were
+    // resting on it — Rapier only wakes on contacts/forces/explicit calls — so
+    // unsupported sections would hang in mid-air over the hole and the tower
+    // would never collapse (verified: destroying 12 base blocks left the other
+    // 138 asleep and floating). Wake every live component: unsupported blocks
+    // fall and the collapse propagates through impacts, while supported blocks
+    // simply re-sleep. Bounded cost (one tower's worth); the solver ignores the
+    // at-rest ones. This is what makes "supported sections fall" (spec §8.3)
+    // actually true.
+    for (const other of this.components.values()) {
+      if (other.destroyed) continue;
+      other.body.wakeUp();
+    }
     const mesh = c.mesh;
     c.mesh = null;
     return mesh;

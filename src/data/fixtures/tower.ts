@@ -3,87 +3,100 @@ import type { CastleComponent } from '../../game/types';
 /**
  * Stage 3 gate tower fixture (T3.13).
  *
- * A script-generated 150-block grey-box tower: a stepped stone ziggurat with
- * wooden beam buttresses. The trebuchet stands at the origin and fires toward
- * +X, so the tower is placed downrange at {@link TOWER_ORIGIN_X}.
+ * A script-generated 150-block grey-box tower: a hollow 4×4 stone shell, 12
+ * courses tall, with timber courses in the wall and a beam roof. The trebuchet
+ * stands at the origin and fires toward +X, so the tower is placed downrange
+ * at {@link TOWER_ORIGIN_X}.
  *
- * Shape rationale (plan §4): every ziggurat layer is a square grid fully
- * supported by the layer below it and blocks are perfectly aligned with no
- * initial penetration, so the tower stands stable at rest (bodies settle and
- * sleep). Destroying a lower layer removes the support for everything above,
- * so the tower collapses plausibly under projectile fire.
+ * Shape rationale (plan §4): the wall is one block thick, so every block
+ * carries the ones above it. Knocking out a block drops the wall over it, which
+ * is what makes the collapse natural. (A solid stepped pile does not work: its
+ * outer blocks support nothing, so it only erodes.) Blocks are aligned with no
+ * initial penetration, so the tower still settles and sleeps at rest.
  */
 
-/** Downrange offset of the tower axis from the trebuchet (which fires +X). */
-export const TOWER_ORIGIN_X = 45;
+/** Downrange offset of the tower axis from the trebuchet (which fires +X).
+ *  Placed inside the trebuchet's *accurate* firing envelope: at release angle 0
+ *  (the trajectory-preview-calibrated regime, docs/balance.md) landings span
+ *  ~71–116 m across pullbacks and the default shot (pullback 45) lands ~88 m.
+ *  Steep-angle lobs can reach closer ground, but the preview mispredicts them
+ *  (it overestimates release speed past ~15°), so they are not a reliable aim;
+ *  the tower therefore sits downrange, where the repeatable flat shots land. */
+export const TOWER_ORIGIN_X = 88;
 
-/** Ziggurat layer sizes, bottom → top. 7²+6²+…+1² = 140 stone blocks. */
-const LAYER_SIZES = [7, 6, 5, 4, 3, 2, 1] as const;
-
-/** Wooden buttress grid flanking the base: z = ±4, x = −2..+2 → 10 blocks. */
-const BUTTRESS_X = [-2, -1, 0, 1, 2] as const;
-const BUTTRESS_Z = [-4, 4] as const;
+/** Outer footprint edge in blocks; the interior is hollow. */
+const FOOTPRINT = 4;
+/** Wall height in 1 m courses: 12 courses × 12 perimeter blocks = 144. */
+const COURSES = 12;
+/** Courses built from timber instead of stone — the wall's weak points. */
+const TIMBER_COURSES: ReadonlySet<number> = new Set([3, 7]);
+const BEAM_THICKNESS = 0.4;
 
 function block(
   id: string,
-  x: number,
-  y: number,
-  z: number,
-  material: CastleComponent['material'],
-  health: number,
+  position: CastleComponent['position'],
+  scale: CastleComponent['scale'],
+  material: 'stone' | 'wood',
 ): CastleComponent {
   return {
     id,
     model: 'block',
-    position: { x, y, z },
+    position,
     rotation: { x: 0, y: 0, z: 0 },
-    scale: { x: 1, y: 1, z: 1 },
+    scale,
     material,
-    health,
+    health: material === 'stone' ? 300 : 100,
     physics: { bodyType: 'dynamic', collider: 'box' },
     isTarget: false,
   };
 }
 
 /**
- * Build the 150-block gate tower: 140 stone ziggurat blocks + 10 wooden
- * buttress blocks. Component ids are unique (`stone_n` / `wood_n`).
+ * Build the 150-block gate tower: 144 wall blocks, 4 roof beams and 2 stone
+ * merlons. Component ids are unique (`stone_n` / `wood_n`).
  */
 export function buildTowerFixture(): CastleComponent[] {
   const components: CastleComponent[] = [];
-  let n = 0;
+  const add = (
+    material: 'stone' | 'wood',
+    position: CastleComponent['position'],
+    scale: CastleComponent['scale'] = { x: 1, y: 1, z: 1 },
+  ): void => {
+    const id = `${material}_${components.length}`;
+    components.push(block(id, position, scale, material));
+  };
 
-  // Stepped stone ziggurat: layer `layer` is a `size`×`size` grid centred on
-  // the tower axis, one block tall, resting exactly on the layer below.
-  LAYER_SIZES.forEach((size, layer) => {
-    const half = (size - 1) / 2;
-    const y = layer + 0.5;
-    for (let gx = 0; gx < size; gx += 1) {
-      for (let gz = 0; gz < size; gz += 1) {
-        components.push(
-          block(
-            `stone_${n}`,
-            TOWER_ORIGIN_X + (gx - half),
-            y,
-            gz - half,
-            'stone',
-            300,
-          ),
-        );
-        n += 1;
+  const half = (FOOTPRINT - 1) / 2;
+  const edge = FOOTPRINT - 1;
+  for (let course = 0; course < COURSES; course += 1) {
+    const material = TIMBER_COURSES.has(course) ? 'wood' : 'stone';
+    for (let gx = 0; gx < FOOTPRINT; gx += 1) {
+      for (let gz = 0; gz < FOOTPRINT; gz += 1) {
+        if (gx > 0 && gx < edge && gz > 0 && gz < edge) continue; // hollow
+        add(material, {
+          x: TOWER_ORIGIN_X + gx - half,
+          y: course + 0.5,
+          z: gz - half,
+        });
       }
     }
-  });
+  }
 
-  // Wooden beam buttresses flanking the base at ground level, touching the
-  // 7×7 base edge — the "mixed wood beams" of the gate scene.
-  for (const bz of BUTTRESS_Z) {
-    for (const bx of BUTTRESS_X) {
-      components.push(
-        block(`wood_${n}`, TOWER_ORIGIN_X + bx, 0.5, bz, 'wood', 100),
-      );
-      n += 1;
-    }
+  // Roof: beams spanning the shell along X, one per block row.
+  for (let gz = 0; gz < FOOTPRINT; gz += 1) {
+    add(
+      'wood',
+      { x: TOWER_ORIGIN_X, y: COURSES + BEAM_THICKNESS / 2, z: gz - half },
+      { x: FOOTPRINT, y: BEAM_THICKNESS, z: 1 },
+    );
+  }
+  // Merlons on opposite corners, directly over the wall below.
+  for (const side of [-half, half]) {
+    add('stone', {
+      x: TOWER_ORIGIN_X + side,
+      y: COURSES + BEAM_THICKNESS + 0.5,
+      z: side,
+    });
   }
 
   return components;
