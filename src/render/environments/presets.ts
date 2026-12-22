@@ -1,4 +1,6 @@
 /** The four level settings (stage 5, T5.4; spec §12). */
+import type { WaterLook } from './river';
+
 export interface PropSpec {
   model: string;
   count: number;
@@ -23,15 +25,10 @@ export interface EnvironmentPreset {
   };
   hemisphere: { sky: number; ground: number; intensity: number };
   ground: { base: number; patch: number; path: number };
+  water: WaterLook;
   /** Height of the hills behind the field (m). */
   hills: number;
-  /** `count` defaults to an unbroken range. */
-  mountains: {
-    models: string[];
-    tint: number;
-    height: number;
-    count?: number;
-  };
+  mountains: { models: string[]; tint: number; height: number };
   clouds: { count: number; tint: number };
   props: PropSpec[];
 }
@@ -43,7 +40,8 @@ export const PRESETS = {
     sun: { color: 0xfff0d2, intensity: 3, elevation: 48, azimuth: 40 },
     hemisphere: { sky: 0xcfe6fa, ground: 0x8c8452, intensity: 1.15 },
     ground: { base: 0x86b04a, patch: 0x6a9a3c, path: 0xc2a06a },
-    hills: 26,
+    water: { deep: 0x2a6f8c, shallow: 0x7aa27c, flow: 1 },
+    hills: 46,
     mountains: {
       models: ['mountain_0', 'mountain_1'],
       tint: 0xffffff,
@@ -74,43 +72,38 @@ export const PRESETS = {
       { model: 'cottage', count: 4, near: -32, far: -62, scale: [1.1, 1.4] },
     ],
   },
-  // Pale sand, so stone and timber castles stand out against it.
-  desert_day: {
-    sky: { top: 0x2b83d6, horizon: 0xd9e8ea },
-    fog: [190, 950],
-    sun: { color: 0xfff0d0, intensity: 3.1, elevation: 50, azimuth: 45 },
-    hemisphere: { sky: 0xd8e8f6, ground: 0xdcb880, intensity: 1.3 },
-    ground: { base: 0xf6d69c, patch: 0xe8bf80, path: 0xcfa468 },
-    hills: 24,
-    mountains: { models: ['mesa'], tint: 0xeeb48e, height: 60, count: 6 },
-    clouds: { count: 5, tint: 0xffffff },
+  river_valley: {
+    sky: { top: 0x4a93d8, horizon: 0xd4e6ec },
+    fog: [190, 900],
+    sun: { color: 0xfff2da, intensity: 2.9, elevation: 44, azimuth: 50 },
+    hemisphere: { sky: 0xd2e6f6, ground: 0x7c8c4a, intensity: 1.25 },
+    ground: { base: 0x78ad45, patch: 0x57933a, path: 0xa98d5c },
+    water: { deep: 0x1f5a72, shallow: 0x5f8f6a, flow: 1.1 },
+    hills: 78,
+    mountains: { models: [], tint: 0xffffff, height: 0 },
+    clouds: { count: 14, tint: 0xffffff },
     props: [
       {
-        model: 'palm',
-        count: 60,
+        model: 'oak',
+        count: 170,
         near: -15,
-        far: -110,
-        scale: [0.9, 1.6],
+        far: -230,
+        scale: [0.9, 1.9],
+        tint: 0xd8f0b0,
         clustered: true,
       },
-      { model: 'adobe', count: 6, near: -26, far: -62, scale: [1, 1.35] },
       {
-        model: 'rock_0',
-        count: 16,
-        near: 22,
-        far: -80,
-        scale: [0.4, 1.5],
-        tint: 0xe6cba6,
+        model: 'pine',
+        count: 90,
+        near: -50,
+        far: -260,
+        scale: [1.1, 2.2],
+        clustered: true,
       },
-      {
-        model: 'rock_1',
-        count: 12,
-        near: 22,
-        far: -80,
-        scale: [0.4, 1.7],
-        tint: 0xdcbf98,
-      },
-      { model: 'bush', count: 40, near: 20, far: -60, scale: [0.4, 1] },
+      { model: 'bush', count: 80, near: 22, far: -60, scale: [0.6, 1.5] },
+      { model: 'rock_0', count: 20, near: 22, far: -60, scale: [0.4, 1.5] },
+      { model: 'fence', count: 8, near: -14, far: -19, scale: [1, 1.1] },
+      { model: 'cottage', count: 6, near: -30, far: -80, scale: [1.1, 1.4] },
     ],
   },
   snow_day: {
@@ -119,7 +112,8 @@ export const PRESETS = {
     sun: { color: 0xf0f4ff, intensity: 2.3, elevation: 34, azimuth: 50 },
     hemisphere: { sky: 0xdbe9f7, ground: 0xaab9c8, intensity: 1.2 },
     ground: { base: 0xe6eef4, patch: 0xd3e0ea, path: 0xb9b3a8 },
-    hills: 30,
+    water: { deep: 0x5d8199, shallow: 0xbcd3e0, flow: 0.5 },
+    hills: 48,
     mountains: {
       models: ['mountain_0', 'mountain_1'],
       tint: 0xdfeaf5,
@@ -147,8 +141,9 @@ export const PRESETS = {
     fog: [140, 820],
     sun: { color: 0xffb070, intensity: 4.6, elevation: 24, azimuth: 40 },
     hemisphere: { sky: 0xf0c4c8, ground: 0x8f7a58, intensity: 1.9 },
-    ground: { base: 0xa0b058, patch: 0x86984a, path: 0xb98d5a },
-    hills: 28,
+    ground: { base: 0x7fa850, patch: 0x648c42, path: 0xb98d5a },
+    water: { deep: 0x4b5a86, shallow: 0xb08a72, flow: 0.9 },
+    hills: 46,
     mountains: {
       models: ['mountain_1', 'mountain_0'],
       tint: 0xb98aa0,

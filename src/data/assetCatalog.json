@@ -1,9 +1,4 @@
 {
-  "adobe": {
-    "file": "models/scenery.glb",
-    "materials": ["plaster", "timber"],
-    "tris": 452
-  },
   "ammo_chain_shot": {
     "file": "models/ammo.glb",
     "materials": ["iron"],
@@ -43,6 +38,11 @@
     "file": "models/castle.glb",
     "materials": ["timber"],
     "tris": 88
+  },
+  "bridge": {
+    "file": "models/scenery.glb",
+    "materials": ["rock", "stone"],
+    "tris": 1452
   },
   "bush": {
     "file": "models/scenery.glb",
@@ -104,11 +104,6 @@
     "materials": ["stone"],
     "tris": 88
   },
-  "mesa": {
-    "file": "models/scenery.glb",
-    "materials": ["rock"],
-    "tris": 116
-  },
   "mountain_0": {
     "file": "models/scenery.glb",
     "materials": ["mountain", "snow"],
@@ -123,11 +118,6 @@
     "file": "models/scenery.glb",
     "materials": ["bark", "foliage"],
     "tris": 388
-  },
-  "palm": {
-    "file": "models/scenery.glb",
-    "materials": ["bark", "foliage"],
-    "tris": 368
   },
   "pine": {
     "file": "models/scenery.glb",

@@ -9,6 +9,23 @@ interface DebugApp {
   openLevel(id: string): Promise<void>;
 }
 
+/** Enough of the camera to ask where a point lands on the screen. */
+interface ViewApp {
+  cameraRig: {
+    camera: {
+      position: {
+        clone(): {
+          set(
+            x: number,
+            y: number,
+            z: number,
+          ): { project(camera: unknown): { x: number } };
+        };
+      };
+    };
+  };
+}
+
 /** Runs in the page, so it can use nothing from this file. */
 const sounds = (page: Page): Promise<Record<string, number>> =>
   page.evaluate(() => {
@@ -80,9 +97,28 @@ test('sound off is silent, volume and assist are remembered', async ({
   await expect(page.getByLabel('Volume')).toHaveValue('30');
 });
 
+test('turning the phone keeps the castle in view', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: /First Strike/ }).click();
+  await expect(page.getByText('6 shots left')).toBeVisible();
+  const castleX = (): Promise<number> =>
+    page.evaluate(() => {
+      const { cameraRig } = (window as unknown as { siegeDebug: ViewApp })
+        .siegeDebug;
+      const { camera } = cameraRig;
+      const at = camera.position.clone().set(69, 4, 0);
+      return at.project(camera).x;
+    });
+  expect(Math.abs(await castleX())).toBeLessThan(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => Math.abs(await castleX())).toBeLessThan(1);
+});
+
 test('every environment loads from the level file', async ({ page }) => {
   const problems = await ready(page);
-  for (const id of ['desert_day', 'snow_day', 'sunset', 'countryside_day']) {
+  for (const id of ['river_valley', 'snow_day', 'sunset', 'countryside_day']) {
     await page.evaluate(async (background) => {
       const app = (window as unknown as { siegeDebug: DebugApp }).siegeDebug;
       const level = structuredClone(app.loader.raw.get('level_001')) as {

@@ -11,6 +11,7 @@ import { AssetLibrary, type ModelPart } from '../../src/render/AssetLibrary';
 import { CastleView } from '../../src/render/CastleView';
 import { Particles } from '../../src/render/effects/Particles';
 import { terrainHeight } from '../../src/render/environments/EnvironmentView';
+import { inRiver, riverDistance } from '../../src/render/environments/river';
 import {
   isEnvironmentId,
   PRESETS,
@@ -144,9 +145,23 @@ describe('environments', () => {
   it('draws flat ground wherever the physics ground is played on', () => {
     for (let x = -45; x <= 150; x += 5) {
       for (let z = -26; z <= 100; z += 5) {
+        if (riverDistance(x, z) < 9) continue;
         expect(terrainHeight(x, z, 30)).toBe(0);
       }
     }
-    expect(terrainHeight(40, -200, 30)).toBeGreaterThan(5);
+    expect(terrainHeight(140, -200, 30)).toBeGreaterThan(5);
+  });
+
+  it('runs the river between the trebuchet and every castle', () => {
+    expect(inRiver(27, 0)).toBe(true);
+    expect(terrainHeight(27, 0, 30)).toBeLessThan(-1);
+    for (let z = -10; z <= 10; z += 1) {
+      expect(inRiver(0, z)).toBe(false); // the siege camp
+      for (const id of loader.ids) {
+        for (const c of loader.load(id).castle.components) {
+          expect(inRiver(c.position.x, z)).toBe(false);
+        }
+      }
+    }
   });
 });

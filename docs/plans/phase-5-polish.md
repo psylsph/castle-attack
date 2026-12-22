@@ -26,7 +26,7 @@ Replace all grey-box with final assets, add the four environments, the effects l
   | Preset | Key traits |
   |---|---|
   | countryside_day | green hills, trees, blue sky, warm sun |
-  | desert | pale sand, blue sky, date palms, mud-brick houses, separate mesas (reworked after playtest: the castle blended in) |
+  | river valley | replaces desert at the owner's request: lush green hills and woods, as in northern Europe |
   | snow | cool light, white terrain, pines |
   | sunset | orange sky, long shadows, silhouette mood |
 - [x] **T5.5** Environment applied per level via `environment.background`; transitions on level load (fade).

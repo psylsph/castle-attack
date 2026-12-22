@@ -38,9 +38,9 @@ Difficulty ramp per spec §2.5 and §17 unlock table. Each entry: design intent,
   Wall section + basic gatehouse; wood gate (weak point). 4 shots, destroy 70% or destroy the gate (`destroySpecific`).
 - [x] **T6.6 — level_003 "Twin Towers"** (difficulty 2, countryside)
   Two square towers + connecting wall; reinforce one side with stone, leave one weak. 5 shots, destroy both tower tops (`destroyTarget` on tower-top ids).
-- [x] **T6.7 — level_004 "Mixed Fortifications"** (difficulty 2, desert)
+- [x] **T6.7 — level_004 "Mixed Fortifications"** (difficulty 2, river valley)
   Mixed stone/wood compound; introduces material reading (spec §2.2). 5 shots, destroy 75%.
-- [x] **T6.8 — level_005 "Fire From Above"** (difficulty 3, desert) — **unlock: Fire Pot**
+- [x] **T6.8 — level_005 "Fire From Above"** (difficulty 3, river valley) — **unlock: Fire Pot**
   Wooden-platform fortification; stone alone inefficient. 4 shots, destroy 80%; fire pot DoT shines.
 - [x] **T6.9 — level_006 "Windward Keep"** (difficulty 3, snow) — **unlock: improved counterweight (spec §17)**
   Wind vector introduced (spec §13 environment.wind); tower height demands angle correction. 5 shots, destroy keep 85%.

@@ -268,3 +268,8 @@ that is still true of level 9, whose goal could rise if playtests find it too ea
 Measure with `--counterweight 500`.
 
 **Fine aim:** Power and Release have − and + buttons: one degree a tap, repeating while held.
+
+**Settings:** the spec's desert was dropped after playtesting; castles belong in green,
+hilly country near rivers. Every setting now has higher hills and a river across the field
+at x ≈ 27, well short of every castle (x ≥ 57), so it does not affect play. It is drawn
+only: the physics ground is flat, and a shot landing there splashes and vanishes.

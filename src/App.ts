@@ -119,6 +119,7 @@ export class App {
   private lastHudMs = 0;
   private lastSampleMs = 0;
   private worstFrameMs = 0;
+  private viewWidth = 0;
 
   constructor(canvas: HTMLCanvasElement, assets: AssetLibrary) {
     this.assets = assets;
@@ -135,6 +136,10 @@ export class App {
     this.scene.onResize((width, height) => {
       this.cameraRig.setViewport(width, height);
       this.frameLevel();
+      // Turning a phone needs a new view; its address bar sliding away (a change
+      // of height only) must not undo the player's own panning.
+      if (width !== this.viewWidth) this.cameraRig.resetToDefault();
+      this.viewWidth = width;
     });
     this.cameraRig.setViewport(window.innerWidth, window.innerHeight);
 

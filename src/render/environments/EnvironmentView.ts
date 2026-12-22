@@ -8,14 +8,22 @@
 import * as THREE from 'three';
 import type { AssetLibrary } from '../AssetLibrary';
 import type { EnvironmentPreset, PropSpec } from './presets';
+import {
+  River,
+  RIVER_HALF_WIDTH,
+  riverBed,
+  riverDistance,
+  riverX,
+} from './river';
 
 const FIELD = { left: -45, right: 150, back: -26 };
 const GROUND = { width: 1300, back: -560, front: 340 };
 const SKY_RADIUS = 800;
 /** Nothing may stand between the trebuchet and the castle. */
 const LANE_HALF_WIDTH = 9;
-/** Turned to show the camera their front. */
-const HOUSES = ['cottage', 'adobe'];
+/** Hills keep back from the river, which leaves it a valley (m). */
+const VALLEY_HALF_WIDTH = 75;
+const BRIDGE_Z = -14;
 const CLOUD_SPEED = 0.8; // m/s
 const CLOUD_SPAN = 900;
 
@@ -37,15 +45,20 @@ export function noise2(x: number, y: number): number {
   );
 }
 
-/** Drawn ground height: zero over the whole field of play. */
+/** Drawn ground height: zero over the field of play, but for the river. */
 export function terrainHeight(x: number, z: number, hills: number): number {
   const beyond = Math.max(FIELD.back - z, 0);
   const side =
     Math.max(FIELD.left - x, x - FIELD.right, 0) *
     THREE.MathUtils.smoothstep(-z, 0, 30);
   const rise = THREE.MathUtils.smoothstep(beyond + side * 0.5, 0, 170);
+  const valley = THREE.MathUtils.smoothstep(
+    riverDistance(x, z),
+    RIVER_HALF_WIDTH,
+    VALLEY_HALF_WIDTH,
+  );
   const roll = noise2(x / 62 + 40, z / 62) * 0.7 + noise2(x / 23, z / 23) * 0.3;
-  return rise * hills * (0.25 + 1.1 * roll);
+  return rise * valley * hills * (0.25 + 1.1 * roll) + riverBed(x, z);
 }
 
 export class EnvironmentView {
@@ -53,6 +66,7 @@ export class EnvironmentView {
   private readonly sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private readonly clouds = new THREE.Group();
   private readonly owned: { dispose(): void }[] = [];
+  private readonly river: River;
   private readonly random: () => number;
 
   constructor(assets: AssetLibrary, preset: EnvironmentPreset) {
@@ -62,7 +76,22 @@ export class EnvironmentView {
       return seed / 4294967296;
     };
     this.sky = this.buildSky(preset);
-    this.root.add(this.sky, this.buildGround(assets, preset), this.clouds);
+    this.river = new River(preset.water, preset.sky.horizon);
+    this.owned.push(this.river);
+    this.root.add(
+      this.sky,
+      this.buildGround(assets, preset),
+      this.river.mesh,
+      this.clouds,
+    );
+    this.addInstances(
+      this.root,
+      assets,
+      'bridge',
+      [new THREE.Matrix4().makeTranslation(riverX(BRIDGE_Z), 0, BRIDGE_Z)],
+      undefined,
+      true,
+    );
     for (const prop of preset.props) {
       this.addInstances(
         this.root,
@@ -78,6 +107,7 @@ export class EnvironmentView {
   }
 
   update(dt: number, camera: THREE.Camera): void {
+    this.river.update(dt);
     this.sky.position.copy(camera.position); // never closer, never clipped
     for (const cloud of this.clouds.children) {
       cloud.position.x += CLOUD_SPEED * dt;
@@ -157,6 +187,9 @@ export class EnvironmentView {
       if (x > -22 && x < 110) {
         mixed.lerp(path, 0.75 * THREE.MathUtils.clamp(1.3 - wear - edge, 0, 1));
       }
+      // Bare earth where the bank meets the water.
+      const bank = Math.abs(riverDistance(x, z) - RIVER_HALF_WIDTH) / 2.2;
+      mixed.lerp(path, 0.6 * THREE.MathUtils.clamp(1.2 - bank - edge, 0, 1));
       mixed.toArray(colors, i * 3);
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -182,6 +215,8 @@ export class EnvironmentView {
       const half = 95 + Math.max(0, -z) * 0.9;
       const x = 38 + (random() * 2 - 1) * half;
       if (Math.abs(z) < LANE_HALF_WIDTH) continue;
+      if (riverDistance(x, z) < RIVER_HALF_WIDTH + 3) continue;
+      if (Math.hypot(x - riverX(BRIDGE_Z), z - BRIDGE_Z) < 13) continue;
       if (prop.clustered === true && noise2(x / 34 + 9, z / 34) < 0.5) continue;
       const [low, high] = prop.scale;
       const size = low + random() * (high - low);
@@ -191,7 +226,7 @@ export class EnvironmentView {
           new THREE.Vector3(x, terrainHeight(x, z, hills) - 0.05, z),
           new THREE.Quaternion().setFromAxisAngle(
             new THREE.Vector3(0, 1, 0),
-            HOUSES.includes(prop.model) ? (turn - Math.PI) * 0.2 : turn,
+            prop.model === 'cottage' ? (turn - Math.PI) * 0.2 : turn,
           ),
           new THREE.Vector3(size, size, size),
         ),
@@ -205,13 +240,12 @@ export class EnvironmentView {
     { mountains }: EnvironmentPreset,
   ): void {
     const { random } = this;
-    const count = mountains.count ?? 9;
-    const spacing = 1035 / count;
+    const count = 9;
     const places = Array.from({ length: count }, (_, i) => {
       const width = 190 + random() * 130;
       return new THREE.Matrix4().compose(
         new THREE.Vector3(
-          45 + (i - (count - 1) / 2) * spacing + random() * 40,
+          45 + (i - (count - 1) / 2) * 115 + random() * 40,
           0,
           -430 - random() * 90,
         ),

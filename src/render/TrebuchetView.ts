@@ -4,6 +4,7 @@ import type { AmmoDef, AmmoId } from '../data/ammunition';
 import type { LevelSession } from '../game/LevelSession';
 import type { BodyPose } from '../game/Trebuchet';
 import type { AssetLibrary } from './AssetLibrary';
+import { inRiver } from './environments/river';
 
 const ROPE_RADIUS = 0.028;
 const CHAIN_RADIUS = 0.045;
@@ -23,6 +24,9 @@ export class TrebuchetView {
   private readonly strand = new THREE.CylinderGeometry(1, 1, 1, 6);
   private shot: { id: AmmoId; main: THREE.Group; second: THREE.Group } | null =
     null;
+
+  /** The shot fell in the river and stays under until the next one. */
+  private sunk = false;
 
   private readonly from = new THREE.Vector3();
   private readonly to = new THREE.Vector3();
@@ -59,7 +63,12 @@ export class TrebuchetView {
 
     const held = state === 'loaded' || state === 'firing';
     const radius = trebuchet.projectileRadius;
-    shot.main.visible = held || trebuchet.projectileIntact;
+    const { position } = poses.projectile;
+    if (held) this.sunk = false;
+    else if (position.y < 0.6 && inRiver(position.x, position.z)) {
+      this.sunk = true;
+    }
+    shot.main.visible = held || (trebuchet.projectileIntact && !this.sunk);
     this.pouch.visible = held;
     this.pouch.position.copy(shot.main.position);
     this.pouch.scale.setScalar(radius);
@@ -75,7 +84,7 @@ export class TrebuchetView {
       stretch(rope, this.from, this.to, ROPE_RADIUS);
     });
 
-    shot.second.visible = chainBody !== null;
+    shot.second.visible = chainBody !== null && !this.sunk;
     this.chain.visible = chainBody !== null && shot.main.visible;
     if (chainBody !== null) {
       applyPose(shot.second, {

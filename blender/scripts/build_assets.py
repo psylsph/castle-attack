@@ -451,36 +451,15 @@ def scenery_set():
         m.blob("foliage", (x, y, z), r, (1, 0.85, 1), rough=0.22, detail=2, seed=i, smooth=False)
     yield m
 
-    m = Model("palm")
-    trunk = [(0, -0.1), (0.12, 1.2), (0.36, 2.5), (0.74, 3.7), (1.2, 4.7)]
-    for i, (a, b) in enumerate(zip(trunk, trunk[1:])):
-        m.beam("bark", (a[0], a[1], 0), (b[0], b[1] + 0.06, 0), 0.34 - i * 0.04)
-    for i in range(11):  # fronds arch out and droop
-        turn = 2 * math.pi * i / 11 + 0.2
-        lift = 0.55 if i % 2 else 0.15
-        out = (math.cos(turn), math.sin(turn))
-        spine = [(0, 0, 0.1), (0.9, lift, 0.34), (1.75, lift - 0.3, 0.3), (2.4, lift - 1.15, 0.05)]
-        edges = [
-            [(1.2 + out[0] * r - out[1] * w * k, 4.7 + y, out[1] * r + out[0] * w * k) for k in (-1, 1)]
-            for r, y, w in spine
-        ]
-        for a, b in zip(edges, edges[1:]):
-            m.sheet("foliage", [a[0], a[1], b[1], b[0]])
-    for i in range(3):
-        m.blob("bark", (1.2 + 0.2 * math.cos(i * 2.1), 4.5, 0.2 * math.sin(i * 2.1)), 0.15, detail=1)
-    yield m
-
-    m = Model("adobe")  # flat-roofed mud-brick house
-    m.box("plaster", (0, 1.3, 0), (5, 2.6, 3.6), bevel=0.12)
-    m.box("plaster", (-1.1, 3.4, -0.3), (2.6, 1.7, 2.6), bevel=0.12)
-    for z in (-1.7, 1.7):  # parapet
-        m.box("plaster", (0, 2.75, z), (5, 0.35, 0.22), bevel=0.05)
-    m.box("plaster", (2.4, 2.75, 0), (0.22, 0.35, 3.6), bevel=0.05)
-    for x in (-1.8, -0.9, 0, 0.9, 1.8):
-        m.cone("timber", (x, 2.3, 1.85), 0.08, 0.08, 0.5, sides=6, axis="z")
-    m.box("timber", (0.9, 0.85, 1.8), (0.9, 1.7, 0.08), bevel=0.02)
-    m.box("timber", (-1.2, 1.5, 1.8), (0.6, 0.6, 0.08), bevel=0.02)
-    m.box("timber", (-1.1, 3.5, 1.0), (0.5, 0.6, 0.08), bevel=0.02)
+    m = Model("bridge")  # humpbacked stone bridge along x, over a 12 m river
+    deck = [(x, 1.5 * math.cos(x / 10 * math.pi / 2)) for x in range(-10, 11, 2)]
+    for (x0, y0), (x1, y1) in zip(deck, deck[1:]):
+        m.beam("rock", (x0 - 0.05, y0, 0), (x1 + 0.05, y1, 0), 0.5, 3.4)
+        for z in (-1.6, 1.6):
+            m.beam("stone", (x0, y0 + 0.55, z), (x1, y1 + 0.55, z), 0.7, 0.35)
+    for x in (-6.6, 0, 6.6):
+        top = 1.5 * math.cos(x / 10 * math.pi / 2)
+        m.box("stone", (x, (top - 1.8) / 2, 0), (1.3, top + 1.8, 3.6), bevel=0.08)
     yield m
 
     m = Model("bush")
@@ -539,12 +518,6 @@ def scenery_set():
         m._add(part, "mountain", Matrix.Identity(4))
         m._add(caps, "snow", Matrix.Identity(4))
         yield m
-
-    m = Model("mesa")  # scree slope under a sheer cap, with a lower shoulder
-    m.cone("rock", (0, 0.17, 0), 0.5, 0.33, 0.36, sides=13, smooth=False)
-    m.cone("rock", (0, 0.62, 0), 0.31, 0.27, 0.58, sides=11, smooth=False)
-    m.cone("rock", (0.24, 0.36, 0.05), 0.2, 0.15, 0.4, sides=8, smooth=False)
-    yield m
 
     m = Model("cloud")
     for i, (x, y, r) in enumerate(((0, 0.1, 1.0), (1.1, 0, 0.75), (-1.1, 0, 0.7), (0.5, 0.55, 0.7), (1.9, -0.1, 0.45))):

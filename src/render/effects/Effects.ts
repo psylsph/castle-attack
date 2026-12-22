@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { LevelSession } from '../../game/LevelSession';
 import type { Vector3 } from '../../game/types';
+import { inRiver } from '../environments/river';
 import { Particles } from './Particles';
 
 export interface EffectsOptions {
@@ -24,6 +25,7 @@ const SPLINTER = [color(0x8a5a30), color(0xa8733f), color(0x6d4422)];
 const SPARK = [color(0xffd890), color(0xffb860)];
 const GLASS = [color(0xbfe4f2), color(0xe6f6fc)];
 const CONFETTI = [0xc92a23, 0xf0b429, 0x3f8f4f, 0x3a72b8, 0xf6ecd2].map(color);
+const SPLASH = [color(0xe8f4f8), color(0xb9d8e4)];
 const TRAIL = color(0xfff8e8);
 
 const FLASH_TIME = 0.35;
@@ -109,7 +111,24 @@ export class Effects {
 
   // ------------------------------------------------------------ one-shots
 
+  private splash(at: Vector3): void {
+    this.burst(this.puffs, 34, () => ({
+      position: jitter({ x: at.x, y: 0, z: at.z }, 0.8),
+      velocity: { x: between(-3, 3), y: between(3, 9), z: between(-3, 3) },
+      color: pick(SPLASH),
+      opacity: 0.8,
+      size: between(0.3, 0.7),
+      endSize: 0.9,
+      life: between(0.6, 1.2),
+      gravity: 12,
+    }));
+  }
+
   private impact(at: Vector3): void {
+    if (at.y < 1 && inRiver(at.x, at.z)) {
+      this.splash(at);
+      return;
+    }
     this.burst(this.puffs, 7, () => ({
       position: jitter(at, 0.3),
       velocity: scatter(2.5, 1.5),
