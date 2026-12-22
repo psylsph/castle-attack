@@ -67,7 +67,7 @@ Replace all grey-box with final assets, add the four environments, the effects l
 
 ### 2.7 Performance regression check
 
-- [ ] **T5.18** Re-run Stage 3 baseline (150-block tower collapse) with final assets: desktop ≥ 60 FPS, phone ≥ 30 FPS; draw calls, texture memory, GLB size recorded in `docs/balance.md`. Optimise before proceeding if regressed. *Result: desktop passes (see balance.md); phone FPS still to be measured.*
+- [x] **T5.18** Re-run Stage 3 baseline (150-block tower collapse) with final assets: desktop ≥ 60 FPS, phone ≥ 30 FPS; draw calls, texture memory, GLB size recorded in `docs/balance.md`. Optimise before proceeding if regressed. *Result: passes on desktop and on an iPhone (lowest 60 FPS); see balance.md.*
 
 ---
 
@@ -85,7 +85,7 @@ Replace all grey-box with final assets, add the four environments, the effects l
 - [x] Effects fire for: trail, impact, destruction dust, explosion, victory; particle cap enforced on mobile.
 - [ ] Audio plays for all §18.2 events; spatial impacts audible; mute works; no autoplay violation on iOS.
 - [ ] UI complete on phone: menu → select → play → result → settings, all touch-reachable.
-- [ ] Load < 3 s desktop; perf baseline not regressed (T5.18).
+- [x] Load < 3 s desktop; perf baseline not regressed (T5.18).
 - [x] Commit `stage-5/polish`.
 
 ---

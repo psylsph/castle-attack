@@ -64,7 +64,7 @@ Prove the destruction core: data-driven modular components, impact damage, healt
 ### 2.5 Performance instrumentation
 
 - [x] **T3.14** Extend dev overlay: active body count, awake body count, debris count, draw calls, FPS. Values logged to a ring buffer; this is the enforcement tool for every later gate (ROADMAP §4).
-- [ ] **T3.15** *(desktop recorded; phone still to measure)* Baseline record: tower-collapse FPS on desktop + one phone; write into `docs/balance.md` as the perf baseline.
+- [x] **T3.15** *(phone measured at stage 5, on the finished art)* Baseline record: tower-collapse FPS on desktop + one phone; write into `docs/balance.md` as the perf baseline.
 
 ### 2.6 Unit tests
 

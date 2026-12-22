@@ -206,10 +206,12 @@ The same run as the stage 3 baseline, on the finished art (production build,
 
 | Measure | Stage 4 grey-box | Stage 5 | Phone |
 |---|---:|---:|---|
-| Minimum FPS | 1313 | 1855 | not measured |
+| Minimum FPS | 1313 | 1855 | 60 (iPhone) |
 | Worst single frame | 12.7 ms | 13.2 ms | not measured |
 | Peak draw calls | 334 | 76 | not measured |
 
+- **Phone:** lowest reading seen by the player on an iPhone, 2026-12-22 (model not
+  recorded). Target 30. The other phone rows were not read.
 - **Draw calls:** castle pieces are instanced per model and damage state.
 - **Warm-up:** drawing one frame with the hidden effects shown at level load removed
   a 41 ms stall when the first shot left the sling. Compiling shaders was not enough.
