@@ -337,7 +337,10 @@ export class CastleBuilder {
         component.physics.bodyType === 'fixed'
           ? INTERACTION_GROUPS.STATIC
           : INTERACTION_GROUPS.DYNAMIC,
-      );
+      )
+      // Collision events let the DamageSystem (T3.7) route projectile hits to
+      // the struck component; non-projectile pairs are filtered there.
+      .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS);
     return desc;
   }
 

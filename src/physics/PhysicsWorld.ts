@@ -1,6 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type {
   ColliderDesc,
+  ColliderHandle,
+  EventQueue,
   RigidBody,
   RigidBodyDesc,
   Vector,
@@ -29,10 +31,12 @@ const DEFAULT_GRAVITY: Vector = { x: 0, y: -9.81, z: 0 };
  */
 export class PhysicsWorld {
   readonly world: World;
+  private readonly eventQueue: EventQueue;
   private readonly registry = new BodyRegistry<PhysicsEntity>();
 
-  private constructor(world: World) {
+  private constructor(world: World, eventQueue: EventQueue) {
     this.world = world;
+    this.eventQueue = eventQueue;
   }
 
   /**
@@ -45,13 +49,39 @@ export class PhysicsWorld {
     if (config.numSolverIterations !== undefined) {
       world.numSolverIterations = config.numSolverIterations;
     }
-    return new PhysicsWorld(world);
+    // autoDrain clears the queue before each step, so draining once per step
+    // (T3.7) never accumulates unbounded events.
+    const eventQueue = new RAPIER.EventQueue(true);
+    return new PhysicsWorld(world, eventQueue);
   }
 
-  /** Advance the simulation by a fixed dt (seconds). */
+  /**
+   * Advance the simulation by a fixed dt (seconds), collecting this step's
+   * collision events into the owned event queue.
+   */
   step(dt: number): void {
     this.world.timestep = dt;
-    this.world.step();
+    this.world.step(this.eventQueue);
+  }
+
+  /**
+   * Drain this step's collision start/stop events (T3.7). Call once per step,
+   * AFTER `step()`. `started` is true when the pair began touching this step.
+   */
+  drainCollisionEvents(
+    f: (
+      handle1: ColliderHandle,
+      handle2: ColliderHandle,
+      started: boolean,
+    ) => void,
+  ): void {
+    this.eventQueue.drainCollisionEvents(f);
+  }
+
+  /** Release the event queue and the world (level teardown). */
+  dispose(): void {
+    this.eventQueue.free();
+    this.world.free();
   }
 
   /** Create a rigid body and register its handle → entity mapping. */

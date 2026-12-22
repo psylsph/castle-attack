@@ -78,6 +78,50 @@ at release (elevation = φ_release − 90°).
   pendulum (its swing phase feeds back on the arm). Acceptable for a prototype
   preview; a refinement (lookup table over release angle) is a Stage 5+ option.
 
+## Damage model (stage 3, T3.7–T3.10)
+
+Spec §9.4 "suggested initial model", implemented in `src/game/DamageSystem.ts`:
+
+```
+impactEnergy = 0.5 · projectileMass · min(impactSpeed, V_MAX)²
+damage       = impactEnergy · materialDamageMult · projectileDamageMult
+```
+
+`impactSpeed` is the projectile velocity captured on the physics step *before*
+the collision step (a post-solve read would miss the impact — the shot may have
+stopped or bounced). Only PROJECTILE ↔ castle-component collision pairs count
+(collision-group filter); hits with `impactEnergy < minImpactEnergy` are
+tlancing contacts and are ignored. Components within `splashRadius` of the
+impact point take `splashFactor` of the direct damage (T3.8).
+
+With the stage-3 defaults (`projectileDamageMult = 0.03`, 10 kg projectile) and
+the release speeds above, a default shot (28.73 m/s → 4127 J) deals **~124
+damage per direct hit**. Impact speed is approximated by release speed
+(same-elevation target); the real capture varies with trajectory geometry:
+
+| Material | HP | Direct hits to destroy |
+|---|---:|---:|
+| Glass | 50 | 1 |
+| Wood | 100 | 1 |
+| Stone | 300 | 3 |
+| Reinforced stone | 600 | 5 |
+| Iron | 1000 | 9 |
+
+Stone — the primary castle material — cracks visibly before it breaks:
+hit 1 → 176/300 (damaged, ≤ ⅔), hit 2 → 52/300 (critical, ≤ ⅓), hit 3 →
+destroyed. Splash (25%) chips neighbours and accelerates collapse.
+
+`V_MAX = 60 m/s` clamps extreme velocities (spec §9.4 balancing limit): the
+observed max release is 33 m/s, so normal shots are never clamped — only
+pathologically accelerated projectiles (e.g. a long free-fall) hit the cap
+(18000 J → 540 damage). All `materialDamageMult` values are currently 1.0 (the
+stage-4 tuning hook); HP is the only per-material differentiator for now.
+
+Health states (spec §8.4, `healthStateFor`): healthy > ⅔ · damaged > ⅓ ·
+critical > 0 · destroyed ≤ 0. Stage 3 expresses them as grey-box tint
+darkening (`STATE_TINT_FACTOR`: 1.0 / 0.72 / 0.5 / 0.35); crack textures and
+mesh swaps arrive in stage 5.
+
 ## Physics limits (spec §19.2)
 
 - Observed max release speed ≈ **33 m/s** (pullback 180°). Projectile CCD is on;
@@ -95,6 +139,11 @@ at release (elevation = φ_release − 90°).
 | `LOADED_ARM_MIN/MAX_DEG` | `src/game/Trebuchet.ts` | 180 / 220 (pullback → loaded angle) |
 | `SETTLE_TIMEOUT` | `src/game/Trebuchet.ts` | 5.0 s (re-hold cap; see reset note) |
 | Projectile mass / radius | `src/game/Trebuchet.ts` | 10 kg / 0.25 m |
+| `projectileDamageMult` (default) | `src/game/DamageSystem.ts` | 0.03 |
+| `maxImpactVelocity` (V_MAX) | `src/game/DamageSystem.ts` | 60 m/s |
+| `minImpactEnergy` | `src/game/DamageSystem.ts` | 100 J |
+| `splashRadius` / `splashFactor` | `src/game/DamageSystem.ts` | 2 m / 0.25 |
+| `STATE_TINT_FACTOR` (healthy/damaged/critical/destroyed) | `src/game/DamageSystem.ts` | 1.0 / 0.72 / 0.5 / 0.35 |
 
 **Reset note:** a steep early release leaves the arm + pendulum counterweight
 oscillating past any velocity epsilon, so re-hold uses a 5 s settle timeout after
