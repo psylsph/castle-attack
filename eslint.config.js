@@ -16,6 +16,14 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
+    // Node-run tooling (asset generators etc.): needs Node globals for
+    // no-undef (Buffer, console, process, ...).
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {

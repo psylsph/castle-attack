@@ -1,0 +1,72 @@
+import type * as THREE from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/**
+ * GLB/GLTF asset loader with in-flight + completed caching
+ * (stage 1, T1.18).
+ *
+ * `load(id)` resolves to a *shared* `GLTF`; callers that need multiple
+ * instances must `gltf.scene.clone()` themselves. From Stage 2 on,
+ * `assetCatalog.json` (ROADMAP D10) maps model ids → paths; Stage 1 uses
+ * paths relative to `baseUrl` directly.
+ */
+export class ResourceManager {
+  private readonly loader = new GLTFLoader();
+  private readonly inFlight = new Map<string, Promise<GLTF>>();
+  private readonly loaded = new Map<string, GLTF>();
+  private readonly baseUrl: string;
+
+  constructor(baseUrl = '/assets/') {
+    this.baseUrl = baseUrl;
+  }
+
+  /** Load (or return the cached) GLTF for `id`, e.g. 'models/test/cube.glb'. */
+  load(id: string): Promise<GLTF> {
+    const cached = this.loaded.get(id);
+    if (cached !== undefined) return Promise.resolve(cached);
+
+    const pending = this.inFlight.get(id);
+    if (pending !== undefined) return pending;
+
+    const promise = this.loader.loadAsync(this.baseUrl + id).then(
+      (gltf) => {
+        this.loaded.set(id, gltf);
+        this.inFlight.delete(id);
+        return gltf;
+      },
+      (error: unknown) => {
+        // Drop the entry so the failed id can be retried.
+        this.inFlight.delete(id);
+        throw error;
+      },
+    );
+
+    this.inFlight.set(id, promise);
+    return promise;
+  }
+
+  /** True when `id` has finished loading (cache hit without a promise). */
+  isLoaded(id: string): boolean {
+    return this.loaded.has(id);
+  }
+
+  /** Dispose GPU resources of every loaded GLTF. Call on teardown. */
+  dispose(): void {
+    for (const gltf of this.loaded.values()) {
+      gltf.scene.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        const material = mesh.material;
+        if (Array.isArray(material)) {
+          for (const entry of material) entry.dispose();
+        } else {
+          material.dispose();
+        }
+      });
+    }
+    this.loaded.clear();
+    this.inFlight.clear();
+  }
+}
