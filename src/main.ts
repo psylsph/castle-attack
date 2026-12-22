@@ -27,6 +27,12 @@ import {
   type TrebuchetState,
 } from './game/Trebuchet';
 import { TrajectoryPreview } from './game/TrajectoryPreview';
+import { EventBus } from './core/EventBus';
+import { CastleBuilder, type Castle } from './game/CastleBuilder';
+import { DamageSystem } from './game/DamageSystem';
+import { DestructionSystem } from './game/DestructionSystem';
+import { loadMaterials } from './data/materials';
+import { buildTowerFixture } from './data/fixtures/tower';
 
 declare global {
   interface Window {
@@ -43,6 +49,8 @@ interface SiegeDebug {
   controls: ControlsUI;
   loop: GameLoop;
   input: InputManager;
+  castle: Castle;
+  destruction: DestructionSystem;
 }
 
 /** Camera target bounds, widened so tracked flight covers the full range. */
@@ -119,6 +127,31 @@ async function main(): Promise<void> {
   const preview = new TrajectoryPreview(scene.scene, { groundY: 0 });
   preview.update(trebuchet.getPredictedRelease());
 
+  // Stage 3: the gate tower + destruction systems (T3.13). Damage reacts to
+  // projectile collisions and emits `component:destroyed`; Destruction detaches
+  // the component and spawns capped debris in response (via the event bus).
+  const eventBus = new EventBus();
+  const materials = loadMaterials();
+  const castle = new CastleBuilder(physics, scene.scene, materials).build({
+    components: buildTowerFixture(),
+    connections: [],
+  });
+  const damage = new DamageSystem({
+    physics,
+    castle,
+    eventBus,
+    materials,
+    getProjectileVelocity: () => trebuchet.getProjectileVelocity(),
+  });
+  const debrisRoot = new THREE.Group();
+  scene.scene.add(debrisRoot);
+  const destruction = new DestructionSystem({
+    physics,
+    castle,
+    eventBus,
+    debrisRoot,
+  });
+
   const overlay = createDevOverlay();
   document.body.appendChild(overlay);
 
@@ -178,23 +211,34 @@ async function main(): Promise<void> {
   });
 
   const loop = new GameLoop();
-  // Trebuchet state advances before the physics step so kinematic targets and
-  // the release switch take effect in the same step (validated by the probe).
+  // Per fixed step, in registration order: advance the trebuchet state machine,
+  // sample the projectile velocity BEFORE the solver, step physics, then route
+  // this step's collision events to the damage system (T3.7–T3.10). Destruction
+  // reacts to `component:destroyed` synchronously inside postStep via the bus.
   loop.onPhysicsStep(() => {
     trebuchet.fixedUpdate(PHYSICS_STEP);
   });
   loop.onPhysicsStep(() => {
+    damage.preStep();
+  });
+  loop.onPhysicsStep(() => {
     physics.step(PHYSICS_STEP);
+  });
+  loop.onPhysicsStep(() => {
+    damage.postStep();
   });
 
   // null forces the transition logic to run once on the first frame, applying
   // the correct initial UI/preview state (the trebuchet starts 'loaded').
   let lastState: TrebuchetState | null = null;
-  let fpsAccum = 0;
-  let fpsFrames = 0;
-  let fps = 0;
+  let lastFrameMs = performance.now();
 
-  loop.onRenderFrame((dt) => {
+  loop.onRenderFrame(() => {
+    // Real frame delta for debris aging. The render callback receives the
+    // interpolation alpha (not dt); FPS comes from the loop's own 0.5 s window.
+    const nowMs = performance.now();
+    const realDt = Math.min((nowMs - lastFrameMs) / 1000, 0.1);
+    lastFrameMs = nowMs;
     // React to trebuchet state transitions (fire / resolve / re-load).
     if (trebuchet.state !== lastState) {
       const nowLoaded = trebuchet.state === 'loaded';
@@ -219,25 +263,37 @@ async function main(): Promise<void> {
     }
 
     trebuchet.syncRender();
+    castle.syncRender();
+    destruction.update(realDt);
     cameraRig.update();
     scene.render(cameraRig.camera);
 
-    fpsAccum += dt;
-    fpsFrames += 1;
-    if (fpsAccum >= 0.5) {
-      fps = fpsFrames / fpsAccum;
-      fpsAccum = 0;
-      fpsFrames = 0;
-    }
+    // Dev overlay (T3.14): FPS, body / awake / debris counts, draw calls.
+    let awake = 0;
+    physics.world.bodies.forEach((body) => {
+      if (!body.isSleeping()) awake += 1;
+    });
     overlay.textContent =
-      `FPS: ${fps.toFixed(0)} · Bodies: ${physics.bodyCount} · ` +
+      `FPS: ${loop.fps.toFixed(0)} · Bodies: ${physics.bodyCount} (awake ${awake}) · ` +
+      `Debris: ${destruction.debrisCount} · Draws: ${scene.renderer.info.render.calls} · ` +
       `State: ${trebuchet.state}`;
   });
 
   loop.start();
   loading?.remove();
 
-  window.siegeDebug = { physics, scene, cameraRig, trebuchet, preview, controls, loop, input };
+  window.siegeDebug = {
+    physics,
+    scene,
+    cameraRig,
+    trebuchet,
+    preview,
+    controls,
+    loop,
+    input,
+    castle,
+    destruction,
+  };
 }
 
 void main();
