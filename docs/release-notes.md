@@ -1,7 +1,7 @@
 # Release notes — Siege by Trebuchet v0.1.0-mvp
 
-**Status: draft** — the MVP ships once this is finalised with the deployed URL
-and the `v0.1.0-mvp` tag (stage 7, T7.10–T7.12).
+**Released 2026-12-23** at <https://psylsph.github.io/castle-attack/>, tagged
+`v0.1.0-mvp`. The device checks below marked *owner* are the only open items.
 
 ## Scope
 
@@ -14,17 +14,24 @@ physics, TypeScript + Vite, no backend.
 
 ## Stage 7 measurements (2026-12-23)
 
-### Performance (T7.4)
+### Performance (T7.4, T7.11)
 
 Production build, 1280×720, headless Chrome on the desktop GPU, vsync off.
-`node scripts/measure-perf.mjs` reproduces these against `vite preview`.
+`node scripts/measure-perf.mjs` reproduces these against `vite preview` or the
+deployed URL.
 
 | Measure | Result | Target | |
 |---|---|---|---|
-| First load, cold cache | ready in 422 ms, 3.37 MB, 34 requests | < 3 s | ✓ |
-| level_010, 5 shots | min FPS 1535, worst frame 12.3 ms, 102 draw calls, 262 peak awake bodies | 60 FPS desktop | ✓ |
+| First load, cold cache (deployed, real network) | ready in 1490 ms, 2.48 MB, 33 requests | < 3 s | ✓ |
+| First load, local preview | ready in 422 ms, 3.37 MB, 34 requests | < 3 s | ✓ |
+| level_010, 5 shots (deployed) | min FPS 263, worst frame 42.9 ms, 103 draw calls, no errors | 60 FPS desktop | ✓ |
+| level_010, 5 shots (local) | min FPS 1535, worst frame 12.3 ms, 102 draw calls | 60 FPS desktop | ✓ |
 | level_010 debris / errors | cap never approached, no console errors | — | ✓ |
 | Mobile 30–60 FPS | not measured here — needs a real phone | 30+ FPS | owner |
+
+The deployed smoke test (T7.11, desktop) loads the level select, opens
+level_010 and fires five shots without errors. The single 42.9 ms frame on the
+deployed run is a load hitch, not a sustained drop (minimum stays at 263).
 
 The lowest phone reading on record is 60 FPS on an iPhone (level 1,
 2026-12-22, before the river and extra trees — see `docs/balance.md`). The

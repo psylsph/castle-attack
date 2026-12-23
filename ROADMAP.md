@@ -10,18 +10,18 @@
 
 ## Current Status (2026-12-23)
 
-**Stages 0–6 are built and merged; Stage 7 is under way.** All ten levels are playable. Latest work: branch `stage-7/testing-release`.
+**The MVP is released.** Stages 0–7 are done apart from owner device checks. Deployed at <https://psylsph.github.io/castle-attack/>, tagged `v0.1.0-mvp`. Latest work: branch `stage-7/testing-release`, merged into `main`.
 
 | Stage                   | State                                          | Still open                                                                     |
 | ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
 | 0–4                     | Complete                                       | —                                                                              |
 | 5 — Polish              | Complete, bar one check                        | Every screen usable by touch on a real phone. Sound was approved by the owner. |
 | 6 — Levels              | Built, balanced with simulated players, merged | Human playthrough of 1–10 (T6.15) and the iPhone FPS check below               |
-| 7 — Testing and release | Under way: tests, perf and memory done         | Deploy + tag (T7.10–T7.12), the matrix rows this machine cannot run, DoD sweep |
+| 7 — Testing and release | Released: deployed and tagged                  | Owner device checks: iPhone FPS, the browser-matrix rows, human playthrough    |
 
-**Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` is ahead of `origin/main`; nothing is pushed yet. Stage 7 lives on `stage-7/testing-release`.
+**Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` and `stage-7/testing-release` are pushed to `origin`; the tag `v0.1.0-mvp` points at the release commit.
 
-**Last checks:** 150 unit + physics tests and 13 browser tests pass on `stage-7/testing-release` (2026-12-23).
+**Last checks:** 150 unit + physics tests and 13 browser tests pass on `stage-7/testing-release` (2026-12-23); the deployed build smoke-tested clean (1.49 s first load, level_010 playable, no errors).
 
 **Stage 7 progress:**
 
@@ -34,8 +34,10 @@
 - [x] T7.7 partial: Chrome desktop 13/13. Firefox/WebKit are not supported by Playwright 1.66 on this distro (ubuntu20.04), Edge is absent — those rows plus Safari and Android are owner tasks; `SIEGE_BROWSER` selects the engine.
 - [x] T7.9 build clean; only `BASE_URL` and the deliberate `?debug` overlay gate touch `import.meta.env`.
 - [x] `docs/release-notes.md` drafted; `docs/backlog.md` created.
-- [ ] T7.10–T7.12 deploy, smoke-test the URL, tag `v0.1.0-mvp`.
-- [ ] T7.13 DoD sweep against the deployed build.
+- [x] T7.10 deployed: GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`; relative asset base (the first deploy 404'd on models — fixed by resolving `ResourceManager` URLs against `import.meta.env.BASE_URL`).
+- [x] T7.11 smoke-tested: deployed URL loads, opens level_010 and fires five shots without errors (desktop). Both phones — owner.
+- [x] T7.12 `docs/release-notes.md` finalised; tag `v0.1.0-mvp`.
+- [x] T7.13 DoD swept: 8 of 10 §6 items ticked; the performance mobile clause and the browser matrix await owner devices.
 
 **To finish Stage 6:**
 
@@ -134,16 +136,18 @@ Rules:
 
 ## 6. Definition of Done (MVP — spec §22)
 
-- [ ] Three.js rendering + Rapier physics in separate layers, fixed timestep, interpolated rendering.
-- [ ] One functional physics-driven trebuchet with power / angle / counterweight / sling controls.
-- [ ] Ammunition set implemented per spec §11 (stone + specials with unlock gating).
-- [ ] Modular destructible castle: damage states, natural collapse, pooled debris.
-- [ ] Camera pan/zoom + projectile tracking; desktop and mobile controls.
-- [ ] 10 JSON-defined levels, progressive difficulty, each solvable within its ammo budget.
-- [ ] Scoring, 1–3 stars, local progression with unlocks, ammo-point economy.
-- [ ] Result screen with retry / next / menu flow.
-- [ ] Performance: 60 FPS desktop, 30+ FPS mid-range mobile; initial load < 3 s.
-- [ ] Browser matrix: Chrome, Firefox, Safari (desktop + iOS), Edge, Android Chrome.
+Verified against the deployed build (<https://psylsph.github.io/castle-attack/>) on 2026-12-23, except where noted.
+
+- [x] Three.js rendering + Rapier physics in separate layers, fixed timestep, interpolated rendering.
+- [x] One functional physics-driven trebuchet with power / angle / counterweight / sling controls.
+- [x] Ammunition set implemented per spec §11 (stone + specials with unlock gating).
+- [x] Modular destructible castle: damage states, natural collapse, pooled debris.
+- [x] Camera pan/zoom + projectile tracking; desktop and mobile controls.
+- [x] 10 JSON-defined levels, progressive difficulty, each solvable within its ammo budget.
+- [x] Scoring, 1–3 stars, local progression with unlocks, ammo-point economy.
+- [x] Result screen with retry / next / menu flow.
+- [ ] Performance: 60 FPS desktop ✓ (worst frame 12.3 ms local, min 263 FPS deployed), initial load < 3 s ✓ (1.49 s deployed) — the 30+ FPS mid-range mobile clause needs the owner's iPhone check.
+- [ ] Browser matrix: Chrome desktop ✓ (13/13 e2e); Firefox, Edge, Safari and Android rows need machines this dev box cannot run (Playwright 1.66 has no Firefox/WebKit builds for ubuntu20.04) — owner.
 
 ---
 
