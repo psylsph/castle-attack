@@ -15,7 +15,9 @@ export class ResourceManager {
   private readonly loaded = new Map<string, GLTF>();
   private readonly baseUrl: string;
 
-  constructor(baseUrl = '/assets/') {
+  // Follows Vite's base so the build works on a subpath (GitHub Pages) as
+  // well as at a domain root; `import.meta.env.BASE_URL` is './' in builds.
+  constructor(baseUrl = `${import.meta.env.BASE_URL}assets/`) {
     this.baseUrl = baseUrl;
   }
 
