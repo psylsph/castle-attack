@@ -6,7 +6,7 @@ Guidance for AI agents working in this repository.
 
 **Siege by Trebuchet** — a browser-based 3D physics puzzle game. Players operate trebuchets to destroy modular, destructible castles across 10 progressively harder levels. Three.js rendering + Rapier physics, TypeScript + Vite, JSON-driven levels, local progression via `localStorage`. Desktop + mobile from day one. MVP scope only — no backend, accounts, multiplayer, procedural generation or monetisation.
 
-The master plan is [`ROADMAP.md`](ROADMAP.md); the frozen source specification is [`siege_by_trebuchet_technical_specification.md`](siege_by_trebuchet_technical_specification.md) (§-references in the roadmap point into it). Stage-by-stage plans live in `docs/plans/`.
+The master plan is [`ROADMAP.md`](ROADMAP.md); the frozen source specification is [`siege_by_trebuchet_technical_specification.md`](siege_by_trebuchet_technical_specification.md) (§-references in the roadmap point into it). Stage-by-stage plans live in `docs/plans/`; the post-MVP expansion (levels 11–20 + four new ammo types) is planned in [`docs/plans/phase-8-expansion.md`](docs/plans/phase-8-expansion.md).
 
 ## Commands
 
@@ -48,4 +48,4 @@ Useful one-off scripts (`node scripts/<name>.mjs`):
 
 ## Current state (2026-12-23)
 
-**The MVP is released.** Stages 0-7 are complete and merged into `main`; deployed at https://psylsph.github.io/castle-attack/ and tagged `v0.1.0-mvp`. All stage branches are merged. Remaining open items are owner device checks only (listed in ROADMAP.md "Current Status"): iPhone FPS on level 10, browser-matrix rows (Firefox/WebKit/Edge/Safari/Android), human playthrough of levels 1-10, and touch checks on both phones. Backlog candidates (code-split bundle, spec section-23 expansions) are in `docs/backlog.md`.
+**The MVP is released.** Stages 0-7 are complete and merged into `main`; deployed at https://psylsph.github.io/castle-attack/ and tagged `v0.1.0-mvp`. All stage branches are merged. Remaining open items are owner device checks only (listed in ROADMAP.md "Current Status"): iPhone FPS on level 10, browser-matrix rows (Firefox/WebKit/Edge/Safari/Android), human playthrough of levels 1-10, and touch checks on both phones. Backlog candidates (code-split bundle, spec section-23 expansions) are in `docs/backlog.md`. Next planned work: the Stage 8 expansion (levels 11–20, four new ammo types) — planned in `docs/plans/phase-8-expansion.md`, not started.
