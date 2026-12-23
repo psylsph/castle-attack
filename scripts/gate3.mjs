@@ -28,7 +28,9 @@ const browser = await chromium.launch({
 
 let pass = true;
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 720 },
+  });
   const errors = [];
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
@@ -70,7 +72,11 @@ try {
     await page.evaluate(() => {
       const { cameraRig, session } = window.siegeDebug;
       // Borrow a Vector3 from the page; the module's THREE is not global.
-      cameraRig.trackPoint(session.trebuchet.getProjectilePosition().set(81, 6, 0), 1, 30);
+      cameraRig.trackPoint(
+        session.trebuchet.getProjectilePosition().set(81, 6, 0),
+        1,
+        30,
+      );
     });
     await page.waitForTimeout(200);
     await page.screenshot({ path: join(shotDir, `gate3-${name}.png`) });

@@ -12,12 +12,12 @@
 
 **Stages 0–6 are built and merged; Stage 7 has not started.** All ten levels are playable. Latest work: `main`, commit `b7a4d55`.
 
-| Stage | State | Still open |
-| ----- | ----- | ---------- |
-| 0–4 | Complete | — |
-| 5 — Polish | Complete, bar one check | Every screen usable by touch on a real phone. Sound was approved by the owner. |
-| 6 — Levels | Built, balanced with simulated players, merged | Human playthrough of 1–10 (T6.15) and the iPhone FPS check below |
-| 7 — Testing and release | Not started | All 19 items |
+| Stage                   | State                                          | Still open                                                                     |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| 0–4                     | Complete                                       | —                                                                              |
+| 5 — Polish              | Complete, bar one check                        | Every screen usable by touch on a real phone. Sound was approved by the owner. |
+| 6 — Levels              | Built, balanced with simulated players, merged | Human playthrough of 1–10 (T6.15) and the iPhone FPS check below               |
+| 7 — Testing and release | Not started                                    | All 19 items                                                                   |
 
 **Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` is ahead of `origin/main`; nothing is pushed yet.
 
