@@ -48,4 +48,4 @@ Useful one-off scripts (`node scripts/<name>.mjs`):
 
 ## Current state (2026-12-23)
 
-Stages 0–5 complete. Stage 6 (levels) nearly finished on branch `stage-6/levels`; Stage 7 (testing and release) not started. The open Stage 6 items are listed in ROADMAP.md; the iPhone FPS check and the human playthrough of levels 1–10 are owner tasks.
+**The MVP is released.** Stages 0-7 are complete and merged into `main`; deployed at https://psylsph.github.io/castle-attack/ and tagged `v0.1.0-mvp`. All stage branches are merged. Remaining open items are owner device checks only (listed in ROADMAP.md "Current Status"): iPhone FPS on level 10, browser-matrix rows (Firefox/WebKit/Edge/Safari/Android), human playthrough of levels 1-10, and touch checks on both phones. Backlog candidates (code-split bundle, spec section-23 expansions) are in `docs/backlog.md`.
