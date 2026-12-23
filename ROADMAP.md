@@ -8,27 +8,27 @@
 
 ---
 
-## Current Status (2026-12-22)
+## Current Status (2026-12-23)
 
-**Stages 0–5 are built, Stage 6 is nearly finished, Stage 7 has not started.** All ten levels are playable. Latest work: branch `stage-6/levels`, commit `e34c63a`.
+**Stages 0–6 are built and merged; Stage 7 has not started.** All ten levels are playable. Latest work: `main`, commit `b7a4d55`.
 
 | Stage | State | Still open |
 | ----- | ----- | ---------- |
 | 0–4 | Complete | — |
 | 5 — Polish | Complete, bar one check | Every screen usable by touch on a real phone. Sound was approved by the owner. |
-| 6 — Levels | Levels built and balanced with simulated players | Human playthrough of 1–10 (T6.15) and the level 9 items below |
+| 6 — Levels | Built, balanced with simulated players, merged | Human playthrough of 1–10 (T6.15) and the iPhone FPS check below |
 | 7 — Testing and release | Not started | All 19 items |
 
-**Branches:** `main` holds Stages 0–2 only. Stages 3–6 are committed on their own branches, each built on the last, and are neither merged nor pushed.
+**Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` is ahead of `origin/main`; nothing is pushed yet.
 
-**Last checks:** 137 unit tests pass at `e34c63a`. The 11 browser tests last passed just before the final level 9 edits.
+**Last checks:** 137 unit tests and 11 browser tests pass at `b7a4d55` (2026-12-23).
 
 **To finish Stage 6:**
 
-- [ ] Level 9: measure its difficulty again (`node scripts/balance.mjs level_009`). Before the last edits, simulated careful players won 90% and casual players 80%.
-- [ ] Level 9: retake its thumbnail (`scripts/make-thumbnails.mjs`); it still shows the removed reinforced row.
-- [ ] Rerun the browser tests.
-- [ ] `docs/balance.md`: add the castle hills and the new level 4 and 9 figures.
+- [x] Level 9 measured again (`node scripts/balance.mjs --runs 14 level_004 level_009`): careful 100%, casual 86%. Level 4 is unchanged; level 9 keeps its win rate after the reinforced row was removed, with the median shots to win down from 6 to 4. No retune needed.
+- [x] Level 9 thumbnail retaken (`scripts/make-thumbnails.mjs`; all ten regenerated).
+- [x] Browser tests rerun: 11 pass.
+- [x] `docs/balance.md`: castle hills note and the level 4 and 9 figures added (`b7a4d55`).
 - [ ] Owner: lowest FPS on level 10 on the iPhone. An earlier check showed 60, before the river and extra trees.
 - [ ] Owner: play levels 1–10 in order and note any that are too hard, too easy or dull.
 
