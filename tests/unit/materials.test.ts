@@ -46,6 +46,8 @@ describe('healthStateFor (T3.9 / T3.16)', () => {
     expect(healthStateFor(1, 100)).toBe('critical');
     expect(healthStateFor(0, 100)).toBe('destroyed');
     expect(healthStateFor(-5, 100)).toBe('destroyed');
+    expect(healthStateFor(0, 0)).toBe('destroyed');
+    expect(healthStateFor(5, 0)).toBe('critical'); // degenerate max
   });
 
   it('handles boundary fractions', () => {

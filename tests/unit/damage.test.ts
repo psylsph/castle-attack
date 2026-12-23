@@ -219,3 +219,28 @@ describe('DamageSystem (T3.7–T3.10, headless)', () => {
     expect(s.events).toHaveLength(0);
   });
 });
+
+describe('weakening and proximity queries (T7.1)', () => {
+  it('weakens a component, counts down and drops expired ids', async () => {
+    const s = await scenario();
+    expect(s.damage.weakenedIds()).toEqual([]);
+    s.damage.weaken('lower', 2, 3);
+    expect(s.damage.weakenedIds()).toEqual(['lower']);
+    s.damage.tick(2);
+    expect(s.damage.weakenedIds()).toEqual(['lower']);
+    s.damage.tick(2); // 1 s past the 3 s duration
+    expect(s.damage.weakenedIds()).toEqual([]);
+  });
+
+  it('componentsWithin finds standing blocks near a point', async () => {
+    const s = await scenario();
+    const near = { x: 6, y: 0.5, z: 0 }; // 'lower' sits here, 'upper' 1 m above
+    expect(s.damage.componentsWithin(near, 1.2).sort()).toEqual([
+      'lower',
+      'upper',
+    ]);
+    expect(s.damage.componentsWithin(near, 0.6)).toEqual(['lower']);
+    must(s.castle.getComponent('upper'), 'upper').metadata.hp = 0;
+    expect(s.damage.componentsWithin(near, 1.2)).toEqual(['lower']);
+  });
+});

@@ -10,6 +10,7 @@ import { suggestPower } from '../../src/game/assist';
 import { LevelLoader, type Level } from '../../src/game/LevelLoader';
 import { integrateBallistic } from '../../src/game/TrajectoryPreview';
 import { LevelSession, type LevelResult } from '../../src/game/LevelSession';
+import { ruinedFraction } from '../../src/game/WinLossEvaluator';
 
 const loader = LevelLoader.bundled();
 const materials = loadMaterials();
@@ -251,4 +252,24 @@ describe('ammunition in play', () => {
     },
     30_000,
   );
+});
+
+describe('session queries (T7.1)', () => {
+  it('reports ammo, elapsed time and castle status', async () => {
+    const game = await play('level_001');
+    const { session } = game;
+    expect(session.selectedAmmo).toBe('stone');
+    expect(session.shotsUsed).toBe(0);
+    const maxAmmo = session.ammoLeft;
+    expect(maxAmmo).toBeGreaterThan(0);
+    expect(session.elapsed).toBeGreaterThan(0); // 60 warm-up steps ran
+    expect(session.burning).toEqual([]);
+    expect(session.weakened).toEqual([]);
+    expect(ruinedFraction(session.status())).toBe(0);
+    game.shoot();
+    expect(session.shotsUsed).toBe(1);
+    expect(session.ammoLeft).toBe(maxAmmo - 1);
+    expect(ruinedFraction(session.status())).toBeGreaterThanOrEqual(0);
+    session.dispose();
+  });
 });

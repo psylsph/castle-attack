@@ -130,4 +130,27 @@ describe('saves', () => {
     );
     warn.mockRestore();
   });
+
+  it('survives a storage the browser blocks', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const blocked: Storage = {
+      get length() {
+        return 0;
+      },
+      clear: () => undefined,
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      key: () => null,
+      removeItem: () => undefined,
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const store = new LocalStorageSaveStore(blocked);
+    expect(store.load()).toBeNull(); // blocked reads look like "no save"
+    expect(() => store.save(newSave())).not.toThrow();
+    expect(warn).toHaveBeenCalledOnce(); // only the failed write warns
+    warn.mockRestore();
+  });
 });
