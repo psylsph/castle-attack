@@ -10,18 +10,32 @@
 
 ## Current Status (2026-12-23)
 
-**Stages 0–6 are built and merged; Stage 7 has not started.** All ten levels are playable. Latest work: `main`, commit `b7a4d55`.
+**Stages 0–6 are built and merged; Stage 7 is under way.** All ten levels are playable. Latest work: branch `stage-7/testing-release`.
 
 | Stage                   | State                                          | Still open                                                                     |
 | ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
 | 0–4                     | Complete                                       | —                                                                              |
 | 5 — Polish              | Complete, bar one check                        | Every screen usable by touch on a real phone. Sound was approved by the owner. |
 | 6 — Levels              | Built, balanced with simulated players, merged | Human playthrough of 1–10 (T6.15) and the iPhone FPS check below               |
-| 7 — Testing and release | Not started                                    | All 19 items                                                                   |
+| 7 — Testing and release | Under way: tests, perf and memory done         | Deploy + tag (T7.10–T7.12), the matrix rows this machine cannot run, DoD sweep |
 
-**Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` is ahead of `origin/main`; nothing is pushed yet.
+**Branches:** every stage branch is merged into `main` (fast-forward, 2026-12-23). `main` is ahead of `origin/main`; nothing is pushed yet. Stage 7 lives on `stage-7/testing-release`.
 
-**Last checks:** 137 unit tests and 11 browser tests pass at `b7a4d55` (2026-12-23).
+**Last checks:** 150 unit + physics tests and 13 browser tests pass on `stage-7/testing-release` (2026-12-23).
+
+**Stage 7 progress:**
+
+- [x] T7.1 unit coverage gaps closed (SaveStore failure branches, preview renderer, weakening/proximity queries, session queries, degenerate health states).
+- [x] T7.2 physics stability suite: `tests/physics/stability.test.ts` — 1000-step tower, no tunnelling at 80 m/s, debris cap under a 150-block storm, chain-shot joint at 60 m/s.
+- [x] T7.3 E2E: phone-viewport touch smoke added (390×844); win/loss/save/restart paths already covered.
+- [x] T7.4 measured: first load 422 ms / 3.37 MB cold cache; level_010 worst frame 12.3 ms, 102 draw calls (`scripts/measure-perf.mjs`, production build). Mobile needs a real phone — owner.
+- [x] T7.5 nothing misses a target on desktop; code-splitting goes to the backlog.
+- [x] T7.6 memory gate: `tests/e2e/memory.spec.ts` — geometry count plateaus after the first pass over all ten levels (shared asset cache, by design); heap within 10%.
+- [x] T7.7 partial: Chrome desktop 13/13. Firefox/WebKit are not supported by Playwright 1.66 on this distro (ubuntu20.04), Edge is absent — those rows plus Safari and Android are owner tasks; `SIEGE_BROWSER` selects the engine.
+- [x] T7.9 build clean; only `BASE_URL` and the deliberate `?debug` overlay gate touch `import.meta.env`.
+- [x] `docs/release-notes.md` drafted; `docs/backlog.md` created.
+- [ ] T7.10–T7.12 deploy, smoke-test the URL, tag `v0.1.0-mvp`.
+- [ ] T7.13 DoD sweep against the deployed build.
 
 **To finish Stage 6:**
 
