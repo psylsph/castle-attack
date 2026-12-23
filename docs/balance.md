@@ -237,13 +237,20 @@ only people can judge whether the curve feels right.
 | 6 Windward Keep | 9 | 40%, headwind 1.2 m/s² | 100% | 86% | 4 |
 | 7 The Reinforced Wall | 7 | banner + 25% | 100% | 100% | 3 |
 | 8 Precision Shot | 9 | 3 banners | 100% | 93% | 5 |
-| 9 Plague Works | 10 | 45% | 100% | 86% | 6 |
+| 9 Plague Works | 10 | 45% | 100% | 86% | 4 |
 | 10 The Grand Fortress | 12 | banner + 38% | 100% | 93% | 10 |
 
 14 runs per player and level. No level needs special ammo.
 
 **What made it easier:** stronger shots (stone breaks in 2 hits, not 3), lower goals,
 more shots, a hint before the first shot, and Retry keeping the last aim.
+
+**Castle hills:** the levels 4 and 9 castles stand on solid hills, like the rest of
+the scenery (see Settings below). Remasured 2026-12-23 with 14 runs: level 4 is
+unchanged (casual 93%, median 4 shots); level 9 keeps its 86% casual wins after one
+reinforced row was removed, but the median shots to win fell from 6 to 4 (the table
+above carries the new figure). A stubborn player, who re-aims at the same spot,
+finishes level 4 in 3 shots and level 9 in 6.
 
 **Ammo unlocks** differ from spec §17, whose levels 15 and 20 do not exist: spiked ball
 3, fire pot 5, chain shot 7, plague barrel 9, explosive barrel 10. Saves from before
