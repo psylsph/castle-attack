@@ -514,7 +514,7 @@ export class App {
     const current = options.find((o) => o.id === session.selectedAmmo);
     if (aiming && current?.usable !== true) {
       const fallback = options.find((o) => o.usable);
-      if (fallback !== undefined) session.selectAmmo(fallback.id);
+      if (fallback !== undefined) this.loadAmmo(fallback.id);
     }
     this.hud.setAmmo(
       options,
@@ -527,8 +527,15 @@ export class App {
 
   private pickAmmo(id: AmmoId): void {
     if (this.session?.state.phase !== 'aiming') return;
-    this.session.selectAmmo(id);
+    this.loadAmmo(id);
     this.refreshAmmo();
+  }
+
+  /** Heavy ammo flies shorter, so the arc and the suggestion follow it. */
+  private loadAmmo(id: AmmoId): void {
+    this.session?.selectAmmo(id);
+    this.refreshPreview();
+    this.refreshAssist();
   }
 
   /** Returns true when the key was used, so the page ignores it. */
@@ -561,7 +568,9 @@ export class App {
         this.cameraRig.resetToDefault();
         break;
       default: {
-        const option = this.ammoOptions()[Number(key.slice(-1)) - 1];
+        // 1–9, then 0 for the tenth.
+        const slot = (Number(key.slice(-1)) + 9) % 10;
+        const option = this.ammoOptions()[slot];
         if (option?.usable === true) this.pickAmmo(option.id);
       }
     }

@@ -3,6 +3,12 @@
  *
  * Usage: node scripts/balance.mjs [--runs 10] [--ammo stone] [--counterweight 200] [level_001 ...]
  *
+ * `--ammo quake_shot,stone` fires the listed kinds in turn, over and over.
+ * `--players careful,casual` plays only those. `--open` ignores the goals, fires
+ * every shot and lists the ruined % after each: use it to choose a goal.
+ *
+ * Physics only, so it is all CPU: two processes by default, `--jobs 8` for speed.
+ *
  * Every player aims with the suggested power, plus an error drawn afresh for each
  * shot. "careful" is off by up to 5°, "casual" by up to 20° (3–4 m of range),
  * and "stubborn" never touches the controls. The levels are split between
@@ -23,6 +29,9 @@ const { values, positionals } = parseArgs({
     runs: { type: 'string', default: '10' },
     ammo: { type: 'string', default: 'stone' },
     counterweight: { type: 'string', default: '200' },
+    players: { type: 'string', default: Object.keys(PLAYERS).join(',') },
+    open: { type: 'boolean', default: false },
+    jobs: { type: 'string', default: '2' },
   },
 });
 
@@ -56,9 +65,15 @@ async function worker() {
   const loader = LevelLoader.bundled();
   const options = { ammo: A.loadAmmunition(), materials: M.loadMaterials() };
 
-  const play = async ({ id, player, seed, ammo, counterweightMass }) => {
+  const play = async ({ id, player, seed, ammo, counterweightMass, open }) => {
     const random = seeded(seed + 1);
-    const session = await LevelSession.create(loader.load(id), {
+    const level = structuredClone(loader.load(id));
+    if (open) {
+      // More than everything, so that no shot ends the level early.
+      level.winConditions = [{ type: 'destroyPercentage', threshold: 101 }];
+    }
+    const ruined = [];
+    const session = await LevelSession.create(level, {
       ...options,
       random,
     });
@@ -67,9 +82,11 @@ async function worker() {
     for (let i = 0; i < 60; i += 1) session.step(1 / 60);
     const settled = session.status().ruinedMass;
     session.trebuchet.setConfig({ counterweightMass });
-    if (ammo !== 'stone') session.selectAmmo(ammo);
+    const kinds = ammo.split(',');
     const spread = PLAYERS[player];
     while (result === null) {
+      const kind = kinds[session.shotsUsed % kinds.length];
+      if (kind !== session.selectedAmmo) session.selectAmmo(kind);
       if (spread !== null) {
         const best = suggestPower(session) ?? 45;
         const power = best + (random() * 2 - 1) * spread;
@@ -81,9 +98,11 @@ async function worker() {
       while (session.state.phase !== 'aiming' && result === null) {
         session.step(1 / 60);
       }
+      const { ruinedMass, totalMass } = session.status();
+      ruined.push(Math.round((100 * ruinedMass) / totalMass));
     }
     session.dispose();
-    return { id, player, settled, ...result };
+    return { id, player, settled, ruined, ...result };
   };
   process.on('message', async (job) => {
     if (job === null) {
@@ -97,7 +116,10 @@ async function worker() {
 
 async function main() {
   const runs = Number(values.runs);
-  const count = Math.max(1, Math.min(8, availableParallelism() - 2));
+  const count = Math.max(
+    1,
+    Math.min(Number(values.jobs) || 1, availableParallelism() - 2),
+  );
   const results = [];
   let jobs = null;
   const next = (child) => child.send(jobs.shift() ?? null);
@@ -113,7 +135,7 @@ async function main() {
             if (Array.isArray(message)) {
               const ids = positionals.length > 0 ? positionals : message;
               jobs ??= ids.flatMap((id) =>
-                Object.keys(PLAYERS).flatMap((player) =>
+                values.players.split(',').flatMap((player) =>
                   // Without aiming error every run is the same but for debris.
                   Array.from(
                     { length: player === 'stubborn' ? 2 : runs },
@@ -123,6 +145,7 @@ async function main() {
                       seed,
                       ammo: values.ammo,
                       counterweightMass: Number(values.counterweight),
+                      open: values.open,
                     }),
                   ),
                 ),
@@ -160,6 +183,18 @@ async function main() {
         settled: Math.max(...rows.map((r) => r.settled)),
       };
     });
+  if (values.open) {
+    for (const [key, rows] of Object.entries(
+      Object.groupBy(results, (r) => `${r.id} ${r.player}`),
+    ).sort(([a], [b]) => a.localeCompare(b))) {
+      console.log(key);
+      rows[0].ruined.forEach((_, shot) => {
+        const after = rows.map((r) => r.ruined[shot]).sort((a, b) => b - a);
+        console.log(`  after ${shot + 1}:`, after.join(' '));
+      });
+    }
+    return;
+  }
   console.table(table);
 }
 

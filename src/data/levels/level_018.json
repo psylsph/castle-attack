@@ -1,0 +1,2919 @@
+{
+  "id": "level_018",
+  "requiredStars": 17,
+  "version": "1.0.0",
+  "environment": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "wind": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "background": "sunset",
+    "terrain": [
+      {
+        "position": {
+          "x": 59,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 10.4,
+          "y": 2,
+          "z": 10.4
+        },
+        "material": "rock",
+        "collider": "hill"
+      },
+      {
+        "position": {
+          "x": 66,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 10.4,
+          "y": 2,
+          "z": 10.4
+        },
+        "material": "rock",
+        "collider": "hill"
+      },
+      {
+        "position": {
+          "x": 73,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 10.4,
+          "y": 2,
+          "z": 10.4
+        },
+        "material": "rock",
+        "collider": "hill"
+      },
+      {
+        "position": {
+          "x": 80,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 10.4,
+          "y": 2,
+          "z": 10.4
+        },
+        "material": "rock",
+        "collider": "hill"
+      }
+    ]
+  },
+  "trebuchet": {
+    "position": {
+      "x": -10,
+      "y": 0,
+      "z": 0
+    },
+    "model": "trebuchet_basic",
+    "defaultCounterweightMass": 200,
+    "unlockedFeatures": []
+  },
+  "loseConditions": [
+    {
+      "type": "ammoDepleted"
+    }
+  ],
+  "availableAmmo": [
+    "stone",
+    "fire_pot",
+    "plague_barrel",
+    "spiked_ball",
+    "chain_shot",
+    "explosive_barrel",
+    "boulder",
+    "breach_shot",
+    "quake_shot",
+    "wildfire_pot"
+  ],
+  "castle": {
+    "components": [
+      {
+        "id": "wood_0",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_1",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_2",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_3",
+        "model": "wood_block",
+        "position": {
+          "x": 59,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_4",
+        "model": "wood_block",
+        "position": {
+          "x": 59,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_5",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_6",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_7",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_8",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_9",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_10",
+        "model": "wood_block",
+        "position": {
+          "x": 58,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_11",
+        "model": "wood_block",
+        "position": {
+          "x": 59,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_12",
+        "model": "wood_block",
+        "position": {
+          "x": 59,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_13",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_14",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_15",
+        "model": "wood_block",
+        "position": {
+          "x": 60,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_16",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_17",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_18",
+        "model": "stone_block",
+        "position": {
+          "x": 58,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_19",
+        "model": "stone_block",
+        "position": {
+          "x": 59,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_20",
+        "model": "stone_block",
+        "position": {
+          "x": 59,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_21",
+        "model": "stone_block",
+        "position": {
+          "x": 60,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_22",
+        "model": "stone_block",
+        "position": {
+          "x": 60,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_23",
+        "model": "stone_block",
+        "position": {
+          "x": 60,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_24",
+        "model": "beam",
+        "position": {
+          "x": 59,
+          "y": 5.2,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_25",
+        "model": "beam",
+        "position": {
+          "x": 59,
+          "y": 5.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_26",
+        "model": "beam",
+        "position": {
+          "x": 59,
+          "y": 5.2,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_27",
+        "model": "roof",
+        "position": {
+          "x": 59,
+          "y": 6.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3.4,
+          "y": 2.2,
+          "z": 3.4
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "pyramid"
+        }
+      },
+      {
+        "id": "wood_28",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_29",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_30",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_31",
+        "model": "wood_block",
+        "position": {
+          "x": 66,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_32",
+        "model": "wood_block",
+        "position": {
+          "x": 66,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_33",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_34",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_35",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_36",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_37",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_38",
+        "model": "wood_block",
+        "position": {
+          "x": 65,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_39",
+        "model": "wood_block",
+        "position": {
+          "x": 66,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_40",
+        "model": "wood_block",
+        "position": {
+          "x": 66,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_41",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_42",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_43",
+        "model": "wood_block",
+        "position": {
+          "x": 67,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_44",
+        "model": "stone_block",
+        "position": {
+          "x": 65,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_45",
+        "model": "stone_block",
+        "position": {
+          "x": 65,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_46",
+        "model": "stone_block",
+        "position": {
+          "x": 65,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_47",
+        "model": "stone_block",
+        "position": {
+          "x": 66,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_48",
+        "model": "stone_block",
+        "position": {
+          "x": 66,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_49",
+        "model": "stone_block",
+        "position": {
+          "x": 67,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_50",
+        "model": "stone_block",
+        "position": {
+          "x": 67,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_51",
+        "model": "stone_block",
+        "position": {
+          "x": 67,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_52",
+        "model": "beam",
+        "position": {
+          "x": 66,
+          "y": 5.2,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_53",
+        "model": "beam",
+        "position": {
+          "x": 66,
+          "y": 5.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_54",
+        "model": "beam",
+        "position": {
+          "x": 66,
+          "y": 5.2,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_55",
+        "model": "roof",
+        "position": {
+          "x": 66,
+          "y": 6.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3.4,
+          "y": 2.2,
+          "z": 3.4
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "pyramid"
+        }
+      },
+      {
+        "id": "wood_56",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_57",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_58",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_59",
+        "model": "wood_block",
+        "position": {
+          "x": 73,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_60",
+        "model": "wood_block",
+        "position": {
+          "x": 73,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_61",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_62",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_63",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_64",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_65",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_66",
+        "model": "wood_block",
+        "position": {
+          "x": 72,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_67",
+        "model": "wood_block",
+        "position": {
+          "x": 73,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_68",
+        "model": "wood_block",
+        "position": {
+          "x": 73,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_69",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_70",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_71",
+        "model": "wood_block",
+        "position": {
+          "x": 74,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_72",
+        "model": "stone_block",
+        "position": {
+          "x": 72,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_73",
+        "model": "stone_block",
+        "position": {
+          "x": 72,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_74",
+        "model": "stone_block",
+        "position": {
+          "x": 72,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_75",
+        "model": "stone_block",
+        "position": {
+          "x": 73,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_76",
+        "model": "stone_block",
+        "position": {
+          "x": 73,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_77",
+        "model": "stone_block",
+        "position": {
+          "x": 74,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_78",
+        "model": "stone_block",
+        "position": {
+          "x": 74,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_79",
+        "model": "stone_block",
+        "position": {
+          "x": 74,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_80",
+        "model": "beam",
+        "position": {
+          "x": 73,
+          "y": 5.2,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_81",
+        "model": "beam",
+        "position": {
+          "x": 73,
+          "y": 5.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_82",
+        "model": "beam",
+        "position": {
+          "x": 73,
+          "y": 5.2,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_83",
+        "model": "roof",
+        "position": {
+          "x": 73,
+          "y": 6.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3.4,
+          "y": 2.2,
+          "z": 3.4
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "pyramid"
+        }
+      },
+      {
+        "id": "wood_84",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_85",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_86",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_87",
+        "model": "wood_block",
+        "position": {
+          "x": 80,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_88",
+        "model": "wood_block",
+        "position": {
+          "x": 80,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_89",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 2.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_90",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 2.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_91",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 2.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_92",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_93",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_94",
+        "model": "wood_block",
+        "position": {
+          "x": 79,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_95",
+        "model": "wood_block",
+        "position": {
+          "x": 80,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_96",
+        "model": "wood_block",
+        "position": {
+          "x": 80,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_97",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 3.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_98",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 3.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_99",
+        "model": "wood_block",
+        "position": {
+          "x": 81,
+          "y": 3.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_100",
+        "model": "stone_block",
+        "position": {
+          "x": 79,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_101",
+        "model": "stone_block",
+        "position": {
+          "x": 79,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_102",
+        "model": "stone_block",
+        "position": {
+          "x": 79,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_103",
+        "model": "stone_block",
+        "position": {
+          "x": 80,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_104",
+        "model": "stone_block",
+        "position": {
+          "x": 80,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_105",
+        "model": "stone_block",
+        "position": {
+          "x": 81,
+          "y": 4.5,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_106",
+        "model": "stone_block",
+        "position": {
+          "x": 81,
+          "y": 4.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "stone_107",
+        "model": "stone_block",
+        "position": {
+          "x": 81,
+          "y": 4.5,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "material": "stone",
+        "health": 300,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_108",
+        "model": "beam",
+        "position": {
+          "x": 80,
+          "y": 5.2,
+          "z": -1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_109",
+        "model": "beam",
+        "position": {
+          "x": 80,
+          "y": 5.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_110",
+        "model": "beam",
+        "position": {
+          "x": 80,
+          "y": 5.2,
+          "z": 1
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3,
+          "y": 0.4,
+          "z": 1
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "box"
+        }
+      },
+      {
+        "id": "wood_111",
+        "model": "roof",
+        "position": {
+          "x": 80,
+          "y": 6.5,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3.4,
+          "y": 2.2,
+          "z": 3.4
+        },
+        "material": "wood",
+        "health": 100,
+        "physics": {
+          "bodyType": "dynamic",
+          "collider": "pyramid"
+        }
+      }
+    ],
+    "connections": []
+  },
+  "name": "The Barracks Lines",
+  "description": "Low huts in a row. Every shot has to count.",
+  "difficulty": 5,
+  "maxAmmo": 6,
+  "winConditions": [
+    {
+      "type": "destroyPercentage",
+      "threshold": 55
+    }
+  ],
+  "parScore": 6300
+}

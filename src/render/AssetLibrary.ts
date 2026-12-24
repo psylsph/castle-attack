@@ -84,10 +84,15 @@ export class AssetLibrary {
   }
 
   /** A new scene node showing `id`, sharing geometry and materials. */
-  instantiate(id: string): THREE.Group {
+  instantiate(id: string, tint?: string): THREE.Group {
     const group = new THREE.Group();
     for (const { geometry, material } of this.parts(id)) {
-      const mesh = new THREE.Mesh(geometry, this.materials.get(material));
+      const mesh = new THREE.Mesh(
+        geometry,
+        tint === undefined
+          ? this.materials.get(material)
+          : this.materials.tinted(material, tint),
+      );
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);

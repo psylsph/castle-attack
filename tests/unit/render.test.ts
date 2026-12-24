@@ -61,8 +61,8 @@ describe('asset catalogue', () => {
         expect(assets.has(model), model).toBe(true);
       }
     }
-    for (const id of Object.keys(loadAmmunition())) {
-      expect(assets.has(`ammo_${id}`), id).toBe(true);
+    for (const [id, { modelOf }] of Object.entries(loadAmmunition())) {
+      expect(assets.has(`ammo_${modelOf ?? id}`), id).toBe(true);
     }
     for (const { props, mountains } of Object.values(PRESETS)) {
       for (const model of [...props.map((p) => p.model), ...mountains.models]) {
@@ -92,7 +92,7 @@ describe('CastleView', () => {
     const view = new CastleView(root, fakeAssets(), castle);
     /** Instances drawn per texture. */
     const drawn = (): Record<string, number> => {
-      view.update([], []);
+      view.update([], [], []);
       const counts: Record<string, number> = {};
       for (const mesh of root.children as THREE.InstancedMesh[]) {
         if (!mesh.visible) continue;

@@ -48,6 +48,8 @@
 - [ ] Owner: lowest FPS on level 10 on the iPhone. An earlier check showed 60, before the river and extra trees.
 - [ ] Owner: play levels 1–10 in order and note any that are too hard, too easy or dull.
 
+**Post-MVP — Stage 8 expansion** ([plan](docs/plans/phase-8-expansion.md)): built on `stage-8/expansion` (2026-12-24), not merged or released. Levels 11–20 and four new ammo types; figures and changes from the plan are in `docs/balance.md`. Still open: owner playthrough of 11–20, then merge (which deploys) and tag `v0.2.0-expansion`.
+
 **Changes from the spec, agreed with the owner:**
 
 - The desert setting is replaced by a green river valley. Every setting has higher hills and a river between the trebuchet and the castle; levels 4 and 9 stand on hills.

@@ -157,21 +157,27 @@ describe('counterweight', () => {
 });
 
 describe('castle hills', () => {
-  it.each(['level_004', 'level_009'])(
+  it.each(
+    loader.ids.filter((id) => loader.load(id).environment.terrain.length > 0),
+  )(
     '%s stands still on its hill',
     async (id) => {
       const { session } = await play(id);
       const [hill] = session.level.environment.terrain;
       expect(hill?.collider).toBe('hill');
-      for (let i = 0; i < 180; i += 1) session.step(PHYSICS_STEP);
+      // Long enough to aim with care: castles once crept off the hill's many-
+      // sided hull and fell on their own after half a minute.
+      for (let i = 0; i < 1200; i += 1) session.step(PHYSICS_STEP);
       for (const [name, c] of session.castle.components) {
         const start = session.level.castle.components.find(
           (part) => part.id === name,
         );
         expect(start).toBeDefined();
         const at = c.body.translation();
+        // Merlons may shuffle a little as the level opens.
         expect(Math.abs(at.y - (start?.position.y ?? 0))).toBeLessThan(0.1);
-        expect(Math.abs(at.x - (start?.position.x ?? 0))).toBeLessThan(0.1);
+        expect(Math.abs(at.x - (start?.position.x ?? 0))).toBeLessThan(0.25);
+        expect(c.body.isSleeping()).toBe(true);
       }
       session.dispose();
     },
@@ -211,11 +217,12 @@ describe('ammunition in play', () => {
     '%s flies, hits and resolves',
     async (id) => {
       const game = await play('level_001', (level) => {
+        level.availableAmmo = [id];
         level.winConditions = [{ type: 'destroyPercentage', threshold: 100 }];
       });
       const { session } = game;
       const bodies = session.physics.bodyCount;
-      session.selectAmmo(id);
+      expect(session.selectedAmmo).toBe(id);
       let hit = false;
       session.eventBus.on('projectile:impact', ({ componentId }) => {
         hit ||= componentId !== null;
@@ -252,6 +259,105 @@ describe('ammunition in play', () => {
     },
     30_000,
   );
+});
+
+describe('new ammunition (stage 8)', () => {
+  /** Three free-standing blocks in a row along the line of fire. */
+  const row = (level: Level): void => {
+    const [block] = level.castle.components;
+    if (block === undefined) throw new Error('empty level');
+    level.availableAmmo = Object.keys(ammo) as AmmoId[];
+    level.winConditions = [{ type: 'destroyPercentage', threshold: 100 }];
+    level.castle.components = [0, 1, 2].map((i) => ({
+      ...block,
+      id: `row_${i}`,
+      material: 'reinforced_stone',
+      model: 'reinforced_stone_block',
+      health: 600,
+      position: { x: 66 + i * 1.5, y: 3, z: 0 },
+      scale: { x: 0.5, y: 6, z: 3 },
+    }));
+  };
+  const struckBy = async (id: AmmoId): Promise<Game & { ids: string[] }> => {
+    const game = await play('level_001', row);
+    const { session } = game;
+    session.selectAmmo(id);
+    aimAt(session, 65.7, 4);
+    const ids: string[] = [];
+    session.eventBus.on('projectile:impact', ({ componentId }) => {
+      if (componentId !== null && !ids.includes(componentId)) {
+        ids.push(componentId);
+      }
+    });
+    return { ...game, ids };
+  };
+
+  it('breach shot goes through two walls; a stone stops at the first', async () => {
+    const stone = await struckBy('stone');
+    stone.shoot();
+    expect(stone.ids).toEqual(['row_0']);
+    stone.session.dispose();
+
+    const breach = await struckBy('breach_shot');
+    const groups = (): number[] =>
+      [...breach.session.castle.components.values()].map((c) =>
+        c.collider.collisionGroups(),
+      );
+    const before = groups();
+    breach.shoot();
+    expect(breach.ids).toEqual(['row_0', 'row_1', 'row_2']);
+    expect(groups()).toEqual(before); // solid again for the next shot
+    breach.session.dispose();
+  }, 30_000);
+
+  it('breach shot survives killing what it goes through', async () => {
+    const game = await play('level_001', (level) => {
+      row(level);
+      for (const c of level.castle.components) c.health = 10;
+    });
+    game.session.selectAmmo('breach_shot');
+    aimAt(game.session, 65.7, 4);
+    game.shoot();
+    expect(game.session.castle.destroyedCount).toBe(3);
+    game.session.dispose();
+  }, 30_000);
+
+  it('quake shot is still in effect when the next shot lands', async () => {
+    const { session, shoot } = await play('level_010', (level) => {
+      level.availableAmmo = ['stone', 'quake_shot'];
+      level.winConditions = [{ type: 'destroyPercentage', threshold: 100 }];
+    });
+    session.selectAmmo('quake_shot');
+    session.trebuchet.setConfig({ pullbackDeg: suggestPower(session) ?? 45 });
+    shoot();
+    expect(session.brittle).not.toEqual([]);
+    session.selectAmmo('stone');
+    let brittle = 0;
+    session.eventBus.on('projectile:impact', () => {
+      brittle = Math.max(brittle, session.brittle.length);
+    });
+    shoot();
+    expect(brittle).toBeGreaterThan(0);
+    shoot();
+    expect(session.brittle).toEqual([]);
+    session.dispose();
+  }, 30_000);
+
+  it('the boulder flies shorter, and the preview says so', async () => {
+    const { session, shoot } = await play('level_001', row);
+    const speed = (): number =>
+      session.trebuchet.getPredictedRelease().velocity.length();
+    const stone = speed();
+    session.selectAmmo('boulder');
+    expect(speed()).toBeCloseTo(stone * 0.92, 3);
+    let actual = 0;
+    session.eventBus.on('shot:released', () => {
+      actual = session.trebuchet.getProjectileVelocity().length();
+    });
+    shoot();
+    expect(Math.abs(actual - stone * 0.92)).toBeLessThan(0.5);
+    session.dispose();
+  }, 30_000);
 });
 
 describe('session queries (T7.1)', () => {

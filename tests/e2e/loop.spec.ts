@@ -72,7 +72,7 @@ test('win level 1, keep the stars after a reload, go to level 2', async ({
   await expect(page.getByText('6 shots left')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText(/^[123] of 30 stars/)).toBeVisible();
+  await expect(page.getByText(/^[123] of 60 stars/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -21,7 +21,7 @@ export type InputKeyCode =
   | 'ArrowDown'
   | 'Escape'
   | 'KeyR'
-  | `Digit${1 | 2 | 3 | 4 | 5 | 6}`;
+  | `Digit${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 export interface InputHandlers {
   onDrag?: (dx: number, dy: number) => void;
@@ -49,6 +49,10 @@ const INPUT_KEYS: ReadonlySet<string> = new Set([
   'Digit4',
   'Digit5',
   'Digit6',
+  'Digit7',
+  'Digit8',
+  'Digit9',
+  'Digit0',
 ]);
 
 interface TrackedPointer {

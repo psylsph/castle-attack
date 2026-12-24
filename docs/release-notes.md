@@ -1,4 +1,18 @@
-# Release notes — Siege by Trebuchet v0.1.0-mvp
+# Release notes — Siege by Trebuchet
+
+## v0.2.0 — expansion (not released yet)
+
+- **Ten new levels, 11–20**, from The Beacon Hills to The Imperial Citadel.
+- **Four new kinds of ammo:** boulder (level 11), breach shot (13), quake shot (15) and
+  wildfire pot (17). Breach shot flies through walls; quake shot makes stone brittle for
+  the next shot.
+- Keys 1–9 and 0 choose ammo. The ammo strip wraps on wide screens and scrolls on phones.
+- **Fixed:** castles on hills (levels 4 and 9) slowly crept apart while the player aimed.
+- Saves from v0.1.0 carry over.
+
+Still open: a human playthrough of 11–20, then the tag `v0.2.0-expansion`.
+
+## v0.1.0-mvp
 
 **Released 2026-12-23** at <https://psylsph.github.io/castle-attack/>, tagged
 `v0.1.0-mvp`. The device checks below marked *owner* are the only open items.

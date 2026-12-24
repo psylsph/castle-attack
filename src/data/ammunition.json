@@ -68,5 +68,58 @@
     "radius": 0.3,
     "color": "#b8322a",
     "effect": { "id": "explode", "damage": 500, "radius": 3 }
+  },
+  "boulder": {
+    "name": "Boulder",
+    "mass": 22,
+    "damageMultiplier": 0.9,
+    "launchSpeed": 0.92,
+    "cost": 1,
+    "unlockLevel": 11,
+    "shape": "ball",
+    "radius": 0.38,
+    "color": "#c9b18c",
+    "modelOf": "stone"
+  },
+  "breach_shot": {
+    "name": "Breach Shot",
+    "mass": 12,
+    "damageMultiplier": 1.2,
+    "cost": 3,
+    "unlockLevel": 13,
+    "shape": "ball",
+    "radius": 0.24,
+    "color": "#6fa8dc",
+    "modelOf": "chain_shot",
+    "effect": { "id": "pierce", "maxPierces": 2 }
+  },
+  "quake_shot": {
+    "name": "Quake Shot",
+    "mass": 14,
+    "damageMultiplier": 1.0,
+    "cost": 4,
+    "unlockLevel": 15,
+    "shape": "ball",
+    "radius": 0.3,
+    "color": "#b58be0",
+    "modelOf": "spiked_ball",
+    "effect": { "id": "brittle", "damageAmp": 0.5, "duration": 8, "radius": 4 }
+  },
+  "wildfire_pot": {
+    "name": "Wildfire Pot",
+    "mass": 8,
+    "damageMultiplier": 0.8,
+    "cost": 4,
+    "unlockLevel": 17,
+    "shape": "ball",
+    "radius": 0.32,
+    "color": "#ff5a3c",
+    "modelOf": "fire_pot",
+    "effect": {
+      "id": "burn",
+      "damagePerSecond": 36,
+      "duration": 3,
+      "radius": 4.5
+    }
   }
 }

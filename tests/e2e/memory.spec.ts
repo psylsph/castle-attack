@@ -4,7 +4,7 @@
  * to the GPU when a model is first drawn and are cached on purpose (the
  * per-level disposal is exact, proven by the restart test in loop.spec.ts).
  * The second pass must not grow the counters further, and the JS heap after
- * a forced GC must stay within 10% of baseline.
+ * a forced GC, with the same level on screen, must stay within 5%.
  */
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 
@@ -84,7 +84,7 @@ async function usedHeap(page: Page, cdp: CDPSession): Promise<number> {
   );
 }
 
-test('ten levels load and unload without leaking', async ({
+test('twenty levels load and unload without leaking', async ({
   page,
   context,
 }) => {
@@ -93,25 +93,15 @@ test('ten levels load and unload without leaking', async ({
   await page.goto('/');
   await page.waitForFunction(() => 'siegeDebug' in window);
   const cdp = await context.newCDPSession(page);
-  const ids = [
-    'level_001',
-    'level_002',
-    'level_003',
-    'level_004',
-    'level_005',
-    'level_006',
-    'level_007',
-    'level_008',
-    'level_009',
-    'level_010',
-  ];
-
-  await load(page, 'level_001');
-  const baseHeap = await usedHeap(page, cdp);
+  const ids = Array.from(
+    { length: 20 },
+    (_, i) => `level_${String(i + 1).padStart(3, '0')}`,
+  );
 
   // First pass: new models upload their shared geometry as they appear.
   for (const id of ids) await load(page, id);
   const plateau = await counters(page);
+  const warmHeap = await usedHeap(page, cdp);
 
   // Second pass: everything is cached, so the counters must hold.
   for (const id of ids) await load(page, id);
@@ -121,5 +111,5 @@ test('ten levels load and unload without leaking', async ({
   expect(final.nodes).toBe(plateau.nodes);
 
   const finalHeap = await usedHeap(page, cdp);
-  expect(finalHeap).toBeLessThanOrEqual(baseHeap * 1.1);
+  expect(finalHeap).toBeLessThanOrEqual(warmHeap * 1.05);
 });

@@ -136,6 +136,12 @@ export function counterweightDamage(massKg: number): number {
   return 1 + (massKg - STANDARD_COUNTERWEIGHT) / COUNTERWEIGHT_DOUBLING;
 }
 
+/** Extra damage taken for a while. */
+interface Debuff {
+  factor: number;
+  remaining: number;
+}
+
 export class DamageSystem {
   private readonly physics: PhysicsWorld;
   private readonly castle: Castle;
@@ -147,10 +153,11 @@ export class DamageSystem {
   /** Projectiles captured in `preStep()`, by body handle. */
   private readonly live = new Map<number, LiveProjectile>();
   /** Components taking extra damage for a while (plague barrel). */
-  private readonly weakened = new Map<
-    string,
-    { factor: number; remaining: number }
-  >();
+  private readonly weakened = new Map<string, Debuff>();
+  /** The same from quake shot, with its own look and clock. */
+  private readonly brittle = new Map<string, Debuff>();
+  /** Brittle components whose clock waits for the current shot to end. */
+  private readonly held = new Set<string>();
 
   constructor(deps: DamageSystemDeps, config: DamageSystemConfig = {}) {
     this.physics = deps.physics;
@@ -209,11 +216,14 @@ export class DamageSystem {
     });
   }
 
-  /** Count down weakening. Call once per step while the level is live. */
+  /** Count down debuffs. Call once per step while the level is live. */
   tick(dt: number): void {
-    for (const [id, w] of this.weakened) {
-      w.remaining -= dt;
-      if (w.remaining <= 0) this.weakened.delete(id);
+    for (const debuffs of [this.weakened, this.brittle]) {
+      for (const [id, d] of debuffs) {
+        if (debuffs === this.brittle && this.held.has(id)) continue;
+        d.remaining -= dt;
+        if (d.remaining <= 0) debuffs.delete(id);
+      }
     }
   }
 
@@ -222,9 +232,34 @@ export class DamageSystem {
     this.weakened.set(id, { factor, remaining: duration });
   }
 
-  /** Components currently taking extra damage. */
+  /** Components currently weakened by plague. */
   weakenedIds(): string[] {
     return [...this.weakened.keys()];
+  }
+
+  /**
+   * Make a component brittle: `factor`× damage for `duration` seconds. Repeats
+   * do not multiply; the stronger factor and the longer time left win. The
+   * clock starts at {@link shotEnded}: a castle takes most of 8 s to settle,
+   * so otherwise it would run out before the next shot could land.
+   */
+  makeBrittle(id: string, factor: number, duration: number): void {
+    const old = this.brittle.get(id);
+    this.brittle.set(id, {
+      factor: Math.max(factor, old?.factor ?? 1),
+      remaining: Math.max(duration, old?.remaining ?? 0),
+    });
+    this.held.add(id);
+  }
+
+  /** The shot has settled: brittleness it caused starts running out. */
+  shotEnded(): void {
+    this.held.clear();
+  }
+
+  /** Components currently brittle from a quake shot. */
+  brittleIds(): string[] {
+    return [...this.brittle.keys()];
   }
 
   /** Ids of standing components whose centre is within `radius` of a point. */
@@ -305,7 +340,11 @@ export class DamageSystem {
   private applyDamage(component: BuiltComponent, damage: number): void {
     const md = component.metadata;
     if (md.hp <= 0) return; // already destroyed — don't re-emit
-    const factor = this.weakened.get(md.id)?.factor ?? 1;
+    // Plague and quake do not multiply either: the stronger one counts.
+    const factor = Math.max(
+      this.weakened.get(md.id)?.factor ?? 1,
+      this.brittle.get(md.id)?.factor ?? 1,
+    );
     const newHp = Math.max(0, md.hp - damage * factor);
     if (newHp === md.hp) return; // zero damage — nothing to report
     md.hp = newHp;
@@ -314,6 +353,8 @@ export class DamageSystem {
 
     const t = component.body.translation();
     if (newHp <= 0) {
+      this.weakened.delete(md.id);
+      this.brittle.delete(md.id);
       this.eventBus.emit('component:destroyed', {
         metadata: md,
         position: { x: t.x, y: t.y, z: t.z },

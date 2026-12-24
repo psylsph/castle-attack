@@ -346,6 +346,13 @@
   color: var(--ink);
   opacity: 1;
 }
+/* Room to show every kind at once; phones scroll the strip sideways. */
+@media (min-width: 760px) {
+  .ammo-strip {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
 .ammo-points {
   flex: none;
   padding: 0 8px;

@@ -24,6 +24,7 @@ export function projectileShape(def: AmmoDef): ProjectileShape {
     mass: bodyMass(def),
     radius: def.radius,
     shape: def.shape,
+    launchSpeed: def.launchSpeed ?? 1,
   };
 }
 
@@ -38,12 +39,24 @@ export interface TickContext {
   damage: DamageSystem;
 }
 
+/** What a contact does to the projectile itself. */
+export type ImpactOutcome =
+  /** Bounces or rests, as physics has it. */
+  | 'normal'
+  /** Used up: removed at once. */
+  | 'spent'
+  /** Flies on through the component it struck. */
+  | 'pierced';
+
+/** Fraction of its speed a shot keeps after going through a component. */
+export const PIERCE_SPEED_KEPT = 0.85;
+
 /** One shot's special behaviour. New ammo adds a strategy, not core code. */
 export interface AmmoEffect {
   /** True while the outcome must wait for this effect to finish. */
   readonly pending: boolean;
-  /** Called for every contact. Returns true if the projectile is used up. */
-  onImpact(ctx: ImpactContext): boolean;
+  /** Called for every contact. */
+  onImpact(ctx: ImpactContext): ImpactOutcome;
   onTick(ctx: TickContext, dt: number): void;
   /** Components this effect is burning right now (for the view). */
   readonly burning: readonly string[];
@@ -70,12 +83,12 @@ class BurnEffect implements AmmoEffect {
     this.def = def;
   }
 
-  onImpact({ damage, position, componentId }: ImpactContext): boolean {
-    if (this.targets !== null || componentId === null) return false;
+  onImpact({ damage, position, componentId }: ImpactContext): ImpactOutcome {
+    if (this.targets !== null || componentId === null) return 'normal';
     this.targets = damage.componentsWithin(position, this.def.radius);
     if (!this.targets.includes(componentId)) this.targets.push(componentId);
     this.ticksLeft = Math.round(this.def.duration / BURN_INTERVAL);
-    return false;
+    return 'normal';
   }
 
   onTick({ damage }: TickContext, dt: number): void {
@@ -101,13 +114,13 @@ class WeakenEffect implements AmmoEffect {
     this.def = def;
   }
 
-  onImpact({ damage, position, componentId }: ImpactContext): boolean {
-    if (this.used || componentId === null) return false;
+  onImpact({ damage, position, componentId }: ImpactContext): ImpactOutcome {
+    if (this.used || componentId === null) return 'normal';
     this.used = true;
     for (const id of damage.componentsWithin(position, this.def.radius)) {
       damage.weaken(id, 1 / this.def.durability, this.def.duration);
     }
-    return false;
+    return 'normal';
   }
 
   onTick(): void {
@@ -125,15 +138,61 @@ class ExplodeEffect implements AmmoEffect {
     this.def = def;
   }
 
-  onImpact({ damage, position }: ImpactContext): boolean {
-    if (this.used) return false;
+  onImpact({ damage, position }: ImpactContext): ImpactOutcome {
+    if (this.used) return 'normal';
     this.used = true;
     damage.damageRadius(position, this.def.radius, this.def.damage);
-    return true;
+    return 'spent';
   }
 
   onTick(): void {
     // Instant effect.
+  }
+}
+
+class PierceEffect implements AmmoEffect {
+  readonly pending = false;
+  readonly burning: readonly string[] = [];
+  private left: number;
+
+  constructor(def: Extract<AmmoEffectDef, { id: 'pierce' }>) {
+    this.left = def.maxPierces;
+  }
+
+  onImpact({ componentId }: ImpactContext): ImpactOutcome {
+    // The ground, a hill or rubble stops it for good.
+    if (componentId === null) this.left = 0;
+    if (this.left <= 0) return 'normal';
+    this.left -= 1;
+    return 'pierced';
+  }
+
+  onTick(): void {
+    // Acts on contact only.
+  }
+}
+
+class BrittleEffect implements AmmoEffect {
+  private readonly def: Extract<AmmoEffectDef, { id: 'brittle' }>;
+  readonly pending = false;
+  readonly burning: readonly string[] = [];
+  private used = false;
+
+  constructor(def: Extract<AmmoEffectDef, { id: 'brittle' }>) {
+    this.def = def;
+  }
+
+  onImpact({ damage, position, componentId }: ImpactContext): ImpactOutcome {
+    if (this.used || componentId === null) return 'normal';
+    this.used = true;
+    for (const id of damage.componentsWithin(position, this.def.radius)) {
+      damage.makeBrittle(id, 1 + this.def.damageAmp, this.def.duration);
+    }
+    return 'normal';
+  }
+
+  onTick(): void {
+    // The damage system counts brittleness down itself.
   }
 }
 
@@ -145,6 +204,10 @@ export function createAmmoEffect(def: AmmoDef): AmmoEffect | null {
       return new WeakenEffect(def.effect);
     case 'explode':
       return new ExplodeEffect(def.effect);
+    case 'pierce':
+      return new PierceEffect(def.effect);
+    case 'brittle':
+      return new BrittleEffect(def.effect);
     case undefined:
       return null;
   }

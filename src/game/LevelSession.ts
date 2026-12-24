@@ -9,7 +9,7 @@ import type { RigidBody } from '@dimforge/rapier3d-compat';
 import { EventBus } from '../core/EventBus';
 import type { AmmoDef, AmmoId, AmmoTable } from '../data/ammunition';
 import type { MaterialTable } from '../data/materials';
-import { INTERACTION_GROUPS } from '../physics/collisionGroups';
+import { CollisionGroup, INTERACTION_GROUPS } from '../physics/collisionGroups';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { CastleBuilder, type Castle } from './CastleBuilder';
 import {
@@ -19,12 +19,13 @@ import {
 } from './DamageSystem';
 import { DestructionSystem } from './DestructionSystem';
 import { GameState } from './GameState';
-import { hillHull } from './hill';
+import { hillHull, hillPad } from './hill';
 import type { Level } from './LevelLoader';
 import {
   bodyMass,
   ChainBall,
   createAmmoEffect,
+  PIERCE_SPEED_KEPT,
   projectileShape,
   type AmmoEffect,
 } from './Projectile';
@@ -87,6 +88,10 @@ export class LevelSession {
   private shotEffect: AmmoEffect | null = null;
   private chain: ChainBall | null = null;
   private consumeShot = false;
+  /** Components struck this step that the shot is to fly through. */
+  private readonly piercing: string[] = [];
+  /** Components the shot has flown through, with their usual groups. */
+  private readonly pierced = new Map<string, number>();
   private shotLanded = false;
   private quietTime = 0;
   private settleTime = 0;
@@ -156,13 +161,16 @@ export class LevelSession {
       // A hit means the castle was the first thing struck, not a late bounce.
       if (componentId !== null && !this.shotLanded) this.hits += 1;
       this.shotLanded = true;
-      const usedUp = this.shotEffect?.onImpact({
+      const outcome = this.shotEffect?.onImpact({
         damage: this.damage,
         position,
         componentId,
       });
       // Applied after the step: bodies cannot change mid event drain.
-      if (usedUp === true) {
+      if (outcome === 'pierced' && componentId !== null) {
+        this.piercing.push(componentId);
+      }
+      if (outcome === 'spent') {
         this.consumeShot = true;
         this.eventBus.emit('projectile:exploded', { position });
       }
@@ -208,6 +216,11 @@ export class LevelSession {
   /** Ids of components weakened by plague. */
   get weakened(): string[] {
     return this.damage.weakenedIds();
+  }
+
+  /** Ids of components made brittle by a quake shot. */
+  get brittle(): string[] {
+    return this.damage.brittleIds();
   }
 
   /** How much of the castle has been ruined so far. */
@@ -266,9 +279,11 @@ export class LevelSession {
     }
     this.applyWind(dt);
     this.damage.preStep();
+    const approach = this.trebuchet.projectileBody.linvel();
     this.physics.step(dt);
     this.damage.postStep();
     this.destruction.update(dt);
+    this.pierceStruck(approach);
 
     if (this.consumeShot) {
       this.consumeShot = false;
@@ -369,6 +384,28 @@ export class LevelSession {
     }
   }
 
+  /**
+   * Let the shot carry on through what it struck this step: give back most of
+   * the speed the collision took and stop the two from touching again.
+   */
+  private pierceStruck(approach: Vector3): void {
+    if (this.piercing.length === 0) return;
+    for (const id of this.piercing.splice(0)) {
+      const c = this.castle.getComponent(id);
+      if (c === undefined || c.destroyed || this.pierced.has(id)) continue;
+      const groups = c.collider.collisionGroups();
+      this.pierced.set(id, groups);
+      c.collider.setCollisionGroups(
+        (groups & ~CollisionGroup.PROJECTILE) >>> 0,
+      );
+    }
+    const k = PIERCE_SPEED_KEPT;
+    this.trebuchet.projectileBody.setLinvel(
+      { x: approach.x * k, y: approach.y * k, z: approach.z * k },
+      true,
+    );
+  }
+
   /** Nothing the player is waiting on is still moving or burning. */
   private isQuiet(): boolean {
     if (this.effects.some((effect) => effect.pending)) return false;
@@ -385,6 +422,12 @@ export class LevelSession {
     this.chain?.dispose();
     this.chain = null;
     this.shotEffect = null;
+    for (const [id, groups] of this.pierced) {
+      const c = this.castle.getComponent(id);
+      if (c?.destroyed === false) c.collider.setCollisionGroups(groups);
+    }
+    this.pierced.clear();
+    this.damage.shotEnded();
     this.effects = this.effects.filter((effect) => effect.pending);
   }
 
@@ -461,6 +504,16 @@ export class LevelSession {
         shape.setFriction(0.9).setCollisionGroups(INTERACTION_GROUPS.STATIC),
         body,
       );
+      if (piece.collider === 'hill') {
+        const { half, y } = hillPad(piece);
+        this.physics.createCollider(
+          RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z)
+            .setTranslation(0, y, 0)
+            .setFriction(0.9)
+            .setCollisionGroups(INTERACTION_GROUPS.STATIC),
+          body,
+        );
+      }
     });
   }
 }

@@ -98,9 +98,11 @@ export const DEFAULT_TREBUCHET_CONFIG: TrebuchetConfig = {
   slingLengthUnits: 100,
 };
 
-/** Launch body for one kind of ammo; mass never changes the launch itself. */
+/** Launch body for one kind of ammo; mass alone never changes the launch. */
 export interface ProjectileShape {
   mass: number;
+  /** Fraction of the normal launch speed; below 1 flies shorter. Default 1. */
+  launchSpeed?: number;
   radius: number;
   shape: 'ball' | 'barrel';
 }
@@ -493,7 +495,9 @@ export class Trebuchet {
     this.placeProjectileAtSlingTip(phi);
     const r = this.armDir(phi).multiplyScalar(this.slingRadiusM());
     // v = ω × r, with ω purely about Z for this planar mechanism.
-    const v = new THREE.Vector3(-spin * r.y, spin * r.x, 0);
+    const v = new THREE.Vector3(-spin * r.y, spin * r.x, 0).multiplyScalar(
+      this.projectile.launchSpeed ?? 1,
+    );
     this.projBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.projBody.setLinvel(v, true);
     this.projBody.wakeUp();
@@ -663,7 +667,10 @@ export class Trebuchet {
     }
     return {
       position: release.position.clone(),
-      velocity: release.velocity.clone(),
+      // The cached swing is a stone's; heavier ammo leaves slower.
+      velocity: release.velocity
+        .clone()
+        .multiplyScalar(this.projectile.launchSpeed ?? 1),
     };
   }
 

@@ -107,6 +107,18 @@ export class MaterialLibrary {
     return material;
   }
 
+  /** `name` tinted with a colour; made once and kept, like the rest. */
+  tinted(name: string, tint: string): THREE.MeshStandardMaterial {
+    const key = `${name} ${tint}`;
+    let material = this.materials.get(key);
+    if (material === undefined) {
+      material = this.get(name).clone();
+      material.color.multiply(new THREE.Color(tint));
+      this.materials.set(key, material);
+    }
+    return material;
+  }
+
   /** Every texture in use, for uploading ahead of time. */
   get textures(): THREE.Texture[] {
     return [...this.materials.values()].flatMap(({ map, normalMap }) =>

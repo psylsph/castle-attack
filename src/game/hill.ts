@@ -35,9 +35,33 @@ export function hillRing(
   });
 }
 
+/** How far the solid hill stops short of the flat top (m). */
+const PAD_LIP = 0.02;
+
+/**
+ * The box a castle stands on: the largest square-on one inside the flat top.
+ * Blocks resting straight on the many-sided hull never quite settle, and creep
+ * until the castle falls by itself.
+ */
+export function hillPad(hill: TerrainDefinition): {
+  half: { x: number; y: number; z: number };
+  y: number;
+} {
+  const top = hillTop(hill);
+  const half = {
+    x: top.x * Math.SQRT1_2,
+    y: hill.scale.y / 2,
+    z: top.z * Math.SQRT1_2,
+  };
+  return { half, y: half.y };
+}
+
 /** Corners of the solid hill, around its own position. */
 export function hillHull(hill: TerrainDefinition): Float32Array {
-  const corners = [...hillRing(hill, 0), ...hillRing(hill, 1)];
+  const corners = [
+    ...hillRing(hill, 0).map((p) => ({ ...p, y: p.y - PAD_LIP })),
+    ...hillRing(hill, 1),
+  ];
   return new Float32Array(corners.flatMap(({ x, y, z }) => [x, y, z]));
 }
 

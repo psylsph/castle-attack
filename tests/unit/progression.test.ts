@@ -60,6 +60,36 @@ describe('progression', () => {
     expect(grantEarnedAmmo(granted, ids, ammo)).toBe(granted);
   });
 
+  it('carries a v0.1.0 save into the twenty-level campaign (T8.5)', () => {
+    const { ids: bundled } = LevelLoader.bundled();
+    const old = {
+      version: 1,
+      stars: Object.fromEntries(bundled.slice(0, 10).map((id) => [id, 2])),
+      ammoPoints: 31,
+      unlockedAmmo: [
+        'stone',
+        'spiked_ball',
+        'fire_pot',
+        'chain_shot',
+        'plague_barrel',
+        'explosive_barrel',
+      ],
+      lastDailyBonus: '2026-12-23',
+      settings: newSave().settings,
+    };
+    const storage = memoryStorage();
+    storage.setItem('siege-by-trebuchet.save', JSON.stringify(old));
+    const loaded = new LocalStorageSaveStore(storage).load();
+    expect(loaded).toEqual(old);
+    const save = grantEarnedAmmo(loaded ?? newSave(), bundled, ammo);
+    expect(save).toEqual({
+      ...old,
+      unlockedAmmo: [...old.unlockedAmmo, 'boulder'],
+    });
+    expect(canUseAmmo(save, ammo, 'boulder')).toBe(true);
+    expect(canUseAmmo(save, ammo, 'quake_shot')).toBe(false);
+  });
+
   it('charges for ammo and refuses locked or unaffordable shots', () => {
     const save = { ...newSave(), ammoPoints: 3 };
     expect(canUseAmmo(save, ammo, 'stone')).toBe(true);

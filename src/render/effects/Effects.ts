@@ -277,7 +277,7 @@ export class Effects {
         y: at.y - v.y * back,
         z: at.z - v.z * back,
       };
-      if (id === 'fire_pot') this.flame(position);
+      if (id === 'fire_pot' || id === 'wildfire_pot') this.flame(position);
       this.puffs.spawn({
         position,
         color: id === 'plague_barrel' ? pick(VAPOUR) : TRAIL,

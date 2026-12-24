@@ -57,7 +57,11 @@ export class SessionView {
 
   update(): void {
     this.trebuchet.update();
-    this.castle.update(this.session.destruction.chunks, this.session.weakened);
+    this.castle.update(
+      this.session.destruction.chunks,
+      this.session.weakened,
+      this.session.brittle,
+    );
   }
 
   dispose(): void {

@@ -113,8 +113,12 @@ export class TrebuchetView {
     this.shot?.main.removeFromParent();
     this.shot?.second.removeFromParent();
     const make = (): THREE.Group => {
-      const group = this.assets.instantiate(`ammo_${id}`);
-      group.scale.setScalar(this.ammo[id].radius);
+      const { modelOf, color, radius } = this.ammo[id];
+      const group =
+        modelOf === undefined
+          ? this.assets.instantiate(`ammo_${id}`)
+          : this.assets.instantiate(`ammo_${modelOf}`, color);
+      group.scale.setScalar(radius);
       this.root.add(group);
       return group;
     };

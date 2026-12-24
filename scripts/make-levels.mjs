@@ -463,3 +463,319 @@ const TARGETS = { type: 'destroyTarget', threshold: 100 };
     parScore: 5400,
   });
 }
+
+// ------------------------------------------------ expansion, levels 11–20
+
+/** The six MVP kinds, plus the new ones unlocked by `level` (stage 8). */
+const ammoFor = (level) => [
+  ...COMMON.availableAmmo,
+  ...[
+    ['boulder', 11],
+    ['breach_shot', 13],
+    ['quake_shot', 15],
+    ['wildfire_pot', 17],
+  ].flatMap(([id, unlock]) => (level >= unlock ? [id] : [])),
+];
+/**
+ * One mound per building, so that loose pieces roll away down the slopes. Each
+ * piece goes up with the mound whose flat top it stands over.
+ */
+const onMounds = (level, mounds) => {
+  for (const c of level.castle.components) {
+    const under = mounds.find((m) => Math.abs(c.position.x - m.x) <= m.top / 2);
+    if (under === undefined) throw new Error(`${level.id}: ${c.id} is off it`);
+    c.position.y += under.height;
+  }
+  return {
+    ...level,
+    environment: {
+      ...level.environment,
+      terrain: mounds.map(({ x, height, top }) => ({
+        position: { x, y: 0, z: 0 },
+        scale: {
+          x: top + 2 * height * 1.35,
+          y: height,
+          z: top + 2 * height * 1.35,
+        },
+        material: 'rock',
+        collider: 'hill',
+      })),
+    },
+  };
+};
+/** Peaked roof over a tower of the given size. */
+const peak = (c, x, top, size) =>
+  c.add(
+    'wood',
+    { x, y: top + 1.1, z: 0 },
+    {
+      scale: { x: size + 0.4, y: 2.2, z: size + 0.4 },
+      model: 'roof',
+      collider: 'pyramid',
+    },
+  );
+/** Everything levels 11–20 have in common. */
+const expansion = (number, background, castleData, rest) => ({
+  id: `level_${String(number).padStart(3, '0')}`,
+  requiredStars: number - 1,
+  ...setting(background),
+  availableAmmo: ammoFor(number),
+  castle: { components: castleData.components, connections: [] },
+  ...rest,
+});
+
+{
+  // A slim beacon tower on a high hill: far off, and it falls down the slope.
+  const c = castle();
+  c.tower(72, 0, 3, 7, [4], { reinforcedCourses: [0] });
+  c.battlements(72, 0, 3, 7.4);
+  c.add(
+    'wood',
+    { x: 72, y: 8.65, z: 0 },
+    { scale: { x: 1.4, y: 2.5, z: 1.4 }, model: 'flag' },
+  );
+  write(
+    onMounds(
+      expansion(11, 'countryside_day', c, {
+        name: 'The Beacon Hills',
+        description: 'High and far away. A boulder hits hard but falls short.',
+        difficulty: 3,
+        maxAmmo: 6,
+        winConditions: [destroy(75)],
+        parScore: 7600,
+      }),
+      [{ x: 72, height: 7, top: 5 }],
+    ),
+  );
+}
+
+{
+  // Three watchtowers; only the outer two carry banners.
+  const c = castle();
+  c.tower(60, 0, 3, 5, [1]);
+  c.banner(60, 5.4, { id: 'near_watch' });
+  c.tower(69, 0, 3, 4, [0, 1, 2, 3]);
+  peak(c, 69, 4.4, 3);
+  c.tower(78, 0, 3, 6, [2]);
+  c.banner(78, 6.4, { id: 'far_watch' });
+  write(
+    expansion(12, 'snow_day', c, {
+      name: 'The Watch Line',
+      description: 'Only the outer towers matter. Leave the one between.',
+      difficulty: 3,
+      maxAmmo: 6,
+      winConditions: [TARGETS],
+      parScore: 6000,
+    }),
+  );
+}
+
+{
+  // The gatehouse: a stone tower on a timber sill, its front all gate.
+  const c = castle();
+  const gate = [];
+  for (let y = 0; y < 5; y += 1) {
+    for (const x of [67, 68, 69]) {
+      for (let z = -1; z <= 1; z += 1) {
+        if (x === 68 && z === 0) continue;
+        const at = { x, y: y + 0.5, z };
+        if (y < 2 || (y < 4 && x > 67)) c.add('wood', at);
+        else if (x > 67) c.add('stone', at);
+        else {
+          const id = `gate_${gate.length + 1}`;
+          gate.push(id);
+          c.add('reinforced_stone', at, { id, isTarget: true });
+        }
+      }
+    }
+  }
+  c.battlements(68, 0, 3, 5);
+  for (const x of [75, 82]) {
+    c.tower(x, 0, 3, 3, [0, 1, 2]);
+    peak(c, x, 3.4, 3);
+  }
+  write(
+    onMounds(
+      expansion(13, 'countryside_day', c, {
+        name: 'The Iron Gate',
+        description: 'Thin the gate, then finish it. Breach shot goes through.',
+        difficulty: 4,
+        maxAmmo: 6,
+        winConditions: [
+          { type: 'destroySpecific', threshold: 30, targetIds: gate },
+        ],
+        parScore: 6400,
+      }),
+      [
+        { x: 68, height: 2, top: 5 },
+        { x: 75, height: 2, top: 5 },
+        { x: 82, height: 2, top: 5 },
+      ],
+    ),
+  );
+}
+
+{
+  // Timber barns round one stone storehouse.
+  const c = castle();
+  c.tower(66, 0, 3, 4, [0, 1, 2, 3]);
+  peak(c, 66, 4.4, 3);
+  c.tower(73, 0, 3, 6, [0, 1]);
+  c.battlements(73, 0, 3, 6.4);
+  c.tower(80, 0, 3, 4, [0, 1, 2, 3]);
+  peak(c, 80, 4.4, 3);
+  write(
+    onMounds(
+      expansion(14, 'sunset', c, {
+        name: 'The Granary',
+        description:
+          'Dry timber round a stone store. Burn one, break the other.',
+        difficulty: 4,
+        maxAmmo: 5,
+        winConditions: [destroy(70)],
+        parScore: 7000,
+      }),
+      [66, 73, 80].map((x) => ({ x, height: 3, top: 5 })),
+    ),
+  );
+}
+
+{
+  // One tall keep, soft at the waist.
+  const c = castle();
+  c.tower(74, 0, 4, 11, [8], { reinforcedCourses: [0, 1] });
+  c.battlements(74, 0, 4, 11.4);
+  c.banner(74, 11.4);
+  write(
+    expansion(15, 'snow_day', c, {
+      name: 'The Frozen Bastion',
+      description: 'Shake it with a quake shot, then strike while it cracks.',
+      difficulty: 4,
+      maxAmmo: 6,
+      winConditions: [TARGETS, destroy(55)],
+      parScore: 7300,
+    }),
+  );
+}
+
+{
+  // The near keep is reinforced, the far one timber.
+  const c = castle();
+  c.tower(68, 0, 3, 7, [0, 1, 2], { reinforcedCourses: [6] });
+  c.battlements(68, 0, 3, 7.4);
+  c.tower(80, 0, 3, 7, [0, 1, 2, 3, 4]);
+  c.battlements(80, 0, 3, 7.4);
+  c.banner(80, 7.4, { id: 'keep' });
+  write(
+    onMounds(
+      expansion(16, 'countryside_day', c, {
+        name: 'Twin Keeps',
+        description: 'One is hard, one is soft. Choose where to spend shots.',
+        difficulty: 5,
+        maxAmmo: 7,
+        winConditions: [TARGETS, destroy(60)],
+        parScore: 7000,
+      }),
+      [68, 80].map((x) => ({ x, height: 4, top: 5 })),
+    ),
+  );
+}
+
+{
+  // Two banks with a gap between: timber on the near one, stone on the far.
+  const c = castle();
+  c.tower(60, 0, 3, 4, [0, 1, 2, 3]);
+  peak(c, 60, 4.4, 3);
+  c.tower(79, 0, 3, 6, [0, 1]);
+  c.battlements(79, 0, 3, 6.4);
+  c.banner(79, 6.4, { isTarget: false });
+  write(
+    onMounds(
+      expansion(17, 'river_valley', c, {
+        name: 'The River Crossing',
+        description: 'Clear the near bank, then reach for the far one.',
+        difficulty: 5,
+        maxAmmo: 7,
+        winConditions: [destroy(85)],
+        parScore: 8300,
+      }),
+      [
+        { x: 60, height: 3, top: 5 },
+        { x: 79, height: 5, top: 5 },
+      ],
+    ),
+  );
+}
+
+{
+  // Long low huts, one behind another.
+  const c = castle();
+  for (const x of [59, 66, 73, 80]) {
+    c.tower(x, 0, 3, 3, [0, 1]);
+    peak(c, x, 3.4, 3);
+  }
+  write(
+    onMounds(
+      expansion(18, 'sunset', c, {
+        name: 'The Barracks Lines',
+        description: 'Low huts in a row. Every shot has to count.',
+        difficulty: 5,
+        maxAmmo: 6,
+        winConditions: [destroy(55)],
+        parScore: 6300,
+      }),
+      [59, 66, 73, 80].map((x) => ({ x, height: 2, top: 5 })),
+    ),
+  );
+}
+
+{
+  // A stone shell round a timber core; the core carries the banner.
+  const c = castle();
+  c.wall(64, 2, 3, 'reinforced_stone');
+  c.tower(71, 0, 5, 7, [], { reinforcedCourses: [0, 1] });
+  c.tower(71, 0, 3, 8, [0, 1, 2, 3, 4, 5, 6, 7]);
+  c.banner(71, 8.4);
+  write(
+    expansion(19, 'snow_day', c, {
+      name: 'The Black Keep',
+      description:
+        'All stone outside, all timber within. Break through or go over.',
+      difficulty: 5,
+      maxAmmo: 7,
+      winConditions: [TARGETS, destroy(45)],
+      parScore: 6600,
+    }),
+  );
+}
+
+{
+  const c = castle();
+  c.tower(60, 0, 3, 4, [0, 1]);
+  c.battlements(60, 0, 3, 4.4);
+  c.tower(68, 0, 3, 6, [0, 1, 2]);
+  peak(c, 68, 6.4, 3);
+  c.tower(76, 0, 4, 8, [0, 1, 4], { reinforcedCourses: [6] });
+  c.battlements(76, 0, 4, 8.4);
+  c.banner(76, 8.4);
+  c.tower(84, 0, 3, 6, [0, 1, 2]);
+  peak(c, 84, 6.4, 3);
+  write(
+    onMounds(
+      expansion(20, 'countryside_day', c, {
+        name: 'The Imperial Citadel',
+        description: 'Gate, towers and keep. Bring everything you have.',
+        difficulty: 5,
+        maxAmmo: 12,
+        winConditions: [TARGETS, destroy(60)],
+        parScore: 6600,
+      }),
+      [
+        { x: 60, height: 2, top: 5 },
+        { x: 68, height: 3, top: 5 },
+        { x: 76, height: 4, top: 6.6 },
+        { x: 84, height: 3, top: 5 },
+      ],
+    ),
+  );
+}

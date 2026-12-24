@@ -119,6 +119,9 @@ $B -b --factory-startup -P blender/scripts/build_assets.py -- preview.png
   `pyramid` collider hint; everything else uses `box`.
 - **Ammo** and `sling_pouch` are authored at 1 m radius. Barrels are 1.3 radii
   half-height, matching `BARREL_HALF_HEIGHT`.
+- **Stage 8 ammo** adds no GLB. `modelOf` in `ammunition.json` borrows a model and
+  `color` tints it: boulder ← stone, breach shot ← chain shot, quake shot ← spiked
+  ball, wildfire pot ← fire pot.
 - **Scenery** has its origin at ground level.
 
 ## Licences

@@ -1,5 +1,6 @@
 /** Stage 4 unit tests — level schema + loader (T4.1–T4.3, T4.25). */
 import { describe, expect, it, vi } from 'vitest';
+import { loadAmmunition } from '../../src/data/ammunition';
 import {
   LevelError,
   LevelLoader,
@@ -42,10 +43,35 @@ describe('bundled levels', () => {
 describe('the campaign', () => {
   const levels = loader.ids.map((id) => loader.load(id));
 
-  it('has ten levels that never get easier', () => {
-    expect(levels).toHaveLength(10);
+  it('has two runs of ten levels, neither ever getting easier', () => {
+    expect(levels).toHaveLength(20);
     const difficulty = levels.map((l) => l.difficulty);
-    expect(difficulty).toEqual([...difficulty].sort());
+    // Level 11 steps back from the finale of the first ten (stage 8 plan).
+    for (const run of [difficulty.slice(0, 10), difficulty.slice(10)]) {
+      expect(run).toEqual([...run].sort());
+    }
+  });
+
+  it('offers each new ammo from its unlock level, and never before 11', () => {
+    const ammo = loadAmmunition();
+    levels.forEach((l, i) => {
+      for (const id of [
+        'boulder',
+        'breach_shot',
+        'quake_shot',
+        'wildfire_pot',
+      ] as const) {
+        expect(l.availableAmmo.includes(id)).toBe(
+          i + 1 >= ammo[id].unlockLevel,
+        );
+      }
+    });
+    expect(levels.at(-1)?.availableAmmo).toHaveLength(10);
+  });
+
+  it('never outgrows level 10, the measured performance budget', () => {
+    const blocks = levels.map((l) => l.castle.components.length);
+    expect(Math.max(...blocks)).toBe(blocks[9]);
   });
 
   it('opens each level after one star on every level before it', () => {

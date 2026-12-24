@@ -18,6 +18,7 @@ const DEBRIS_SCALE = 0.42;
 /** These look alike on every side, so turning them hides the repetition. */
 const TURNABLE = new Set(['stone_block', 'reinforced_stone_block']);
 const PLAGUE_TINT = new THREE.Color(0.62, 0.95, 0.42);
+const BRITTLE_TINT = new THREE.Color(0.86, 0.68, 1.12);
 
 /** Copies of one model in one damage state. */
 class Batch {
@@ -147,9 +148,14 @@ export class CastleView {
     }
   }
 
-  update(debris: readonly DebrisChunk[], weakened: readonly string[]): void {
+  update(
+    debris: readonly DebrisChunk[],
+    weakened: readonly string[],
+    brittle: readonly string[],
+  ): void {
     for (const batch of this.all) batch.begin();
     const sick = new Set(weakened);
+    const cracked = new Set(brittle);
     for (const { component, batches, turn, shade } of this.looks) {
       if (component.destroyed) continue;
       const { id, hp, maxHp } = component.metadata;
@@ -162,6 +168,7 @@ export class CastleView {
       if (turn !== null) this.matrix.multiply(turn);
       this.color.setScalar(shade);
       if (sick.has(id)) this.color.multiply(PLAGUE_TINT);
+      else if (cracked.has(id)) this.color.multiply(BRITTLE_TINT);
       batches[state].add(this.matrix, this.color);
     }
     for (const chunk of debris) {

@@ -280,3 +280,64 @@ Measure with `--counterweight 500`.
 hilly country near rivers. Every setting now has higher hills and a river across the field
 at x ≈ 27, well short of every castle (x ≥ 57), so it does not affect play. It is drawn
 only: the physics ground is flat, and a shot landing there splashes and vanishes.
+
+## Expansion: levels 11–20 (stage 8)
+
+`node scripts/balance.mjs --runs 14 level_011 …`, stone only, 2026-12-24. Median shots
+count wins. The script now uses two processes unless told otherwise (`--jobs`).
+
+| Level | Shots | Goal | Careful wins | Careful median | Casual wins | Casual median |
+|---|---:|---|---:|---:|---:|---:|
+| 11 The Beacon Hills | 6 | 75% | 100% | 4 | 86% | 3.5 |
+| 12 The Watch Line | 6 | 2 banners | 100% | 5 | 71% | 5 |
+| 13 The Iron Gate | 6 | 30% of the gate | 100% | 2 | 86% | 4 |
+| 14 The Granary | 5 | 70% | 100% | 3 | 71% | 4 |
+| 15 The Frozen Bastion | 6 | banner + 55% | 100% | 2 | 86% | 4 |
+| 16 Twin Keeps | 7 | banner + 60% | 93% | 4 | 100% | 5.5 |
+| 17 The River Crossing | 7 | 85% | 100% | 3 | 79% | 4 |
+| 18 The Barracks Lines | 6 | 55% | 93% | 5 | 79% | 6 |
+| 19 The Black Keep | 7 | banner + 45% | 100% | 2 | 71% | 4 |
+| 20 The Imperial Citadel | 12 | banner + 60% | 100% | 6 | 71% | 8 |
+
+Targets: careful ≥ 90%, casual ≥ 70%, median ≤ shots − 1. All met except the casual
+median on level 18, which is one shot over. No level needs special ammo.
+
+**Goals differ from the plan** on 13 (30% of the gate), 14 (70%, was 80%), 16 (60%, was
+85%), 18 (55%, was 80%) and 20 (60% and 12 shots, was 90% and 9): stone could not reach
+the planned figures often enough. Levels 15 and 19 also ask for some ruin, not only the
+banner. Level 11 steps back to difficulty 3 after the finale of the first ten.
+
+**Mounds:** most of these castles have a small hill per building, so knocked-off blocks
+roll away and count as ruined. Keep neighbouring mounds about the same height: the
+assist aims at a fraction of the castle's height above its lowest block, and uneven
+mounds make it aim into the hillside. Farther castles (x ≥ 68) are easier for a player
+with a shaky aim, because range changes less per degree of power up there.
+
+**Hills no longer shake castles down.** Blocks resting on a hill's many-sided hull never
+settled. Left alone for a minute, level 4 crept 1.4 m and drafts of 16 and 20 fell by
+themselves. A flat box now carries the castle. This touches two released levels, measured
+again: level 4 careful 100%, casual 86% (was 93%); level 9 careful 100%, casual 100% (was
+86%). With 14 runs, those are differences of one and two games.
+
+### New ammo
+
+| Ammo | Mass | Damage | Cost | Level | Behaviour |
+|---|---:|---:|---:|---:|---|
+| Boulder | 22 kg | 0.9 | 1 | 11 | leaves at 92% speed, so about 15% less range |
+| Breach shot | 12 kg | 1.2 | 3 | 13 | flies through 2 pieces, keeping 85% speed each time |
+| Quake shot | 14 kg | 1.0 | 4 | 15 | +50% damage taken for 8 s within 4 m |
+| Wildfire pot | 8 kg | 0.8 | 4 | 17 | burns at 36/s for 3 s within 4.5 m |
+
+These follow the MVP's unlocks at 3, 5, 7, 9 and 10; spec §17's levels 13+, 15 and 20 are
+superseded.
+
+- **Launch speed** (`launchSpeed`) is new: mass alone never changes the launch, so a
+  boulder would have had no drawback. The aiming arc and the assist follow it.
+- **Quake's 8 s start when its own shot has settled.** A shot takes about 5 s to land and
+  as long again to settle, so a clock started on impact ran out before the next hit. About
+  3 s are left when the following shot lands: it helps one shot, not two. Quake and plague
+  do not multiply; the stronger counts.
+
+**Economy:** a one-star player earns 5 points a level, 95 before level 20 without daily
+bonuses or replays. One of each special costs 29, one of each new kind 12. Stone is free
+and wins every level, so nobody can get stuck.

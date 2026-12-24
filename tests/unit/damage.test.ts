@@ -232,6 +232,42 @@ describe('weakening and proximity queries (T7.1)', () => {
     expect(s.damage.weakenedIds()).toEqual([]);
   });
 
+  it('makes a component brittle: more damage, never multiplied', async () => {
+    const s = await scenario();
+    const lower = must(s.castle.getComponent('lower'), 'lower');
+    s.damage.makeBrittle('lower', 1.5, 8);
+    s.damage.makeBrittle('lower', 1.5, 8);
+    s.damage.damageComponent('lower', 20);
+    expect(lower.metadata.hp).toBe(270);
+    s.damage.weaken('lower', 2, 10); // the stronger one counts, not 3x
+    s.damage.damageComponent('lower', 20);
+    expect(lower.metadata.hp).toBe(230);
+  });
+
+  it('brittleness runs out only once its own shot has ended', async () => {
+    const s = await scenario();
+    const lower = must(s.castle.getComponent('lower'), 'lower');
+    s.damage.makeBrittle('lower', 1.5, 8);
+    s.damage.tick(20); // the castle still settling after the quake shot
+    expect(s.damage.brittleIds()).toEqual(['lower']);
+    s.damage.shotEnded();
+    s.damage.tick(7);
+    expect(s.damage.brittleIds()).toEqual(['lower']);
+    s.damage.tick(1.1);
+    expect(s.damage.brittleIds()).toEqual([]);
+    s.damage.damageComponent('lower', 20);
+    expect(lower.metadata.hp).toBe(280);
+  });
+
+  it('forgets debuffs on a destroyed component', async () => {
+    const s = await scenario();
+    s.damage.makeBrittle('lower', 1.5, 8);
+    s.damage.weaken('lower', 2, 10);
+    s.damage.damageComponent('lower', 1000);
+    expect(s.damage.brittleIds()).toEqual([]);
+    expect(s.damage.weakenedIds()).toEqual([]);
+  });
+
   it('componentsWithin finds standing blocks near a point', async () => {
     const s = await scenario();
     const near = { x: 6, y: 0.5, z: 0 }; // 'lower' sits here, 'upper' 1 m above
