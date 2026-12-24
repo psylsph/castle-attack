@@ -1,6 +1,6 @@
 # Release notes — Siege by Trebuchet
 
-## v0.2.0 — expansion (not released yet)
+## v0.2.0 — expansion (2026-12-24)
 
 - **Ten new levels, 11–20**, from The Beacon Hills to The Imperial Citadel.
 - **Four new kinds of ammo:** boulder (level 11), breach shot (13), quake shot (15) and
@@ -10,7 +10,7 @@
 - **Fixed:** castles on hills (levels 4 and 9) slowly crept apart while the player aimed.
 - Saves from v0.1.0 carry over.
 
-Still open: a human playthrough of 11–20, then the tag `v0.2.0-expansion`.
+Approved by the owner and released as `v0.2.0-expansion`.
 
 ## v0.1.0-mvp
 

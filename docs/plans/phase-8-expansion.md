@@ -8,7 +8,7 @@
 
 ---
 
-> **Status (2026-12-24):** built; T8.22 (tag) waits for the owner playthrough. Goals on 13, 14, 16, 18 and 20 were lowered to meet the T8.17 win rates, and quake's clock and the boulder's launch speed differ from §2: see `docs/balance.md`.
+> **Status (2026-12-24):** complete; the owner approved the release. Goals on 13, 14, 16, 18 and 20 were lowered to meet the T8.17 win rates, and quake's clock and the boulder's launch speed differ from §2: see `docs/balance.md`.
 
 ## 1. Purpose
 
@@ -84,7 +84,7 @@ For each: author JSON, set `parScore`/`maxAmmo`/`difficulty`/`requiredStars`, en
 
 ## 5. Release
 
-- [ ] **T8.22** `docs/release-notes.md`: v0.2.0 section (10 levels, 4 ammo, pierce/brittle mechanics); tag `v0.2.0-expansion` **after** the owner playthrough of 011–020, mirroring the MVP process. Deploy happens automatically on merge to `main` (existing Pages workflow).
+- [x] **T8.22** `docs/release-notes.md`: v0.2.0 section (10 levels, 4 ammo, pierce/brittle mechanics); tag `v0.2.0-expansion` **after** the owner playthrough of 011–020, mirroring the MVP process. Deploy happens automatically on merge to `main` (existing Pages workflow).
 - [x] **T8.23** ROADMAP.md: add a short post-MVP section pointing at this plan; move the spec §23 "additional ammunition" backlog line to done, keep catapults/ballistae/environments in `docs/backlog.md`.
 
 ---
