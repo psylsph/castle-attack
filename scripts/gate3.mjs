@@ -9,7 +9,7 @@
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const URL = process.env.SIEGE_URL ?? 'http://localhost:5173/?level=tower';
+const URL = process.env.SIEGE_URL ?? 'http://localhost:5173/?level=tower&debug';
 const SHOTS = 4;
 const shotDir = process.argv[2];
 

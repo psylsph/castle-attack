@@ -83,7 +83,8 @@ iPhone check on level 10 is still open.
 
 ## Known limits
 
-- `?debug` enables the dev overlay and perf sampling on production builds.
+- `?debug` enables the dev overlay and perf sampling, in dev and production
+  alike; without it the overlay never shows.
   Deliberate: it is the only way to read FPS on a real phone. The tower
   sandbox (`?level=tower`) stays dev-only.
 - The bundle warns about chunks over 500 kB (Three.js + Rapier). Not

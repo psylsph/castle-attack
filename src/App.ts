@@ -173,7 +173,7 @@ export class App {
     );
     this.listenForAudio();
     const query = new URLSearchParams(window.location.search);
-    if (import.meta.env.DEV || query.has('debug')) {
+    if (query.has('debug')) {
       this.devOverlay = el('span');
       document.body.append(
         el('div', { className: 'dev-overlay' }, [
@@ -200,7 +200,8 @@ export class App {
     // Jumping straight to a level is a development shortcut.
     const jump =
       level === SANDBOX_ID ||
-      (this.devOverlay !== null && this.loader.ids.includes(level ?? ''));
+      ((import.meta.env.DEV || this.devOverlay !== null) &&
+        this.loader.ids.includes(level ?? ''));
     if (level !== null && jump) await this.openLevel(level);
     else await this.showMenu();
     this.loop.start();
